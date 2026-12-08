@@ -196,7 +196,7 @@ export function PracticeLeaderboardView({
                     Rata-rata Nilai
                   </span>
                   <span className="text-sm sm:text-base font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums">
-                    {myEntry.avg_score}%
+                    {myEntry.avg_score}
                   </span>
                 </div>
                 <div className="h-8 w-px bg-slate-200 dark:bg-slate-700 hidden sm:block" />
@@ -359,7 +359,7 @@ export function PracticeLeaderboardView({
                         {/* Compact Stats Row */}
                         <div className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] font-medium text-slate-600 dark:text-slate-400">
                           <span className="font-semibold text-emerald-700 dark:text-emerald-400">
-                            {entry.avg_score}% Rata-Rata
+                            {entry.avg_score} Rata-Rata
                           </span>
                           <span className="inline-flex items-center gap-1">
                             <BookOpen className="h-3 w-3 text-slate-400" />
@@ -462,7 +462,7 @@ export function PracticeLeaderboardView({
                   </td>
                   <td className="px-5 py-3.5">
                     <span className="font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">
-                      {entry.avg_score}%
+                      {entry.avg_score}
                     </span>
                   </td>
                   <td className="px-5 py-3.5">

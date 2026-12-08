@@ -107,7 +107,7 @@ export const getStudentHistoryColumns = ({
                   : "text-rose-600 dark:text-rose-400"
               }`}
             >
-              {item.score}%
+              {item.score}
             </span>
             <span className="text-[11px] font-bold text-blue-600 dark:text-blue-400">
               • {(item.points ?? 0).toLocaleString("id-ID")} Poin

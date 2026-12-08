@@ -43,7 +43,7 @@ export function PracticeFinishModal({
   const isPassed = session.is_passed ?? score >= passingScore;
   const stars =
     session.stars ??
-    (score >= 95 ? 3 : score >= 85 ? 2 : score >= passingScore ? 1 : 0);
+    (score >= 100 ? 3 : score >= 81 ? 2 : score >= passingScore ? 1 : 0);
 
   const diffKey = session.difficulty || session.practice.difficulty || "easy";
   const stageMeta = PRACTICE_DIFFICULTY_META[diffKey] || PRACTICE_DIFFICULTY_META.easy;
@@ -61,7 +61,7 @@ export function PracticeFinishModal({
     scoreDesc = `Raih minimal skor ${passingScore} untuk membuka tahapan berikutnya. Pelajari pembahasan lalu coba lagi!`;
     scoreBg = "from-rose-500/20 to-orange-500/20 border-rose-500/30";
     scoreText = "text-rose-600 dark:text-rose-400";
-  } else if (score < 85) {
+  } else if (score < 81) {
     scoreTitle = "Tahap Berhasil Lulus!";
     scoreDesc = "Anda berhasil menembus batas kelulusan tahap ini dan membuka level selanjutnya!";
     scoreBg = "from-blue-500/20 to-indigo-500/20 border-blue-500/30";

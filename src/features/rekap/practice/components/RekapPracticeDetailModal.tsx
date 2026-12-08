@@ -127,7 +127,7 @@ export function RekapPracticeDetailModal({
               <div className="flex items-center sm:flex-col sm:items-end justify-between gap-1 shrink-0">
                 <div className="flex items-baseline gap-2">
                   <span className="text-2xl font-black text-slate-900 dark:text-slate-100">
-                    {detail.score}%
+                    {detail.score}
                   </span>
                   <span className="text-xs font-bold text-blue-600 dark:text-blue-400">
                     ({(detail.points ?? 0).toLocaleString("id-ID")} Poin)

@@ -89,7 +89,7 @@ export const getPracticeStudentsColumns = ({
         <div className="inline-flex flex-col gap-0.5">
           <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-600 dark:text-emerald-400">
             <Trophy className="h-3.5 w-3.5" />
-            {s.best_score}%
+            {s.best_score}
           </span>
           {s.best_points !== null && s.best_points !== undefined && (
             <span className="text-[11px] font-semibold text-blue-600 dark:text-blue-400">
@@ -114,7 +114,7 @@ export const getPracticeStudentsColumns = ({
       return s.average_score !== null ? (
         <div className="inline-flex flex-col gap-0.5">
           <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-            {s.average_score}%
+            {s.average_score}
           </span>
           {s.average_points !== null && s.average_points !== undefined && (
             <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">

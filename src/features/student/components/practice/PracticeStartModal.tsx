@@ -287,7 +287,7 @@ export function PracticeStartModal({
                           </span>
                         ) : isLocked && !isEmpty ? (
                           <span className="text-[10px] text-amber-600 dark:text-amber-400">
-                            Min. {passingScore}% tahap sebelumnya
+                            Min. {passingScore} tahap sebelumnya
                           </span>
                         ) : null}
                       </div>
