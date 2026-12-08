@@ -12,7 +12,6 @@ import {
   GraduationCap,
   Mail,
   BookOpen,
-  Building2,
 } from "lucide-react";
 import type { Profile } from "@/features/master-data/profile/types/profile.types";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -76,7 +75,7 @@ export const getProfileColumns = (
         renderSortableHeader("Tipe User", () =>
           column.toggleSorting(column.getIsSorted() === "asc")
         ),
-      cell: ({ row, getValue }) => {
+      cell: ({ getValue }) => {
         const type = (getValue<string>() || "").toLowerCase();
         let badgeClass = "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300";
 
@@ -105,8 +104,6 @@ export const getProfileColumns = (
                   ? "Admin"
                   : type;
 
-        const bimbelName = row.original.bimbel?.name;
-
         return (
           <div className="flex flex-col gap-1 items-start">
             <span
@@ -114,15 +111,6 @@ export const getProfileColumns = (
             >
               {label}
             </span>
-            {bimbelName && (
-              <span
-                className="text-[11px] font-medium text-amber-700 dark:text-amber-400 flex items-center gap-1 truncate max-w-[170px]"
-                title={bimbelName}
-              >
-                <Building2 className="h-3 w-3 shrink-0" />
-                <span className="truncate">{bimbelName}</span>
-              </span>
-            )}
           </div>
         );
       },

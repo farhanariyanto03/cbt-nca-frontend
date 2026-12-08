@@ -22,11 +22,6 @@ import { useHasPermission } from "@/hooks/useHasPermission";
 import { useDebounce } from "@/hooks/useDebounce";
 import { NoPermission } from "@/components/ui/no-permission";
 import { usePageTitle } from "@/hooks/usePageTitle";
-import {
-  useAdminBimbelFilter,
-  BimbelSelectionScreen,
-  ActiveBimbelBanner,
-} from "@/components/bimbel-filter";
 
 export default function CashFlowAccountLedgerPage() {
   const { accountId = "all" } = useParams<{ accountId: string }>();
@@ -34,15 +29,6 @@ export default function CashFlowAccountLedgerPage() {
   const { hasPermission } = useHasPermission();
   const canList =
     hasPermission("cash-flows.list") || hasPermission("cash-flows.menu");
-
-  const {
-    isAdmin,
-    selectedBimbel,
-    bimbelId,
-    shouldShowBimbelSelector,
-    selectBimbel,
-    resetBimbel,
-  } = useAdminBimbelFilter();
 
   // Pagination & Filtering state
   const [pageIndex, setPageIndex] = useState(0);
@@ -62,9 +48,7 @@ export default function CashFlowAccountLedgerPage() {
   }, [accountId]);
 
   // Account details query (to show account header info)
-  const { data: accountsSummaryResponse } = useCashFlowAccountsSummary(
-    bimbelId ? { bimbel_id: bimbelId } : undefined
-  );
+  const { data: accountsSummaryResponse } = useCashFlowAccountsSummary();
 
   const currentAccount = useMemo(() => {
     if (accountId === "cash") {
@@ -95,7 +79,6 @@ export default function CashFlowAccountLedgerPage() {
     page: pageIndex + 1,
     per_page: pageSize,
     search: debouncedSearch || undefined,
-    bimbel_id: bimbelId,
     bimbel_bank_account_id: filterBankAccountId,
     date: dateFilter || undefined,
   });
@@ -104,7 +87,6 @@ export default function CashFlowAccountLedgerPage() {
   const { data: summaryResponse, isLoading: isLoadingSummary } =
     useCashFlowSummary({
       bimbel_bank_account_id: filterBankAccountId,
-      bimbel_id: bimbelId,
     });
 
   const deleteMutation = useDeleteCashFlow();
@@ -175,21 +157,8 @@ export default function CashFlowAccountLedgerPage() {
     );
   }
 
-  if (shouldShowBimbelSelector) {
-    return (
-      <BimbelSelectionScreen
-        featureTitle="Arus Kas Administrasi Bimbel"
-        onSelect={selectBimbel}
-      />
-    );
-  }
-
   return (
     <div className="space-y-6">
-      {isAdmin && selectedBimbel && (
-        <ActiveBimbelBanner bimbel={selectedBimbel} onReset={resetBimbel} />
-      )}
-
       {/* Account Header with Back Link */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">

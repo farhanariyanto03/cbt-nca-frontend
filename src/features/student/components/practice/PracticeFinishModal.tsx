@@ -35,6 +35,7 @@ export function PracticeFinishModal({
   onBackToList,
 }: PracticeFinishModalProps) {
   const score = session.score;
+  const points = session.points ?? 0;
   const total = session.total_questions;
   const correct = session.correct_count;
   const wrong = session.wrong_count;
@@ -107,18 +108,33 @@ export function PracticeFinishModal({
             {scoreDesc}
           </p>
 
-          {/* Big Score Card */}
+          {/* Big Score & Points Card */}
           <div
             className={`mt-5 rounded-3xl border bg-gradient-to-br p-6 ${scoreBg}`}
           >
-            <p className="text-xs uppercase font-bold tracking-wider text-slate-500 dark:text-slate-400">
-              Skor Akhir Latihan
-            </p>
-            <div className="mt-1 flex items-baseline justify-center gap-1">
-              <span className={`text-5xl font-black tracking-tight ${scoreText}`}>
-                {score}
-              </span>
-              <span className="text-xl font-bold text-slate-400">/ 100</span>
+            <div className="grid grid-cols-2 gap-4 items-center">
+              <div>
+                <p className="text-[11px] uppercase font-bold tracking-wider text-slate-500 dark:text-slate-400">
+                  Nilai Akhir
+                </p>
+                <div className="mt-1 flex items-baseline justify-center gap-1">
+                  <span className={`text-4xl font-black tracking-tight ${scoreText}`}>
+                    {score}
+                  </span>
+                  <span className="text-sm font-bold text-slate-400">/ 100</span>
+                </div>
+              </div>
+              <div className="border-l border-slate-200/60 dark:border-slate-700/60 pl-4">
+                <p className="text-[11px] uppercase font-bold tracking-wider text-slate-500 dark:text-slate-400">
+                  Total Poin
+                </p>
+                <div className="mt-1 flex items-baseline justify-center gap-1">
+                  <span className="text-3xl font-black tracking-tight text-blue-600 dark:text-blue-400">
+                    {points.toLocaleString("id-ID")}
+                  </span>
+                  <span className="text-xs font-bold text-slate-400">Poin</span>
+                </div>
+              </div>
             </div>
 
             {/* Metrics Row */}

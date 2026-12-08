@@ -29,11 +29,6 @@ import { useHasPermission } from "@/hooks/useHasPermission";
 import { useDebounce } from "@/hooks/useDebounce";
 import { NoPermission } from "@/components/ui/no-permission";
 import { usePageTitle } from "@/hooks/usePageTitle";
-import {
-  useAdminBimbelFilter,
-  BimbelSelectionScreen,
-  ActiveBimbelBanner,
-} from "@/components/bimbel-filter";
 import { SubmitJournalModal } from "@/features/operasional/teaching-journal/components/modal/SubmitJournalModal";
 import { JournalDetailModal } from "@/features/operasional/teaching-journal/components/modal/JournalDetailModal";
 
@@ -44,15 +39,6 @@ export default function TeachingSchedulePage() {
   const canList =
     hasPermission("teaching-schedules.list") ||
     hasPermission("teaching-schedules.menu");
-
-  const {
-    isAdmin,
-    selectedBimbel,
-    bimbelId,
-    shouldShowBimbelSelector,
-    selectBimbel,
-    resetBimbel,
-  } = useAdminBimbelFilter();
 
   // View mode: 'table' (flat sessions) or 'grouped' (accordion master-detail)
   const [viewMode, setViewMode] = useState<"table" | "grouped">("table");
@@ -87,18 +73,15 @@ export default function TeachingSchedulePage() {
   const filterParams = useMemo(
     () => ({
       search: debouncedSearch || undefined,
-      bimbel_id: bimbelId,
       status: statusFilter !== "all" ? statusFilter : undefined,
       date_from: dateFrom,
       date_to: dateTo,
     }),
-    [debouncedSearch, bimbelId, statusFilter, dateFrom, dateTo]
+    [debouncedSearch, statusFilter, dateFrom, dateTo]
   );
 
   // Queries
-  const { data: statsResponse, isLoading: isStatsLoading } = useTeachingScheduleStats({
-    bimbel_id: bimbelId,
-  });
+  const { data: statsResponse, isLoading: isStatsLoading } = useTeachingScheduleStats();
 
   const {
     data: tableResponse,
@@ -275,21 +258,8 @@ export default function TeachingSchedulePage() {
     );
   }
 
-  if (shouldShowBimbelSelector) {
-    return (
-      <BimbelSelectionScreen
-        featureTitle="Jadwal Mengajar Bimbel"
-        onSelect={selectBimbel}
-      />
-    );
-  }
-
   return (
     <div className="space-y-6">
-      {isAdmin && selectedBimbel && (
-        <ActiveBimbelBanner bimbel={selectedBimbel} onReset={resetBimbel} />
-      )}
-
       {/* Summary KPI Stats */}
       <TeachingScheduleStatsCards
         stats={statsResponse?.data}

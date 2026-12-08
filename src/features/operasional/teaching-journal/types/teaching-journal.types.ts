@@ -12,7 +12,6 @@ export interface TeachingJournalApprover {
 
 export interface TeachingJournal {
   id: string;
-  bimbel_id?: string | null;
   teaching_schedule_id: string;
   tentor_id: string;
   material_title: string;
@@ -46,7 +45,6 @@ export interface VerifyTeachingJournalPayload {
 }
 
 export interface TeachingJournalQueryParams {
-  bimbel_id?: string;
   teaching_schedule_id?: string;
   tentor_id?: string;
   status?: TeachingJournalStatus;

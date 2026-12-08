@@ -10,8 +10,6 @@ import {
   KeyRound,
   FileQuestion,
   GraduationCap,
-  Building2,
-  Calendar,
 } from "lucide-react";
 import {
   Card,
@@ -40,108 +38,10 @@ interface OwnerDashboardViewProps {
 }
 
 export const OwnerDashboardView: React.FC<OwnerDashboardViewProps> = ({ data }) => {
-  const { bimbel, summary, monthly_growth, program_distribution, live_exams, question_capacity } = data;
-
-  const maxStudents = bimbel?.max_students || summary.max_students || 100;
-  const studentUsagePercent = summary.student_quota_percent ?? (maxStudents > 0 ? Math.round((summary.total_students / maxStudents) * 100) : 0);
-
-  const maxTentors = bimbel?.max_tentors || bimbel?.max_teachers || summary.max_tentors || summary.max_teachers || 10;
-  const tentorUsagePercent = summary.tentor_quota_percent ?? (maxTentors > 0 ? Math.round(((summary.total_tentors ?? 0) / maxTentors) * 100) : 0);
+  const { summary, monthly_growth, program_distribution, live_exams, question_capacity } = data;
 
   return (
     <div className="space-y-6">
-      {/* Tenant Bimbel Profile & Quota Status Banner */}
-      {bimbel && (
-        <Card className="border-blue-200/80 bg-linear-to-r from-blue-50/70 via-indigo-50/40 to-white dark:border-blue-900/60 dark:from-blue-950/30 dark:via-slate-900/40 dark:to-slate-900 shadow-xs">
-          <CardContent className="p-4 sm:p-5">
-            <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-              {/* Bimbel Brand & Status */}
-              <div className="flex items-center gap-3.5">
-                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-600 text-white font-bold text-lg shadow-sm shrink-0">
-                  <Building2 className="h-6 w-6" />
-                </div>
-                <div>
-                  <div className="flex items-center gap-2">
-                    <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100">
-                      {bimbel.name}
-                    </h3>
-                    <Badge variant="outline" className="text-[11px] font-semibold bg-emerald-50 text-emerald-700 border-emerald-300 dark:bg-emerald-950/60 dark:text-emerald-400 dark:border-emerald-800">
-                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 mr-1.5 animate-pulse" />
-                      Aktif
-                    </Badge>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-2 sm:gap-4 text-xs text-slate-500 dark:text-slate-400 mt-1">
-                    <span className="font-mono text-blue-600 dark:text-blue-400">/{bimbel.slug}</span>
-                    <span>•</span>
-                    <span className="flex items-center gap-1">
-                      <Calendar className="h-3.5 w-3.5 text-slate-400" />
-                      Masa Aktif:{" "}
-                      <strong className="text-slate-700 dark:text-slate-200 font-medium">
-                        {bimbel.subscription_expires_at || "Tanpa Batas (Permanen)"}
-                      </strong>
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Quota Progress Indicators */}
-              <div className="flex flex-wrap items-center gap-4 sm:gap-6 bg-white/70 dark:bg-slate-800/60 p-3 rounded-xl border border-blue-100 dark:border-slate-800">
-                {/* Student Quota */}
-                <div className="flex flex-col gap-1 min-w-[130px]">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="text-slate-500 dark:text-slate-400 font-medium flex items-center gap-1">
-                      <Users className="h-3.5 w-3.5 text-blue-500" />
-                      Siswa
-                    </span>
-                    <span className="font-bold text-slate-900 dark:text-slate-100">
-                      {summary.total_students} / {maxStudents}
-                    </span>
-                  </div>
-                  <div className="h-1.5 w-full bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden">
-                    <div
-                      className="h-full bg-blue-500 rounded-full transition-all"
-                      style={{ width: `${Math.min(studentUsagePercent, 100)}%` }}
-                    />
-                  </div>
-                  <span className="text-[10px] text-slate-400 text-right">
-                    {studentUsagePercent}% kuota terpakai
-                  </span>
-                </div>
-
-                {/* Tentor Quota */}
-                <div className="flex flex-col gap-1 min-w-[130px]">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="text-slate-500 dark:text-slate-400 font-medium flex items-center gap-1">
-                      <GraduationCap className="h-3.5 w-3.5 text-indigo-500" />
-                      Tentor
-                    </span>
-                    <span className="font-bold text-slate-900 dark:text-slate-100">
-                      {summary.total_tentors ?? summary.total_teachers} / {maxTentors}
-                    </span>
-                  </div>
-                  <div className="h-1.5 w-full bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden">
-                    <div
-                      className="h-full bg-indigo-500 rounded-full transition-all"
-                      style={{ width: `${Math.min(tentorUsagePercent, 100)}%` }}
-                    />
-                  </div>
-                  <span className="text-[10px] text-slate-400 text-right">
-                    {tentorUsagePercent}% kuota terpakai
-                  </span>
-                </div>
-
-                {/* Settings Link */}
-                {/* <Link to="/my-bimbel">
-                  <Button variant="ghost" size="sm" className="h-8 text-xs text-blue-600 dark:text-blue-400 gap-1 hover:bg-blue-50 dark:hover:bg-blue-950/50 cursor-pointer">
-                    <span>Profil Bimbel</span>
-                    <ArrowUpRight className="h-3.5 w-3.5" />
-                  </Button>
-                </Link> */}
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      )}
 
       {/* Top 4 KPI Cards (Pure Academic & Operational - NO REVENUE) */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -164,7 +64,7 @@ export const OwnerDashboardView: React.FC<OwnerDashboardViewProps> = ({ data }) 
                 <TrendingUp className="h-3 w-3 mr-0.5" />
                 Aktif
               </span>
-              <span>{studentUsagePercent}% dari kuota {maxStudents} siswa</span>
+              <span>Siswa terdaftar aktif</span>
             </div>
           </CardContent>
         </Card>
@@ -184,7 +84,7 @@ export const OwnerDashboardView: React.FC<OwnerDashboardViewProps> = ({ data }) 
               {summary.total_tentors ?? summary.total_teachers} Tentor
             </div>
             <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-              {tentorUsagePercent}% dari kuota {maxTentors} tentor bimbel
+              Pengajar aktif
             </p>
           </CardContent>
         </Card>

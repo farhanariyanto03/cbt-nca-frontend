@@ -15,26 +15,12 @@ import { useHasPermission } from "@/hooks/useHasPermission";
 import { useDebounce } from "@/hooks/useDebounce";
 import { NoPermission } from "@/components/ui/no-permission";
 import { usePageTitle } from "@/hooks/usePageTitle";
-import {
-  useAdminBimbelFilter,
-  BimbelSelectionScreen,
-  ActiveBimbelBanner,
-} from "@/components/bimbel-filter";
 
 export default function LearningCategorieListPage() {
   usePageTitle("Kategori Pembelajaran");
   const navigate = useNavigate();
   const { hasPermission } = useHasPermission();
   const canList = hasPermission("learning-categories.list");
-
-  const {
-    isAdmin,
-    selectedBimbel,
-    bimbelId,
-    shouldShowBimbelSelector,
-    selectBimbel,
-    resetBimbel,
-  } = useAdminBimbelFilter();
 
   const [pageIndex, setPageIndex] = useState(0);
   const [pageSize, setPageSize] = useState(10);
@@ -45,7 +31,6 @@ export default function LearningCategorieListPage() {
     page: pageIndex + 1,
     per_page: pageSize,
     search: debouncedSearch || undefined,
-    bimbel_id: bimbelId,
   });
 
   const deleteMutation = useDeleteLearningCategorie();
@@ -96,20 +81,8 @@ export default function LearningCategorieListPage() {
     return <NoPermission description="Anda tidak memiliki izin untuk melihat daftar jenis program." />;
   }
 
-  if (shouldShowBimbelSelector) {
-    return (
-      <BimbelSelectionScreen
-        featureTitle="Jenis Program"
-        onSelect={selectBimbel}
-      />
-    );
-  }
-
   return (
     <div className="space-y-6">
-      {isAdmin && selectedBimbel && (
-        <ActiveBimbelBanner bimbel={selectedBimbel} onReset={resetBimbel} />
-      )}
       {/* Table Skeleton or LearningCategorieTable Component */}
       {isLoading ? (
         <TableSkeleton rowCount={pageSize} />

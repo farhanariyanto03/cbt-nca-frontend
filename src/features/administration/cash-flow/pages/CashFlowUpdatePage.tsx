@@ -32,7 +32,6 @@ export default function CashFlowUpdatePage() {
   const { data: bankAccountsResponse } = useBankAccounts({
     is_active: 1,
     all: true,
-    ...(cashFlow?.bimbel_id ? { bimbel_id: cashFlow.bimbel_id } : {}),
   });
 
   const bankAccounts = useMemo(() => {

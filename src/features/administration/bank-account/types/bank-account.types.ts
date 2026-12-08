@@ -8,18 +8,12 @@ export type BankAccountType = "transfer" | "cash";
 
 export interface BankAccount {
   id: string;
-  bimbel_id: string;
   type?: BankAccountType;
   bank_name: string;
   account_number: string | null;
   account_holder_name: string;
   is_active: boolean;
   notes?: string | null;
-  bimbel?: {
-    id: string;
-    name: string;
-    slug?: string;
-  } | null;
   created_at: string;
   updated_at: string;
 }
@@ -34,7 +28,6 @@ export interface BankAccountApiResponse<T = BankAccount> {
 }
 
 export interface BankAccountPayload {
-  bimbel_id?: string;
   type?: BankAccountType;
   bank_name: string;
   account_number?: string | null;
@@ -48,7 +41,6 @@ export interface BankAccountQueryParams {
   per_page?: number;
   all?: boolean;
   search?: string;
-  bimbel_id?: string;
   type?: BankAccountType;
   is_active?: boolean | number;
   sort_by?: string;

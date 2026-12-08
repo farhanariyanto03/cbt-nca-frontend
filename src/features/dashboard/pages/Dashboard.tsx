@@ -17,17 +17,7 @@ import {
   ArrowUpRight,
   Users,
   CheckCircle2,
-  Building2,
-  CreditCard,
 } from "lucide-react";
-
-const formatCurrency = (val: number) => {
-  return new Intl.NumberFormat("id-ID", {
-    style: "currency",
-    currency: "IDR",
-    maximumFractionDigits: 0,
-  }).format(val);
-};
 
 export default function DashboardPage() {
   usePageTitle("Dashboard");
@@ -157,32 +147,32 @@ export default function DashboardPage() {
               {/* Quick Micro-Metrics Pills */}
               {statsData && (
                 <div className="flex flex-wrap items-center gap-2.5 pt-1 text-xs text-blue-100">
-                  {activePerspective === "admin" && (statsData.platform || statsData.admin) ? (
+                  {activePerspective === "admin" && statsData.admin ? (
                     <>
-                      <div className="rounded-lg bg-white/10 px-3 py-1.5 backdrop-blur-xs border border-white/10 flex items-center gap-1.5">
-                        <Building2 className="h-3.5 w-3.5 text-blue-200" />
-                        <span>
-                          Jumlah Bimbel:{" "}
-                          <strong className="text-white font-semibold">
-                            {statsData.platform?.total_bimbels ?? statsData.admin?.summary.total_bimbels} ({statsData.platform?.active_bimbels ?? statsData.admin?.summary.active_bimbels} Aktif)
-                          </strong>
-                        </span>
-                      </div>
-                      <div className="rounded-lg bg-white/10 px-3 py-1.5 backdrop-blur-xs border border-white/10 flex items-center gap-1.5">
-                        <CreditCard className="h-3.5 w-3.5 text-emerald-300" />
-                        <span>
-                          Biaya Langganan:{" "}
-                          <strong className="text-white font-semibold">
-                            {formatCurrency(statsData.platform?.total_subscription_revenue ?? statsData.admin?.summary.total_subscription_revenue ?? 0)}
-                          </strong>
-                        </span>
-                      </div>
                       <div className="rounded-lg bg-white/10 px-3 py-1.5 backdrop-blur-xs border border-white/10 flex items-center gap-1.5">
                         <Users className="h-3.5 w-3.5 text-blue-200" />
                         <span>
-                          Siswa Platform:{" "}
+                          Siswa Terdaftar:{" "}
                           <strong className="text-white font-semibold">
-                            {statsData.admin?.summary.total_students.toLocaleString("id-ID")}
+                            {statsData.admin.summary.total_students.toLocaleString("id-ID")}
+                          </strong>
+                        </span>
+                      </div>
+                      <div className="rounded-lg bg-white/10 px-3 py-1.5 backdrop-blur-xs border border-white/10 flex items-center gap-1.5">
+                        <GraduationCap className="h-3.5 w-3.5 text-indigo-200" />
+                        <span>
+                          Tentor:{" "}
+                          <strong className="text-white font-semibold">
+                            {statsData.admin.summary.total_tentors ?? statsData.admin.summary.total_teachers ?? 0} Tentor
+                          </strong>
+                        </span>
+                      </div>
+                      <div className="rounded-lg bg-white/10 px-3 py-1.5 backdrop-blur-xs border border-white/10 flex items-center gap-1.5">
+                        <CheckCircle2 className="h-3.5 w-3.5 text-emerald-300" />
+                        <span>
+                          Penyelesaian Ujian:{" "}
+                          <strong className="text-white font-semibold">
+                            {statsData.admin.summary.completion_rate}%
                           </strong>
                         </span>
                       </div>
@@ -235,14 +225,13 @@ export default function DashboardPage() {
             <div className="flex flex-row sm:flex-row lg:flex-col shrink-0 gap-2.5">
               {activePerspective === "admin" ? (
                 <>
-                  <Link to="/master-data/bimbel">
+                  <Link to="/master-data/programs">
                     <Button className="w-full gap-2 bg-white text-blue-800 hover:bg-blue-50 font-semibold shadow-md cursor-pointer dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white text-xs h-9">
-                      <Building2 className="h-3.5 w-3.5" />
-                      <span>Kelola Bimbel</span>
+                      <span>Kelola Program</span>
                       <ArrowUpRight className="h-3.5 w-3.5 ml-auto" />
                     </Button>
                   </Link>
-                  <Link to="/master-data/user">
+                  <Link to="/master-data/users">
                     <Button
                       variant="outline"
                       className="w-full gap-2 border-white/30 bg-white/10 text-white hover:bg-white/20 font-medium backdrop-blur-xs cursor-pointer text-xs h-9"
@@ -316,7 +305,7 @@ export default function DashboardPage() {
                   : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-700/50"
               }`}
             >
-              <span>Pratinjau Bimbel</span>
+              <span>Pratinjau Owner</span>
             </button>
             <button
               type="button"

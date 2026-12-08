@@ -1,7 +1,6 @@
 import {
   BarChart3,
   BookOpen,
-  Building2,
   ClipboardCheck,
   FolderKanban,
   Layers3,
@@ -83,12 +82,6 @@ export const menuSections: MenuSection[] = [
   {
     label: "MASTER DATA",
     items: [
-      {
-        title: "Bimbel",
-        icon: Building2,
-        href: "/master-data/bimbel",
-        permission: "bimbels.menu",
-      },
       {
         title: "Jenis Program",
         icon: Layers3,

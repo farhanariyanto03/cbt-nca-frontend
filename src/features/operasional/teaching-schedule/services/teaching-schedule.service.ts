@@ -28,10 +28,10 @@ export const getGroupedTeachingSchedules = async (
 };
 
 // GET TEACHING SCHEDULE SUMMARY STATS
-export const getTeachingScheduleStats = async (
-  params?: Pick<TeachingScheduleQueryParams, "bimbel_id">
-): Promise<TeachingScheduleApiResponse<TeachingScheduleStats>> => {
-  const response = await api.get("/teaching-schedules/stats", { params });
+export const getTeachingScheduleStats = async (): Promise<
+  TeachingScheduleApiResponse<TeachingScheduleStats>
+> => {
+  const response = await api.get("/teaching-schedules/stats");
   return response.data;
 };
 

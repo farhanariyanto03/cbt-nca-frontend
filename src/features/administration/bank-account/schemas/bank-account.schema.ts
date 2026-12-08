@@ -2,7 +2,6 @@ import { z } from "zod";
 
 export const bankAccountSchema = z
   .object({
-    bimbel_id: z.string().optional(),
     type: z.enum(["transfer", "cash"]),
     bank_name: z
       .string()

@@ -38,6 +38,8 @@ export interface PracticeStageInfo {
   stars: number;
   best_score: number | null;
   last_score: number | null;
+  best_points?: number | null;
+  last_points?: number | null;
   completed_attempts: number;
   has_ongoing: boolean;
   ongoing_practice_id: string | null;
@@ -73,6 +75,8 @@ export interface StudentPracticeQuestionBank {
   completed_attempts: number;
   best_score: number | null;
   last_score: number | null;
+  best_points?: number | null;
+  last_points?: number | null;
   last_practiced_at: string | null;
 }
 
@@ -104,12 +108,17 @@ export interface StudentPracticeAnswerItem {
   question_type: PracticeQuestionType;
   difficulty?: "easy" | "medium" | "hard";
   question_text: string;
+  question_bank_id?: string | null;
+  question_bank_name?: string | null;
   options: StudentPracticeAnswerOption[];
   matrix_data: StudentPracticeMatrixRow[];
   selected_answer: string | null;
   is_answered: boolean;
   is_correct: boolean | null;
   score: number;
+  points: number;
+  time_spent_seconds?: number | null;
+  shown_at?: string | null;
   correct_answer: string | null;
   discussion: string | null;
   answered_at: string | null;
@@ -119,7 +128,6 @@ export interface StudentPracticeAnswerItem {
 
 export interface StudentPracticeSession {
   id: string;
-  bimbel_id?: string;
   profile_id?: string;
   question_bank_id: string;
   question_bank_name?: string;
@@ -135,6 +143,9 @@ export interface StudentPracticeSession {
   correct_count: number;
   wrong_count: number;
   score: number;
+  points: number;
+  current_streak?: number;
+  max_streak?: number;
   is_passed?: boolean;
   stars?: number;
   passing_score?: number;
@@ -156,6 +167,9 @@ export interface StudentPracticeSessionDetail {
   correct_count: number;
   wrong_count: number;
   score: number;
+  points: number;
+  current_streak?: number;
+  max_streak?: number;
   is_passed?: boolean;
   stars?: number;
   passing_score?: number;
@@ -184,7 +198,6 @@ export interface CheckPracticeAnswerPayload {
 
 export interface PracticeHistoryItem {
   id: string;
-  bimbel_id?: string;
   profile_id?: string;
   modul_id?: string | null;
   modul_name?: string | null;
@@ -200,6 +213,9 @@ export interface PracticeHistoryItem {
   correct_count: number;
   wrong_count: number;
   score: number;
+  points: number;
+  current_streak?: number;
+  max_streak?: number;
   is_passed?: boolean;
   stars?: number;
   status: "ongoing" | "completed";
@@ -223,4 +239,23 @@ export interface PracticeHistoryResponse {
   last_page?: number;
   total?: number;
   per_page?: number;
+}
+
+export interface PracticeLeaderboardEntry {
+  rank: number;
+  profile_id: string;
+  name: string;
+  total_points: number;
+  total_score: number;
+  avg_score: number;
+  max_streak: number;
+  completed_stages: number;
+  completed_moduls: number;
+  is_me: boolean;
+}
+
+export interface PracticeLeaderboardParams {
+  program_id?: string;
+  modul_id?: string;
+  limit?: number;
 }

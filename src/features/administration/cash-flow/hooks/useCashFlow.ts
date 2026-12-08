@@ -24,17 +24,17 @@ export function useCashFlows(params?: CashFlowQueryParams) {
   });
 }
 
-export function useCashFlowSummary(params?: { bimbel_bank_account_id?: string; bimbel_id?: string }) {
+export function useCashFlowSummary(params?: { bimbel_bank_account_id?: string }) {
   return useQuery({
     queryKey: [...CASH_FLOW_SUMMARY_KEY, params],
     queryFn: () => getCashFlowSummary(params),
   });
 }
 
-export function useCashFlowAccountsSummary(params?: { bimbel_id?: string }) {
+export function useCashFlowAccountsSummary() {
   return useQuery({
-    queryKey: [...CASH_FLOW_ACCOUNTS_SUMMARY_KEY, params],
-    queryFn: () => getCashFlowAccountsSummary(params),
+    queryKey: CASH_FLOW_ACCOUNTS_SUMMARY_KEY,
+    queryFn: () => getCashFlowAccountsSummary(),
   });
 }
 

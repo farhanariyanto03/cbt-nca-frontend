@@ -38,7 +38,6 @@ export interface QuestionBankApiResponse<T> {
 }
 
 export interface CreateQuestionBankPayload {
-  bimbel_id?: string;
   modul_id: string;
   profile_id?: string;
   name: string;
@@ -52,7 +51,6 @@ export type QuestionBankQueryParams = {
   per_page?: number;
   all?: boolean;
   search?: string;
-  bimbel_id?: string;
   sort_by?: string;
   sort_dir?: "asc" | "desc";
   modul_id?: string;

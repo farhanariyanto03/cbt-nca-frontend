@@ -1,7 +1,6 @@
 import { z } from "zod";
 
 export const cashFlowSchema = z.object({
-  bimbel_id: z.string().optional(),
   bimbel_bank_account_id: z
     .string()
     .optional()

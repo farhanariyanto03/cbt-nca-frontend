@@ -5,7 +5,6 @@ export const profileSchema = z
     user_type: z.enum(["student", "tentor", "owner", "admin"], {
       message: "Tipe User wajib dipilih",
     }),
-    bimbel_id: z.string().optional().nullable().or(z.literal("")),
     name: z
       .string()
       .min(1, "Nama wajib diisi")
@@ -48,16 +47,6 @@ export const profileSchema = z
           code: z.ZodIssueCode.custom,
           message: "Program wajib dipilih minimal 1 untuk Student",
           path: ["program_ids"],
-        });
-      }
-    }
-
-    if (data.user_type === "owner") {
-      if (!data.bimbel_id || data.bimbel_id.trim() === "") {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          message: "Bimbel wajib dipilih untuk tipe Owner",
-          path: ["bimbel_id"],
         });
       }
     }

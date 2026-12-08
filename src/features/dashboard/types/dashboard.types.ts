@@ -1,23 +1,3 @@
-export interface BimbelTenantInfo {
-  id: string;
-  name: string;
-  slug: string;
-  email?: string | null;
-  phone?: string | null;
-  status: string;
-  subscription_expires_at?: string | null;
-  max_students: number;
-  total_students: number;
-  student_quota_percent: number;
-  max_teachers?: number;
-  total_teachers?: number;
-  teacher_quota_percent?: number;
-  max_tentors?: number;
-  total_tentors?: number;
-  total_tentor?: number;
-  tentor_quota_percent?: number;
-}
-
 export interface OwnerSummary {
   total_students: number;
   max_students?: number;
@@ -77,7 +57,6 @@ export interface QuestionCapacity {
 }
 
 export interface OwnerDashboardData {
-  bimbel?: BimbelTenantInfo | null;
   summary: OwnerSummary;
   monthly_growth: MonthlyGrowthItem[];
   program_distribution: ProgramDistributionItem[];
@@ -86,10 +65,6 @@ export interface OwnerDashboardData {
 }
 
 export interface AdminSummary {
-  total_bimbels: number;
-  active_bimbels: number;
-  inactive_bimbels: number;
-  total_subscription_revenue: number;
   total_students: number;
   total_teachers?: number;
   total_tentors?: number;
@@ -104,30 +79,8 @@ export interface AdminSummary {
   completion_rate: number;
 }
 
-export interface BimbelOverviewItem {
-  id: string;
-  name: string;
-  slug: string;
-  status: string;
-  subscription_price: number;
-  subscription_expires_at?: string | null;
-  students_count: number;
-  max_students: number;
-  student_quota_usage: number;
-  teachers_count?: number;
-  max_teachers?: number;
-  max_tentors?: number;
-  tentors_count?: number;
-  teacher_quota_usage?: number;
-  tentor_quota_usage?: number;
-  programs_count: number;
-  exams_count: number;
-  owners?: Array<{ name: string; email?: string }>;
-}
-
 export interface AdminDashboardData {
   summary: AdminSummary;
-  bimbels_overview: BimbelOverviewItem[];
   monthly_growth: MonthlyGrowthItem[];
 }
 
@@ -193,16 +146,10 @@ export interface DashboardStatsResponse {
   primary_role: 'admin' | 'owner' | 'tentor' | 'student';
   is_admin: boolean;
   is_owner: boolean;
-    is_tentor?: boolean;
+  is_tentor?: boolean;
   admin?: AdminDashboardData;
-  platform?: {
-    total_bimbels: number;
-    active_bimbels: number;
-    inactive_bimbels?: number;
-    total_subscription_revenue?: number;
-  };
   owner?: OwnerDashboardData;
-    tentor?: TentorDashboardData;
+  tentor?: TentorDashboardData;
 }
 
 export type TeacherDashboardData = TentorDashboardData;

@@ -110,7 +110,6 @@ export interface TeachingScheduleCreator {
 
 export interface TeachingSchedule {
   id: string;
-  bimbel_id?: string | null;
   group_id?: string | null;
   tentor_id: string;
   program_id: string;
@@ -175,7 +174,6 @@ export interface UpdateTeachingSchedulePayload {
 }
 
 export interface TeachingScheduleQueryParams {
-  bimbel_id?: string;
   group_id?: string;
   tentor_id?: string;
   program_id?: string;

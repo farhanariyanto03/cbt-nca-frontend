@@ -26,7 +26,6 @@ export interface PayrollItem {
 
 export interface Payroll {
   id: string;
-  bimbel_id?: string | null;
   tentor_id: string;
   payroll_number: string;
   period_start: string;
@@ -141,7 +140,6 @@ export interface PayPayrollPayload {
 }
 
 export interface PayrollQueryParams {
-  bimbel_id?: string;
   tentor_id?: string;
   status?: PayrollStatus;
   search?: string;

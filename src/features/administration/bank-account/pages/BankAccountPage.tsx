@@ -15,26 +15,12 @@ import { useHasPermission } from "@/hooks/useHasPermission";
 import { useDebounce } from "@/hooks/useDebounce";
 import { NoPermission } from "@/components/ui/no-permission";
 import { usePageTitle } from "@/hooks/usePageTitle";
-import {
-  useAdminBimbelFilter,
-  BimbelSelectionScreen,
-  ActiveBimbelBanner,
-} from "@/components/bimbel-filter";
 
 export default function BankAccountPage() {
   usePageTitle("Akun Bank");
   const navigate = useNavigate();
   const { hasPermission } = useHasPermission();
   const canList = hasPermission("bank-accounts.list");
-
-  const {
-    isAdmin,
-    selectedBimbel,
-    bimbelId,
-    shouldShowBimbelSelector,
-    selectBimbel,
-    resetBimbel,
-  } = useAdminBimbelFilter();
 
   const [pageIndex, setPageIndex] = useState(0);
   const [pageSize, setPageSize] = useState(10);
@@ -45,7 +31,6 @@ export default function BankAccountPage() {
     page: pageIndex + 1,
     per_page: pageSize,
     search: debouncedSearch || undefined,
-    bimbel_id: bimbelId,
   });
 
   const deleteMutation = useDeleteBankAccount();
@@ -96,21 +81,8 @@ export default function BankAccountPage() {
     return <NoPermission description="Anda tidak memiliki izin untuk melihat daftar akun bank." />;
   }
 
-  if (shouldShowBimbelSelector) {
-    return (
-      <BimbelSelectionScreen
-        featureTitle="Akun Bank Bimbel"
-        onSelect={selectBimbel}
-      />
-    );
-  }
-
   return (
     <div className="space-y-6">
-      {isAdmin && selectedBimbel && (
-        <ActiveBimbelBanner bimbel={selectedBimbel} onReset={resetBimbel} />
-      )}
-
       {isLoading ? (
         <TableSkeleton rowCount={pageSize} />
       ) : (

@@ -4,7 +4,6 @@ import {
   XCircle,
   Lightbulb,
   Send,
-  RotateCcw,
   ListChecks,
   FileText,
 } from "lucide-react";
@@ -56,7 +55,6 @@ export function PracticeQuestionItem({
 }: PracticeQuestionItemProps) {
   // Local state for draft answer before sending
   const [draftAnswer, setDraftAnswer] = useState(item.selected_answer ?? "");
-  const [retryMode, setRetryMode] = useState(false);
   const [prevId, setPrevId] = useState(item.id);
   const [prevSelectedAnswer, setPrevSelectedAnswer] = useState(item.selected_answer);
 
@@ -66,7 +64,6 @@ export function PracticeQuestionItem({
     setPrevId(item.id);
     setPrevSelectedAnswer(item.selected_answer);
     setDraftAnswer(item.selected_answer ?? "");
-    setRetryMode(false);
   }
 
   const isMC = item.question_type === "multiple_choice";
@@ -74,7 +71,7 @@ export function PracticeQuestionItem({
   const isMatrix = item.question_type === "matrix";
   const isEssay = item.question_type === "essay";
 
-  const isAnswered = item.is_answered && !retryMode;
+  const isAnswered = item.is_answered;
   const isCorrect = item.is_correct === true;
 
   // Parse complex multi-choice keys
@@ -176,7 +173,6 @@ export function PracticeQuestionItem({
   const handleSubmit = async () => {
     if (!hasDraftSelection || isChecking) return;
     await onCheckAnswer(draftAnswer);
-    setRetryMode(false);
   };
 
   return (
@@ -238,12 +234,12 @@ export function PracticeQuestionItem({
             {isCorrect ? (
               <span className="inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-bold bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-400 dark:border-emerald-800">
                 <CheckCircle2 className="h-3.5 w-3.5" />
-                Benar (+{item.score})
+                Benar (+{item.score} • +{(item.points ?? 0).toLocaleString("id-ID")} Poin)
               </span>
             ) : (
               <span className="inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-bold bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/60 dark:text-rose-400 dark:border-rose-800">
                 <XCircle className="h-3.5 w-3.5" />
-                Salah (+0)
+                Salah (+0 • +0 Poin)
               </span>
             )}
           </div>
@@ -271,7 +267,7 @@ export function PracticeQuestionItem({
               {item.options.map((option) => {
                 const isSelected =
                   isOptionSelected(option, draftAnswer) ||
-                  (!retryMode && isOptionSelected(option, item.selected_answer));
+                  isOptionSelected(option, item.selected_answer);
                 const isAnswerKey =
                   isAnswered && isOptionSelected(option, item.correct_answer);
 
@@ -529,7 +525,7 @@ export function PracticeQuestionItem({
           </div>
         )}
 
-        {/* Action Button: Check Answer or Retry */}
+        {/* Action Button: Check Answer */}
         <div className="flex items-center justify-between pt-4 border-t border-slate-100 dark:border-slate-800">
           {!isAnswered ? (
             <button
@@ -551,14 +547,7 @@ export function PracticeQuestionItem({
               )}
             </button>
           ) : (
-            <button
-              type="button"
-              onClick={() => setRetryMode(true)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 transition cursor-pointer"
-            >
-              <RotateCcw className="h-3.5 w-3.5" />
-              <span>Coba Jawab Ulang</span>
-            </button>
+            <div />
           )}
 
           <div className="text-xs text-slate-400">

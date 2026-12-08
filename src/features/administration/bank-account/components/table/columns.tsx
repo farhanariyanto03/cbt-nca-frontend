@@ -123,25 +123,6 @@ export const getBankAccountColumns = (
     },
   },
   {
-    accessorKey: "bimbel",
-    header: () => (
-      <span className="text-[11.5px] font-semibold uppercase tracking-wide text-slate-400">
-        Bimbel
-      </span>
-    ),
-    cell: ({ row }) => {
-      const bimbelName = row.original.bimbel?.name;
-      if (!bimbelName) {
-        return <span className="text-xs text-slate-400 italic">-</span>;
-      }
-      return (
-        <span className="inline-flex items-center rounded-lg bg-slate-100 dark:bg-slate-800 px-2.5 py-1 text-xs font-medium text-slate-700 dark:text-slate-300">
-          {bimbelName}
-        </span>
-      );
-    },
-  },
-  {
     accessorKey: "is_active",
     header: () => (
       <span className="text-[11.5px] font-semibold uppercase tracking-wide text-slate-400">

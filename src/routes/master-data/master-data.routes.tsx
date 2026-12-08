@@ -1,6 +1,5 @@
 import type { RouteObject } from "react-router-dom";
 import UnderConstruction from "@/features/UnderConstruction";
-import { bimbelRoutes } from "./bimbel.routes";
 import { profileRoutes } from "./profile.routes";
 import { roleRoutes } from "./role.routes";
 import { userRoutes } from "./user.routes";
@@ -9,7 +8,6 @@ import programRoutes from "./programs.routes";
 import modulRoutes from "./modul.routes";
 
 export const masterDataRoutes: RouteObject[] = [
-  ...bimbelRoutes,
   ...learningProgramRoutes,
   ...programRoutes,
   ...modulRoutes,

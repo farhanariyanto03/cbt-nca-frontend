@@ -32,7 +32,8 @@ export function PracticeQuestionBankCard({
   onResume,
   isLoading = false,
 }: PracticeQuestionBankCardProps) {
-  const hasBestScore = bank.best_score !== null;
+  const hasBestPoints =
+    bank.best_points !== null && bank.best_points !== undefined;
   const coreStages = useMemo(
     () =>
       (bank.stages || []).filter(
@@ -41,14 +42,14 @@ export function PracticeQuestionBankCard({
     [bank.stages]
   );
 
-  const scoreBadgeColor = useMemo(() => {
-    if (bank.best_score === null) return "";
-    if (bank.best_score >= 80)
+  const pointsBadgeColor = useMemo(() => {
+    if (bank.best_points === null || bank.best_points === undefined) return "";
+    if ((bank.best_score ?? 0) >= 80)
       return "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20";
-    if (bank.best_score >= 60)
+    if ((bank.best_score ?? 0) >= 60)
       return "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20";
-    return "bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20";
-  }, [bank.best_score]);
+    return "bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20";
+  }, [bank.best_points, bank.best_score]);
 
   return (
     <div className="group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-slate-200/80 bg-white p-6 shadow-xs transition-all duration-300 hover:border-blue-300 hover:shadow-lg hover:shadow-blue-500/5 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-blue-700/60">
@@ -120,7 +121,7 @@ export function PracticeQuestionBankCard({
                     isEmpty
                       ? `Belum ada soal ${meta.shortLabel}`
                       : isLocked
-                      ? `Lulus tahap sebelumnya (Min. ${bank.passing_score ?? 70}%) untuk membuka`
+                      ? `Lulus tahap sebelumnya (Min. ${bank.passing_score ?? 70}) untuk membuka`
                       : `Mulai Tahap ${meta.shortLabel} (${stage.total_questions} soal)`
                   }
                   className={`flex flex-col items-start justify-between rounded-2xl border p-2.5 text-left transition-all ${
@@ -186,12 +187,15 @@ export function PracticeQuestionBankCard({
             </span>
           )}
 
-          {hasBestScore && (
+          {hasBestPoints && (
             <div
-              className={`inline-flex items-center gap-1 rounded-lg border px-2 py-0.5 text-xs font-bold ${scoreBadgeColor}`}
+              className={`inline-flex items-center gap-1 rounded-lg border px-2 py-0.5 text-xs font-bold ${pointsBadgeColor}`}
             >
               <Trophy className="h-3.5 w-3.5" />
-              <span>Terbaik: {bank.best_score}%</span>
+              <span>
+                Terbaik: {bank.best_score !== null ? `${bank.best_score} • ` : ""}
+                {(bank.best_points ?? 0).toLocaleString("id-ID")} Poin
+              </span>
             </div>
           )}
         </div>

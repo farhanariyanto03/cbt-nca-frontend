@@ -4,6 +4,7 @@ import {
   GraduationCap,
   History,
   BookOpen,
+  Trophy,
 } from "lucide-react";
 import { SearchInput } from "@/components/ui/search-input";
 import { useAuthStore } from "@/store/auth.store";
@@ -12,12 +13,13 @@ import { usePracticeQuestionBanks, useStartPractice } from "../hooks/usePractice
 import { PracticeQuestionBankCard } from "../components/practice/PracticeQuestionBankCard";
 import { PracticeHistoryModal } from "../components/practice/PracticeHistoryModal";
 import { PracticeStartModal } from "../components/practice/PracticeStartModal";
+import { PracticeLeaderboardView } from "../components/practice/PracticeLeaderboardView";
 import type {
   PracticeDifficulty,
   StudentPracticeQuestionBank,
 } from "../types/practice.types";
 
-type PracticeFilterStatus = "all" | "available" | "ongoing" | "completed";
+type PracticeFilterStatus = "all" | "available" | "ongoing" | "completed" | "leaderboard";
 
 export function StudentPracticeListPage() {
   const navigate = useNavigate();
@@ -34,6 +36,10 @@ export function StudentPracticeListPage() {
   const { data: rawQuestionBanks, isLoading } = usePracticeQuestionBanks();
   const questionBanks: StudentPracticeQuestionBank[] = rawQuestionBanks ?? [];
   const startPracticeMutation = useStartPractice();
+
+  const programId =
+    questionBanks.find((b: StudentPracticeQuestionBank) => b.program_id)?.program_id ||
+    user?.profile?.programs?.[0]?.id;
 
   const programName =
     questionBanks.find((b: StudentPracticeQuestionBank) => b.program_name)?.program_name ||
@@ -76,6 +82,11 @@ export function StudentPracticeListPage() {
         key: "completed" as const,
         label: "Selesai",
         count: questionBanks.filter((b: StudentPracticeQuestionBank) => (b.completed_attempts || 0) > 0).length,
+      },
+      {
+        key: "leaderboard" as const,
+        label: "Leaderboard",
+        isLeaderboard: true,
       },
     ],
     [questionBanks]
@@ -229,33 +240,45 @@ export function StudentPracticeListPage() {
                   : "bg-white text-slate-600 hover:bg-slate-100 border border-slate-200/80 dark:bg-slate-900 dark:border-slate-800 dark:text-slate-300 dark:hover:bg-slate-800"
                 }`}
             >
+              {tab.key === "leaderboard" && (
+                <Trophy className="h-3.5 w-3.5" />
+              )}
               <span>{tab.label}</span>
-              <span
-                className={`rounded-md px-1.5 py-0.2 text-[10px] ${statusFilter === tab.key
-                    ? "bg-white/20 text-white"
-                    : "bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400"
-                  }`}
-              >
-                {tab.count}
-              </span>
+              {"count" in tab && typeof tab.count === "number" && (
+                <span
+                  className={`rounded-md px-1.5 py-0.2 text-[10px] ${statusFilter === tab.key
+                      ? "bg-white/20 text-white"
+                      : "bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400"
+                    }`}
+                >
+                  {tab.count}
+                </span>
+              )}
             </button>
           ))}
         </div>
 
-        {/* Search Input */}
-        <div className="w-full sm:w-80 shrink-0">
-          <SearchInput
-            value={searchQuery}
-            onChange={(val) => setSearchQuery(val)}
-            placeholder="Cari mata pelajaran atau modul..."
-            className="py-2 text-xs"
-            autoFocus={false}
-          />
-        </div>
+        {/* Search Input (disembunyikan saat tab Leaderboard aktif) */}
+        {statusFilter !== "leaderboard" && (
+          <div className="w-full sm:w-80 shrink-0">
+            <SearchInput
+              value={searchQuery}
+              onChange={(val) => setSearchQuery(val)}
+              placeholder="Cari mata pelajaran atau modul..."
+              className="py-2 text-xs"
+              autoFocus={false}
+            />
+          </div>
+        )}
       </div>
 
-      {/* Grid of Bank Soal Cards */}
-      {isLoading ? (
+      {/* Main Content: Leaderboard Tab vs Grid of Bank Soal Cards */}
+      {statusFilter === "leaderboard" ? (
+        <PracticeLeaderboardView
+          programId={programId ?? undefined}
+          programName={programName}
+        />
+      ) : isLoading ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {Array.from({ length: 6 }).map((_, i) => (
             <div

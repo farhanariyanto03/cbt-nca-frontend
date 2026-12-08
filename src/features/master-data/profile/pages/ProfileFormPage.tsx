@@ -2,7 +2,7 @@ import { useEffect, useMemo } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowLeft, Loader2, Save, X, UserCheck, Mail, Lock, BookOpen, Building2, User } from "lucide-react";
+import { ArrowLeft, Loader2, Save, X, UserCheck, Mail, Lock, BookOpen, User } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -20,7 +20,6 @@ import {
 } from "@/components/ui/sweet-alert";
 import {
   Combobox,
-  ComboboxInput,
   ComboboxChip,
   ComboboxChips,
   ComboboxChipsInput,
@@ -32,7 +31,6 @@ import {
 } from "@/components/ui/combobox";
 import { useComboboxAnchor } from "@/components/ui/use-combobox-anchor";
 import { usePrograms } from "@/features/master-data/programs/hooks/usePrograms";
-import { useBimbels } from "@/features/master-data/bimbel/hooks/useBimbels";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { useAuthStore } from "@/store/auth.store";
 
@@ -119,7 +117,6 @@ export default function ProfileFormPage() {
     resolver: zodResolver(profileSchema),
     defaultValues: {
       user_type: "student",
-      bimbel_id: "",
       name: "",
       phone: "",
       gender: "male",
@@ -138,7 +135,6 @@ export default function ProfileFormPage() {
   });
 
   const userType = watch("user_type");
-  const selectedBimbelId = watch("bimbel_id");
   const selectedProgramIds = watch("program_ids") ?? [];
 
   useEffect(() => {
@@ -146,27 +142,6 @@ export default function ProfileFormPage() {
       setValue("user_type", "student", { shouldValidate: true });
     }
   }, [isOwner, userType, setValue]);
-
-  // Fetch all bimbels for the owner combobox
-  const { data: bimbelsData, isLoading: loadingBimbels } = useBimbels({ all: true });
-  const bimbels = bimbelsData?.data ?? [];
-
-  type ComboboxOption = {
-    value: string;
-    label: string;
-  };
-
-  const bimbelItems: ComboboxOption[] = useMemo(() => {
-    return bimbels.map((b) => ({
-      value: b.id,
-      label: b.name,
-    }));
-  }, [bimbels]);
-
-  const selectedBimbelItem = useMemo(() => {
-    if (!selectedBimbelId) return null;
-    return bimbelItems.find((i) => String(i.value) === String(selectedBimbelId)) || null;
-  }, [selectedBimbelId, bimbelItems]);
 
   // Fetch all programs for the combobox
   const { data: programsData, isLoading: loadingPrograms } = usePrograms({ all: true });
@@ -180,7 +155,6 @@ export default function ProfileFormPage() {
     if (profileData) {
       reset({
         user_type: (profileData.user_type as "student" | "tentor" | "owner" | "admin") || "student",
-        bimbel_id: profileData.bimbel_id || profileData.bimbel?.id || "",
         name: profileData.name || "",
         phone: profileData.phone || "",
         gender: (profileData.gender as "male" | "female") || "male",
@@ -200,13 +174,8 @@ export default function ProfileFormPage() {
   }, [profileData, reset]);
 
   const onSubmit = (formData: ProfileFormValues) => {
-    const ownerBimbelId = authUser?.profile?.bimbel_id || authUser?.profile?.bimbel?.id || null;
     const payload: ProfileFormValues = {
       ...formData,
-      bimbel_id:
-        formData.user_type === "owner"
-          ? (formData.bimbel_id || null)
-          : (isOwner ? (ownerBimbelId || formData.bimbel_id || null) : (formData.bimbel_id || null)),
       program_ids: formData.user_type === "student" ? (formData.program_ids ?? []) : [],
       hourly_rate: formData.user_type === "tentor" && formData.hourly_rate ? Number(formData.hourly_rate) : 0,
       bank_name: formData.user_type === "tentor" ? formData.bank_name || null : null,
@@ -370,51 +339,6 @@ export default function ProfileFormPage() {
                 })}
               </div>
             </FormField>
-
-            {/* Bimbel - hanya muncul jika user_type === "owner" */}
-            {userType === "owner" && (
-              <div className="sm:col-span-2">
-                <FormField
-                  label="Pilih Bimbel yang Dimiliki"
-                  required
-                  error={errors.bimbel_id?.message as string | undefined}
-                >
-                  <p className="text-[12px] text-slate-500 dark:text-slate-400 -mt-0.5 mb-1.5">
-                    Pilih lembaga bimbingan belajar yang dinaungi atau dikelola oleh Owner ini.
-                  </p>
-                  <Combobox<ComboboxOption>
-                    items={bimbelItems}
-                    value={selectedBimbelItem}
-                    onValueChange={(item) => {
-                      setValue("bimbel_id", item ? String(item.value) : "", { shouldValidate: true });
-                    }}
-                    itemToStringLabel={(item) => item?.label ?? ""}
-                    itemToStringValue={(item) => String(item?.value ?? "")}
-                  >
-                    <ComboboxInput
-                      placeholder={loadingBimbels ? "Memuat data bimbel..." : "Cari dan pilih bimbel..."}
-                      showClear
-                      disabled={loadingBimbels}
-                    />
-                    <ComboboxContent>
-                      <ComboboxList>
-                        <ComboboxEmpty>
-                          {loadingBimbels ? "Memuat bimbel..." : "Bimbel tidak ditemukan."}
-                        </ComboboxEmpty>
-                        {bimbelItems.map((item) => (
-                          <ComboboxItem key={item.value} value={item}>
-                            <div className="flex items-center gap-2">
-                              <Building2 className="h-3.5 w-3.5 text-blue-500 shrink-0" />
-                              <span>{item.label}</span>
-                            </div>
-                          </ComboboxItem>
-                        ))}
-                      </ComboboxList>
-                    </ComboboxContent>
-                  </Combobox>
-                </FormField>
-              </div>
-            )}
 
             {/* Jenis Kelamin */}
             <FormField label="Jenis Kelamin" required error={errors.gender?.message}>

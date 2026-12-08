@@ -52,7 +52,6 @@ export type ProgramQueryParams = {
   per_page?: number;
   all?: boolean;
   search?: string;
-  bimbel_id?: string;
   status?: string;
   sort_by?: string;
   sort_dir?: "asc" | "desc";

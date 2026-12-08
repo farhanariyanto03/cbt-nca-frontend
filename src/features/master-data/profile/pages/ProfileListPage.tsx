@@ -17,26 +17,12 @@ import { useHasPermission } from "@/hooks/useHasPermission";
 import { useDebounce } from "@/hooks/useDebounce";
 import { NoPermission } from "@/components/ui/no-permission";
 import { usePageTitle } from "@/hooks/usePageTitle";
-import {
-  useAdminBimbelFilter,
-  BimbelSelectionScreen,
-  ActiveBimbelBanner,
-} from "@/components/bimbel-filter";
 
 export default function ProfileListPage() {
   usePageTitle("Profil");
   const navigate = useNavigate();
   const { hasPermission } = useHasPermission();
   const canList = hasPermission("profiles.list");
-
-  const {
-    isAdmin,
-    selectedBimbel,
-    bimbelId,
-    shouldShowBimbelSelector,
-    selectBimbel,
-    resetBimbel,
-  } = useAdminBimbelFilter();
 
   const [pageIndex, setPageIndex] = useState(0);
   const [pageSize, setPageSize] = useState(10);
@@ -51,7 +37,6 @@ export default function ProfileListPage() {
     page: pageIndex + 1,
     per_page: pageSize,
     search: debouncedSearch || undefined,
-    bimbel_id: bimbelId,
   });
 
   const deleteMutation = useDeleteProfile();
@@ -123,20 +108,8 @@ export default function ProfileListPage() {
     return <NoPermission description="Anda tidak memiliki izin untuk melihat daftar profile." />;
   }
 
-  if (shouldShowBimbelSelector) {
-    return (
-      <BimbelSelectionScreen
-        featureTitle="Profil Pengguna"
-        onSelect={selectBimbel}
-      />
-    );
-  }
-
   return (
     <div className="space-y-6">
-      {isAdmin && selectedBimbel && (
-        <ActiveBimbelBanner bimbel={selectedBimbel} onReset={resetBimbel} />
-      )}
       {/* Table Skeleton or ProfileTable Component */}
       {isLoading ? (
         <TableSkeleton rowCount={pageSize} />

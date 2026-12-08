@@ -41,7 +41,6 @@ export interface Payment {
 
 export interface Invoice {
   id: string;
-  bimbel_id: string;
   profile_id: string;
   program_id?: string | null;
   invoice_number: string;
@@ -70,11 +69,6 @@ export interface Invoice {
   program?: {
     id: string;
     name: string;
-  } | null;
-  bimbel?: {
-    id: string;
-    name: string;
-    slug?: string;
   } | null;
   payments?: Payment[];
   latest_payment?: Payment | null;
@@ -108,7 +102,6 @@ export interface InvoiceQueryParams {
   per_page?: number;
   all?: boolean;
   search?: string;
-  bimbel_id?: string | null;
   status?: InvoiceStatus;
   billing_period?: string;
   profile_id?: string;

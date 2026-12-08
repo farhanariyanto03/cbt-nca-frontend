@@ -22,10 +22,8 @@ export const getAdminDashboardStats = async (): Promise<AdminDashboardData> => {
   return response.data.data;
 };
 
-export const getOwnerDashboardStats = async (bimbelId?: string): Promise<OwnerDashboardData> => {
-  const response = await api.get<ApiResponse<OwnerDashboardData>>("/dashboard/owner-stats", {
-    params: bimbelId ? { bimbel_id: bimbelId } : undefined,
-  });
+export const getOwnerDashboardStats = async (): Promise<OwnerDashboardData> => {
+  const response = await api.get<ApiResponse<OwnerDashboardData>>("/dashboard/owner-stats");
   return response.data.data;
 };
 

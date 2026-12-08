@@ -1,4 +1,4 @@
-import { useState, useId, useMemo, useEffect } from "react";
+import { useState, useId, useMemo } from "react";
 import type { LucideIcon } from "lucide-react";
 import {
   Layers,
@@ -57,8 +57,13 @@ export function PracticeStartModal({
   const [selectedDifficulty, setSelectedDifficulty] = useState<PracticeDifficulty>(
     initialDifficulty || bank?.recommended_difficulty || "easy"
   );
+  // Default preset: "all"
+  const [selectedPreset, setSelectedPreset] = useState<LimitPreset>("all");
+  const [prevSyncKey, setPrevSyncKey] = useState<string>("");
 
-  useEffect(() => {
+  const syncKey = `${isOpen}:${bank?.id ?? ""}:${initialDifficulty ?? ""}`;
+  if (syncKey !== prevSyncKey) {
+    setPrevSyncKey(syncKey);
     if (isOpen && bank) {
       const target = initialDifficulty || bank.recommended_difficulty || "easy";
       const found = (bank.stages || []).find(
@@ -76,7 +81,7 @@ export function PracticeStartModal({
       }
       setSelectedPreset("all");
     }
-  }, [isOpen, bank, initialDifficulty]);
+  }
 
   const activeStage = useMemo(
     () => stages.find((s) => s.difficulty === selectedDifficulty) || null,
@@ -93,8 +98,6 @@ export function PracticeStartModal({
     : (bank?.total_questions ?? 0);
   const maxLimit = Math.min(totalQuestions, 100);
 
-  // Default preset: "all"
-  const [selectedPreset, setSelectedPreset] = useState<LimitPreset>("all");
   const [customLimit, setCustomLimit] = useState<number>(() =>
     Math.min(10, Math.max(1, totalQuestions))
   );
@@ -169,7 +172,7 @@ export function PracticeStartModal({
                 Pilih Tahapan & Pengaturan Latihan
               </DialogTitle>
               <DialogDescription className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                Raih minimal skor {passingScore}% untuk membuka tahapan kesulitan berikutnya
+                Raih minimal skor {passingScore} untuk membuka tahapan kesulitan berikutnya
               </DialogDescription>
             </div>
           </div>
@@ -277,7 +280,10 @@ export function PracticeStartModal({
                         <span>{stage.total_questions} Soal tersedia</span>
                         {stage.best_score !== null ? (
                           <span className="font-bold text-slate-700 dark:text-slate-200">
-                            Terbaik: {stage.best_score}%
+                            Terbaik: {stage.best_score}
+                            {stage.best_points !== null && stage.best_points !== undefined
+                              ? ` • ${stage.best_points.toLocaleString("id-ID")} Poin`
+                              : ""}
                           </span>
                         ) : isLocked && !isEmpty ? (
                           <span className="text-[10px] text-amber-600 dark:text-amber-400">

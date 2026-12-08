@@ -9,11 +9,6 @@ import { useDebounce } from "@/hooks/useDebounce";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { SearchInput } from "@/components/ui/search-input";
 import {
-  useAdminBimbelFilter,
-  BimbelSelectionScreen,
-  ActiveBimbelBanner,
-} from "@/components/bimbel-filter";
-import {
   Pagination,
   PaginationContent,
   PaginationItem,
@@ -29,15 +24,6 @@ export default function ExamListPage() {
   const { hasPermission } = useHasPermission();
   const canList = hasPermission("exams.list");
 
-  const {
-    isAdmin,
-    selectedBimbel,
-    bimbelId,
-    shouldShowBimbelSelector,
-    selectBimbel,
-    resetBimbel,
-  } = useAdminBimbelFilter();
-
   const [currentPage, setCurrentPage] = useState(1);
   const pageSize = 10;
   const [search, setSearch] = useState("");
@@ -48,7 +34,6 @@ export default function ExamListPage() {
     per_page: pageSize,
     status: "active",
     search: debouncedSearch || undefined,
-    bimbel_id: bimbelId,
   });
 
   const programs = programsResponse?.data ?? [];
@@ -97,21 +82,8 @@ export default function ExamListPage() {
     return <NoPermission description="Anda tidak memiliki izin untuk melihat daftar ujian." />;
   }
 
-  if (shouldShowBimbelSelector) {
-    return (
-      <BimbelSelectionScreen
-        featureTitle="Ujian CBT"
-        onSelect={selectBimbel}
-      />
-    );
-  }
-
   return (
     <div className="flex flex-col gap-6">
-      {isAdmin && selectedBimbel && (
-        <ActiveBimbelBanner bimbel={selectedBimbel} onReset={resetBimbel} />
-      )}
-
       {/* Page Header — same style as Bank Soal */}
       <div className="flex items-center gap-3">
         <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 mt-0.5 shrink-0 border border-blue-100 dark:border-blue-900/50">

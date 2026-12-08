@@ -15,11 +15,6 @@ import { CashFlowAccountCard } from "../components/account/CashFlowAccountCard";
 import { useHasPermission } from "@/hooks/useHasPermission";
 import { NoPermission } from "@/components/ui/no-permission";
 import { usePageTitle } from "@/hooks/usePageTitle";
-import {
-  useAdminBimbelFilter,
-  BimbelSelectionScreen,
-  ActiveBimbelBanner,
-} from "@/components/bimbel-filter";
 import { Input } from "@/components/ui/input";
 
 export default function CashFlowPage() {
@@ -30,23 +25,14 @@ export default function CashFlowPage() {
     hasPermission("cash-flows.list") || hasPermission("cash-flows.menu");
   const canCreate = hasPermission("cash-flows.create");
 
-  const {
-    isAdmin,
-    selectedBimbel,
-    bimbelId,
-    shouldShowBimbelSelector,
-    selectBimbel,
-    resetBimbel,
-  } = useAdminBimbelFilter();
-
   const [accountSearch, setAccountSearch] = useState("");
 
   // Queries
   const { data: summaryResponse, isLoading: isLoadingSummary } =
-    useCashFlowSummary(bimbelId ? { bimbel_id: bimbelId } : undefined);
+    useCashFlowSummary();
 
   const { data: accountsSummaryResponse, isLoading: isLoadingAccounts } =
-    useCashFlowAccountsSummary(bimbelId ? { bimbel_id: bimbelId } : undefined);
+    useCashFlowAccountsSummary();
 
   const summary = summaryResponse?.data;
   const accountsData = accountsSummaryResponse?.data?.accounts || [];
@@ -77,21 +63,8 @@ export default function CashFlowPage() {
     );
   }
 
-  if (shouldShowBimbelSelector) {
-    return (
-      <BimbelSelectionScreen
-        featureTitle="Arus Kas Administrasi Bimbel"
-        onSelect={selectBimbel}
-      />
-    );
-  }
-
   return (
     <div className="space-y-6">
-      {isAdmin && selectedBimbel && (
-        <ActiveBimbelBanner bimbel={selectedBimbel} onReset={resetBimbel} />
-      )}
-
       {/* Main Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">

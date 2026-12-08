@@ -17,7 +17,7 @@ export const getAllCashFlows = async (
 
 // GET CASH FLOW SUMMARY (TOTAL IN, TOTAL OUT, NET)
 export const getCashFlowSummary = async (
-  params?: { bimbel_bank_account_id?: string; bimbel_id?: string }
+  params?: { bimbel_bank_account_id?: string }
 ): Promise<CashFlowApiResponse<CashFlowSummary>> => {
   const response = await api.get("/cash-flows/summary", { params });
   return response.data;
@@ -25,12 +25,11 @@ export const getCashFlowSummary = async (
 
 // GET CASH FLOW ACCOUNTS SUMMARY (BALANCE & STATS PER BANK ACCOUNT)
 export const getCashFlowAccountsSummary = async (
-  params?: { bimbel_id?: string }
 ): Promise<CashFlowApiResponse<{
   accounts: import("../types/cash-flow.types").CashFlowAccountSummaryItem[];
   cash: import("../types/cash-flow.types").CashFlowAccountSummaryItem;
 }>> => {
-  const response = await api.get("/cash-flows/accounts-summary", { params });
+  const response = await api.get("/cash-flows/accounts-summary");
   return response.data;
 };
 

@@ -14,7 +14,6 @@ import {
 import { useHasPermission } from "@/hooks/useHasPermission";
 import { NoPermission } from "@/components/ui/no-permission";
 import { usePageTitle } from "@/hooks/usePageTitle";
-import { useAdminBimbelFilter } from "@/components/bimbel-filter";
 
 export default function CashFlowCreatePage() {
   usePageTitle("Catat Arus Kas Baru");
@@ -25,12 +24,9 @@ export default function CashFlowCreatePage() {
   const { hasPermission } = useHasPermission();
   const canCreate = hasPermission("cash-flows.create");
 
-  const { bimbelId } = useAdminBimbelFilter();
-
   const { data: bankAccountsResponse } = useBankAccounts({
     is_active: 1,
     all: true,
-    ...(bimbelId ? { bimbel_id: bimbelId } : {}),
   });
 
   const bankAccounts = useMemo(() => {
@@ -49,7 +45,6 @@ export default function CashFlowCreatePage() {
   const handleSubmit = (formData: CashFlowFormValues) => {
     createMutation.mutate(
       {
-        bimbel_id: bimbelId || undefined,
         bimbel_bank_account_id: formData.bimbel_bank_account_id || null,
         type: formData.type,
         category: formData.category,

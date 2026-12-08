@@ -389,10 +389,6 @@ export function ImportProfileModal({
                     </div>
                     <div className="flex items-center gap-2 p-1.5 px-2 rounded-lg bg-white/80 dark:bg-slate-900/60 border border-slate-200/50 dark:border-slate-800">
                       <span className="font-bold text-emerald-600 dark:text-emerald-400 w-14 shrink-0">Kolom K</span>
-                      <span className="text-slate-700 dark:text-slate-300">Nama Bimbel</span>
-                    </div>
-                    <div className="flex items-center gap-2 p-1.5 px-2 rounded-lg bg-white/80 dark:bg-slate-900/60 border border-slate-200/50 dark:border-slate-800">
-                      <span className="font-bold text-emerald-600 dark:text-emerald-400 w-14 shrink-0">Kolom L</span>
                       <span className="text-slate-700 dark:text-slate-300">Program (pisahkan koma)</span>
                     </div>
                   </div>

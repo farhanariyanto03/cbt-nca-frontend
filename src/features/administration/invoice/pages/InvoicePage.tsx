@@ -14,11 +14,6 @@ import { useHasPermission } from "@/hooks/useHasPermission";
 import { useDebounce } from "@/hooks/useDebounce";
 import { NoPermission } from "@/components/ui/no-permission";
 import { usePageTitle } from "@/hooks/usePageTitle";
-import {
-  useAdminBimbelFilter,
-  BimbelSelectionScreen,
-  ActiveBimbelBanner,
-} from "@/components/bimbel-filter";
 import { VerifyPaymentModal } from "../components/modal/VerifyPaymentModal";
 import { RecordCashModal } from "../components/modal/RecordCashModal";
 import { RecordTransferModal } from "../components/modal/RecordTransferModal";
@@ -28,15 +23,6 @@ export default function InvoicePage() {
   const navigate = useNavigate();
   const { hasPermission } = useHasPermission();
   const canList = hasPermission("invoices.list") || hasPermission("invoices.menu");
-
-  const {
-    isAdmin,
-    selectedBimbel,
-    bimbelId,
-    shouldShowBimbelSelector,
-    selectBimbel,
-    resetBimbel,
-  } = useAdminBimbelFilter();
 
   // Query & Pagination states
   const [pageIndex, setPageIndex] = useState(0);
@@ -57,7 +43,6 @@ export default function InvoicePage() {
     page: pageIndex + 1,
     per_page: pageSize,
     search: debouncedSearch || undefined,
-    bimbel_id: bimbelId,
     status: statusFilter !== "all" ? statusFilter : undefined,
     billing_period: billingPeriodFilter || undefined,
   });
@@ -138,21 +123,8 @@ export default function InvoicePage() {
     );
   }
 
-  if (shouldShowBimbelSelector) {
-    return (
-      <BimbelSelectionScreen
-        featureTitle="Tagihan Administrasi Bimbel"
-        onSelect={selectBimbel}
-      />
-    );
-  }
-
   return (
     <div className="space-y-6">
-      {isAdmin && selectedBimbel && (
-        <ActiveBimbelBanner bimbel={selectedBimbel} onReset={resetBimbel} />
-      )}
-
       {isLoading ? (
         <TableSkeleton rowCount={pageSize} />
       ) : (

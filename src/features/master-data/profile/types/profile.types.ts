@@ -8,12 +8,6 @@ export type ProfileStatus = "active" | "inactive";
 
 export interface Profile {
   id: string;
-  bimbel_id?: string | null;
-  bimbel?: {
-    id: string;
-    name: string;
-    slug: string;
-  } | null;
   user_type: UserType | string;
   name: string;
   phone: string;
@@ -42,7 +36,6 @@ export interface ProfileApiResponse<T = Profile> {
 }
 
 export interface CreateProfilePayload {
-  bimbel_id?: string | null;
   user_type: string;
   name: string;
   phone: string;
@@ -67,7 +60,6 @@ export type ProfileQueryParams = {
   per_page?: number;
   all?: boolean;
   search?: string;
-  bimbel_id?: string;
   sort_by?: string;
   sort_dir?: "asc" | "desc";
   user_type?: string;

@@ -109,7 +109,6 @@ export default function InvoiceDetailPage() {
   const studentEmail = invoice.profile?.user?.email || "-";
   const studentPhone = invoice.profile?.phone || "-";
   const programName = invoice.program?.name || "Tidak Terikat Program";
-  const bimbelName = invoice.bimbel?.name || "Bimbel";
   const payments: Payment[] = invoice.payments || [];
 
   return (
@@ -202,10 +201,6 @@ export default function InvoiceDetailPage() {
             <div>
               <span className="text-slate-400 block text-[11px]">Nomor Telepon</span>
               <p className="font-medium text-slate-700 dark:text-slate-300">{studentPhone}</p>
-            </div>
-            <div>
-              <span className="text-slate-400 block text-[11px]">Bimbel</span>
-              <p className="font-medium text-slate-700 dark:text-slate-300">{bimbelName}</p>
             </div>
           </CardContent>
         </Card>

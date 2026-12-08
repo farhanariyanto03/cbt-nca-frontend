@@ -7,6 +7,8 @@ import type {
   CheckPracticeAnswerPayload,
   PracticeHistoryResponse,
   PracticeHistoryItem,
+  PracticeLeaderboardEntry,
+  PracticeLeaderboardParams,
 } from "../types/practice.types";
 
 /**
@@ -115,4 +117,20 @@ export async function getPracticeHistory(params?: {
     total: response.data.meta?.total ?? (Array.isArray(response.data.data) ? response.data.data.length : 0),
     per_page: response.data.meta?.per_page ?? 15,
   };
+}
+
+/**
+ * Get practice leaderboard (accumulated across all modules in a program or per module)
+ */
+export async function getPracticeLeaderboard(
+  params?: PracticeLeaderboardParams
+): Promise<PracticeLeaderboardEntry[]> {
+  const response = await api.get<{
+    success: boolean;
+    data: PracticeLeaderboardEntry[];
+    message: string;
+  }>("student/practices/leaderboard", {
+    params,
+  });
+  return Array.isArray(response.data.data) ? response.data.data : [];
 }

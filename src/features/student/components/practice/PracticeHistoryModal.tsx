@@ -85,6 +85,7 @@ export function PracticeHistoryModal({
             items.map((item: PracticeHistoryItem) => {
               const isCompleted = item.status === "completed";
               const score = item.score ?? 0;
+              const points = item.points ?? 0;
 
               const scoreColor =
                 score >= 80
@@ -180,7 +181,10 @@ export function PracticeHistoryModal({
                       className={`flex flex-col items-center justify-center rounded-2xl border px-3.5 py-1.5 min-w-[72px] ${scoreColor}`}
                     >
                       <span className="text-base font-black leading-tight">
-                        {score}%
+                        {score}
+                      </span>
+                      <span className="text-[10.5px] font-bold text-blue-600 dark:text-blue-400">
+                        {points.toLocaleString("id-ID")} Poin
                       </span>
                       <span className="text-[10px] font-bold uppercase tracking-wider">
                         {isCompleted ? "Selesai" : "Berjalan"}

@@ -58,11 +58,10 @@ function RecordTransferForm({
   const todayStr = useMemo(() => new Date().toISOString().split("T")[0], []);
   const studentName = invoice.profile?.name || invoice.student?.name || "";
 
-  // Fetch bimbel bank accounts with active status and optional bimbel scope
+  // Fetch bimbel bank accounts with active status
   const { data: bankAccountsResponse, isLoading: isLoadingBanks } = useBankAccounts({
     is_active: 1,
     all: true,
-    ...(invoice.bimbel_id ? { bimbel_id: invoice.bimbel_id } : {}),
   });
 
   const bankAccounts: BankAccount[] = useMemo(() => {

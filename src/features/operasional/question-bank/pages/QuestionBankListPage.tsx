@@ -22,26 +22,12 @@ import { useHasPermission } from "@/hooks/useHasPermission";
 import { useDebounce } from "@/hooks/useDebounce";
 import { NoPermission } from "@/components/ui/no-permission";
 import { usePageTitle } from "@/hooks/usePageTitle";
-import {
-  useAdminBimbelFilter,
-  BimbelSelectionScreen,
-  ActiveBimbelBanner,
-} from "@/components/bimbel-filter";
 
 export default function QuestionBankListPage() {
   usePageTitle("Bank Soal");
   const { hasPermission } = useHasPermission();
   const canList = hasPermission("question-banks.list");
   const navigate = useNavigate();
-
-  const {
-    isAdmin,
-    selectedBimbel,
-    bimbelId,
-    shouldShowBimbelSelector,
-    selectBimbel,
-    resetBimbel,
-  } = useAdminBimbelFilter();
 
   const [pageIndex, setPageIndex] = useState(0);
   const [pageSize, setPageSize] = useState(10);
@@ -59,7 +45,6 @@ export default function QuestionBankListPage() {
     page: pageIndex + 1,
     per_page: pageSize,
     search: debouncedSearch || undefined,
-    bimbel_id: bimbelId,
   });
 
   const deleteMutation = useDeleteQuestionBank();
@@ -215,21 +200,8 @@ export default function QuestionBankListPage() {
     return <NoPermission description="Anda tidak memiliki izin untuk melihat daftar Bank Soal." />;
   }
 
-  if (shouldShowBimbelSelector) {
-    return (
-      <BimbelSelectionScreen
-        featureTitle="Bank Soal"
-        onSelect={selectBimbel}
-      />
-    );
-  }
-
   return (
     <div className="space-y-6">
-      {isAdmin && selectedBimbel && (
-        <ActiveBimbelBanner bimbel={selectedBimbel} onReset={resetBimbel} />
-      )}
-
       {isLoading ? (
         <TableSkeleton rowCount={pageSize} />
       ) : (
@@ -263,7 +235,6 @@ export default function QuestionBankListPage() {
         isOpen={isModalOpen}
         onClose={handleCloseModal}
         questionBankToEdit={selectedQuestionBank}
-        bimbelId={bimbelId}
       />
 
       {/* Modal Import Soal Excel */}

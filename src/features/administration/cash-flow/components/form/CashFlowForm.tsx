@@ -100,7 +100,6 @@ export function CashFlowForm({
   } = useForm<CashFlowFormValues>({
     resolver: zodResolver(cashFlowSchema),
     defaultValues: {
-      bimbel_id: initialData?.bimbel_id || "",
       bimbel_bank_account_id: initialData?.bimbel_bank_account_id || defaultBankAccountId || "",
       type: initialData?.type || "in",
       category: initialData?.category || "tuition_fee",
@@ -135,7 +134,6 @@ export function CashFlowForm({
         ? initialData.transaction_date.split("T")[0]
         : todayIso;
       reset({
-        bimbel_id: initialData.bimbel_id || "",
         bimbel_bank_account_id: initialData.bimbel_bank_account_id || "",
         type: initialData.type,
         category: initialData.category,

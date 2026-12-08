@@ -15,7 +15,6 @@ export interface CashFlowCreator {
 
 export interface CashFlow {
   id: string;
-  bimbel_id: string;
   bimbel_bank_account_id?: string | null;
   type: CashFlowType;
   category: string;
@@ -42,17 +41,12 @@ export interface CashFlowSummary {
 
 export interface CashFlowAccountSummaryItem {
   id: string;
-  bimbel_id?: string;
   type?: "transfer" | "cash";
   bank_name: string;
   account_number?: string | null;
   account_holder_name: string;
   is_active?: boolean;
   notes?: string | null;
-  bimbel?: {
-    id: string;
-    name: string;
-  } | null;
   total_in: number;
   total_out: number;
   balance: number;
@@ -74,7 +68,6 @@ export interface CashFlowApiResponse<T = CashFlow> {
 }
 
 export interface CashFlowPayload {
-  bimbel_id?: string;
   bimbel_bank_account_id?: string | null;
   type: CashFlowType;
   category: string;
@@ -90,7 +83,6 @@ export interface CashFlowQueryParams {
   per_page?: number;
   all?: boolean;
   search?: string;
-  bimbel_id?: string;
   bimbel_bank_account_id?: string;
   type?: CashFlowType;
   category?: string;

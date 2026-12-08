@@ -6,7 +6,6 @@ import type { PaginatedMeta } from "@/types/paginate.type";
 
 export interface RekapPracticeItem {
   id: string;
-  bimbel_id?: string | null;
   profile_id: string;
   student?: {
     id?: string;
@@ -26,6 +25,9 @@ export interface RekapPracticeItem {
   correct_count: number;
   wrong_count: number;
   score: number;
+  points: number;
+  current_streak?: number;
+  max_streak?: number;
   is_passed: boolean;
   stars: number;
   passing_score: number;
@@ -40,6 +42,7 @@ export interface RekapPracticeStats {
   completed_sessions: number;
   ongoing_sessions: number;
   average_score: number;
+  average_points?: number;
 }
 
 export interface RekapPracticeListResponse {
@@ -61,6 +64,9 @@ export interface RekapPracticeDetailResponse {
     correct_count: number;
     wrong_count: number;
     score: number;
+    points: number;
+    current_streak?: number;
+    max_streak?: number;
     is_passed: boolean;
     stars: number;
     passing_score: number;
@@ -80,6 +86,8 @@ export interface RekapPracticeStudentSummary {
   ongoing_sessions: number;
   best_score: number | null;
   average_score: number | null;
+  best_points?: number | null;
+  average_points?: number | null;
   last_practiced_at?: string | null;
 }
 
@@ -100,7 +108,6 @@ export interface RekapPracticeQueryParams {
   page?: number;
   per_page?: number;
   search?: string;
-  bimbel_id?: string;
   program_id?: string;
   modul_id?: string;
   profile_id?: string;

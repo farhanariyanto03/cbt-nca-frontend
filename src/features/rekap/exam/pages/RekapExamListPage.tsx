@@ -7,11 +7,6 @@ import { useDebounce } from "@/hooks/useDebounce";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { SearchInput } from "@/components/ui/search-input";
 import {
-  useAdminBimbelFilter,
-  BimbelSelectionScreen,
-  ActiveBimbelBanner,
-} from "@/components/bimbel-filter";
-import {
   Pagination,
   PaginationContent,
   PaginationItem,
@@ -25,15 +20,6 @@ export default function RekapExamListPage() {
   usePageTitle("Rekap Ujian");
   const navigate = useNavigate();
 
-  const {
-    isAdmin,
-    selectedBimbel,
-    bimbelId,
-    shouldShowBimbelSelector,
-    selectBimbel,
-    resetBimbel,
-  } = useAdminBimbelFilter();
-
   const [currentPage, setCurrentPage] = useState(1);
   const pageSize = 10;
   const [search, setSearch] = useState("");
@@ -44,7 +30,6 @@ export default function RekapExamListPage() {
     per_page: pageSize,
     status: "active",
     search: debouncedSearch || undefined,
-    bimbel_id: bimbelId,
   });
 
   const programs = programsResponse?.data ?? [];
@@ -89,21 +74,8 @@ export default function RekapExamListPage() {
     return pages;
   };
 
-  if (shouldShowBimbelSelector) {
-    return (
-      <BimbelSelectionScreen
-        featureTitle="Rekap Ujian"
-        onSelect={selectBimbel}
-      />
-    );
-  }
-
   return (
     <div className="flex flex-col gap-6">
-      {isAdmin && selectedBimbel && (
-        <ActiveBimbelBanner bimbel={selectedBimbel} onReset={resetBimbel} />
-      )}
-
       {/* Page Header */}
       <div className="flex items-center gap-3">
         <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 mt-0.5 shrink-0 border border-blue-100 dark:border-blue-900/50">

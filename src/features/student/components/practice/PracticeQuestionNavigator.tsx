@@ -28,6 +28,7 @@ export function PracticeQuestionNavigator({
 
   const currentScore =
     total > 0 ? Math.round((correctCount / total) * 100 * 10) / 10 : 0;
+  const totalPoints = answers.reduce((sum, a) => sum + (a.points ?? 0), 0);
 
   return (
     <div className="space-y-4">
@@ -127,12 +128,20 @@ export function PracticeQuestionNavigator({
           </div>
         </div>
 
-        {/* Real-time score indicator */}
-        <div className="border-t border-slate-100 pt-3 dark:border-slate-800 flex items-center justify-between text-xs font-semibold">
-          <span className="text-slate-500">Skor Sementara:</span>
-          <span className="text-base font-black text-blue-600 dark:text-blue-400 tabular-nums">
-            {currentScore}%
-          </span>
+        {/* Real-time score & points indicator */}
+        <div className="border-t border-slate-100 pt-3 dark:border-slate-800 space-y-1.5">
+          <div className="flex items-center justify-between text-xs font-semibold">
+            <span className="text-slate-500">Nilai Sementara:</span>
+            <span className="text-sm font-black text-slate-900 dark:text-slate-100 tabular-nums">
+              {currentScore}
+            </span>
+          </div>
+          <div className="flex items-center justify-between text-xs font-semibold">
+            <span className="text-slate-500">Total Poin:</span>
+            <span className="text-sm font-black text-blue-600 dark:text-blue-400 tabular-nums">
+              {totalPoints.toLocaleString("id-ID")} Poin
+            </span>
+          </div>
         </div>
 
         {/* Selesaikan Latihan Button (Hanya jika sesi latihan belum selesai) */}

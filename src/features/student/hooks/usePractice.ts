@@ -6,6 +6,7 @@ import {
   checkPracticeAnswer,
   finishPracticeSession,
   getPracticeHistory,
+  getPracticeLeaderboard,
 } from "../services/practice.service";
 import type {
   StudentPracticeQuestionBank,
@@ -14,6 +15,8 @@ import type {
   StartPracticePayload,
   CheckPracticeAnswerPayload,
   PracticeHistoryResponse,
+  PracticeLeaderboardEntry,
+  PracticeLeaderboardParams,
 } from "../types/practice.types";
 
 export const PRACTICE_QUERY_KEY = ["student-practices"];
@@ -90,6 +93,10 @@ export function useCheckAnswer(practiceId: string) {
             totalQuestions > 0
               ? Math.round((correctCount / totalQuestions) * 100 * 100) / 100
               : 0;
+          const totalPoints = updatedAnswers.reduce(
+            (sum: number, a: StudentPracticeAnswerItem) => sum + (a.points ?? 0),
+            0
+          );
 
           return {
             ...old,
@@ -97,12 +104,14 @@ export function useCheckAnswer(practiceId: string) {
             correct_count: correctCount,
             wrong_count: wrongCount,
             score: currentScore,
+            points: totalPoints,
             practice: {
               ...old.practice,
               answered_count: answeredCount,
               correct_count: correctCount,
               wrong_count: wrongCount,
               score: currentScore,
+              points: totalPoints,
             },
             answers: updatedAnswers,
           };
@@ -128,6 +137,9 @@ export function useFinishPractice(practiceId: string) {
       queryClient.invalidateQueries({
         queryKey: [...PRACTICE_QUERY_KEY, "history"],
       });
+      queryClient.invalidateQueries({
+        queryKey: [...PRACTICE_QUERY_KEY, "leaderboard"],
+      });
     },
   });
 }
@@ -139,5 +151,16 @@ export function usePracticeHistory(params?: {
   return useQuery<PracticeHistoryResponse>({
     queryKey: [...PRACTICE_QUERY_KEY, "history", params],
     queryFn: () => getPracticeHistory(params),
+  });
+}
+
+export function usePracticeLeaderboard(
+  params?: PracticeLeaderboardParams,
+  enabled = true
+) {
+  return useQuery<PracticeLeaderboardEntry[]>({
+    queryKey: [...PRACTICE_QUERY_KEY, "leaderboard", params],
+    queryFn: () => getPracticeLeaderboard(params),
+    enabled,
   });
 }

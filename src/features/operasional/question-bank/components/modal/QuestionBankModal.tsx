@@ -53,7 +53,6 @@ interface QuestionBankModalProps {
   isOpen: boolean;
   onClose: () => void;
   questionBankToEdit?: QuestionBank | null;
-  bimbelId?: string;
 }
 
 function FormField({
@@ -88,14 +87,12 @@ export function QuestionBankModal({
   isOpen,
   onClose,
   questionBankToEdit,
-  bimbelId,
 }: QuestionBankModalProps) {
   const isEditMode = Boolean(questionBankToEdit);
 
-  // Fetch modul options filtered by bimbel if applicable
+  // Fetch modul options
   const { data: modulsResponse, isLoading: isLoadingModuls } = useModuls({
     all: true,
-    bimbel_id: bimbelId,
   });
   const modulsList = modulsResponse?.data || [];
 
@@ -177,7 +174,6 @@ export function QuestionBankModal({
       createMutate(
         {
           ...formData,
-          ...(bimbelId ? { bimbel_id: bimbelId } : {}),
         },
         {
           onSuccess: () => {

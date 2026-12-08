@@ -240,15 +240,24 @@ export function StudentPracticeRoomPage() {
             </div>
           </div>
 
-          {/* Right: Quick Score & Actions */}
+          {/* Right: Quick Score & Points + Actions */}
           <div className="flex items-center gap-3">
             <div className="hidden sm:flex items-center gap-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 px-3 py-1.5 border border-slate-100 dark:border-slate-800">
               <Award className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-              <div className="text-xs">
-                <span className="text-slate-400">Skor: </span>
-                <strong className="text-slate-900 dark:text-slate-100 font-bold">
-                  {session.score}%
-                </strong>
+              <div className="text-xs flex items-center gap-2">
+                <span>
+                  <span className="text-slate-400">Nilai: </span>
+                  <strong className="text-slate-900 dark:text-slate-100 font-bold">
+                    {session.score}
+                  </strong>
+                </span>
+                <span className="text-slate-300 dark:text-slate-700">•</span>
+                <span>
+                  <span className="text-slate-400">Poin: </span>
+                  <strong className="text-blue-600 dark:text-blue-400 font-bold">
+                    {(session.points ?? 0).toLocaleString("id-ID")}
+                  </strong>
+                </span>
               </div>
             </div>
 

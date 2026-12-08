@@ -67,7 +67,6 @@ export function BankAccountForm({
   } = useForm<BankAccountFormValues>({
     resolver: zodResolver(bankAccountSchema),
     defaultValues: {
-      bimbel_id: initialData?.bimbel_id || "",
       type: (initialData?.type as "transfer" | "cash") || "transfer",
       bank_name: initialData?.bank_name || "",
       account_number: initialData?.account_number || "",
@@ -83,7 +82,6 @@ export function BankAccountForm({
   useEffect(() => {
     if (initialData) {
       reset({
-        bimbel_id: initialData.bimbel_id || "",
         type: (initialData.type as "transfer" | "cash") || "transfer",
         bank_name: initialData.bank_name || "",
         account_number: initialData.account_number || "",

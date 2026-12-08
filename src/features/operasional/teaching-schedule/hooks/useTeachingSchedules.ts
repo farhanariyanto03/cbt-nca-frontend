@@ -32,10 +32,10 @@ export function useGroupedTeachingSchedules(params?: TeachingScheduleQueryParams
   });
 }
 
-export function useTeachingScheduleStats(params?: Pick<TeachingScheduleQueryParams, "bimbel_id">) {
+export function useTeachingScheduleStats() {
   return useQuery({
-    queryKey: [...TEACHING_SCHEDULE_STATS_QUERY_KEY, params],
-    queryFn: () => getTeachingScheduleStats(params),
+    queryKey: TEACHING_SCHEDULE_STATS_QUERY_KEY,
+    queryFn: () => getTeachingScheduleStats(),
   });
 }
 
