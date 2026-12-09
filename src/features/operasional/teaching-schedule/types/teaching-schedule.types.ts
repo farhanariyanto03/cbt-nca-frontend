@@ -144,11 +144,6 @@ export interface CreateTeachingSchedulePayload {
   status?: TeachingScheduleStatus;
   notes?: string | null;
 
-  // Single mode
-  teaching_date?: string;
-  start_time?: string;
-  end_time?: string;
-
   // Recurring days mode
   start_date?: string;
   end_date?: string;

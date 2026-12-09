@@ -66,7 +66,7 @@ export function BatchScheduleFields({
           className="rounded-xl border-purple-300 dark:border-purple-800 text-purple-700 dark:text-purple-300 hover:bg-purple-100 cursor-pointer text-xs font-semibold gap-1.5 self-start sm:self-auto shrink-0"
         >
           <Plus className="h-3.5 w-3.5" />
-          Tambah Tanggal
+          Tanggal
         </Button>
       </div>
 

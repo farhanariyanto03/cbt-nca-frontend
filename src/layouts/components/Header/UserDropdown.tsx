@@ -5,6 +5,7 @@ import { ChevronDown, Laptop, LogOut, Moon, Sun, User, Receipt } from "lucide-re
 import { useAuthStore } from "@/store/auth.store";
 import { useThemeStore, type Theme } from "@/store/theme.store";
 import { useIsStudent } from "@/hooks/useIsStudent";
+import { useIsParent } from "@/hooks/useIsParent";
 import { useHasPermission } from "@/hooks/useHasPermission";
 import { useLogout } from "@/features/auth/hooks/useAuth";
 
@@ -15,6 +16,7 @@ export function UserDropdown() {
   const { theme, setTheme } = useThemeStore();
   const navigate = useNavigate();
   const isStudent = useIsStudent();
+  const isParent = useIsParent();
   const { hasPermission } = useHasPermission();
   const queryClient = useQueryClient();
   const logoutMutation = useLogout();
@@ -56,12 +58,12 @@ export function UserDropdown() {
 
   const handleEditProfile = () => {
     setShowProfile(false);
-    navigate(isStudent ? "/student/profile" : "/profile");
+    navigate(isStudent ? "/student/profile" : isParent ? "/parent/profile" : "/profile");
   };
 
   const handleTagihan = () => {
     setShowProfile(false);
-    navigate("/student/invoices");
+    navigate(isParent ? "/parent/invoices" : "/student/invoices");
   };
 
   const username = user?.username || user?.name || user?.email?.split("@")[0] || "Admin";
@@ -147,10 +149,10 @@ export function UserDropdown() {
                 title="Edit profile"
                 onClick={handleEditProfile}
               />
-              {isStudent && hasPermission("invoices.menu") && (
+              {(isStudent || isParent) && hasPermission("invoices.menu") && (
                 <ActionItem
                   icon={Receipt}
-                  title="Tagihan Saya"
+                  title={isParent ? "Tagihan Anak" : "Tagihan Saya"}
                   onClick={handleTagihan}
                 />
               )}

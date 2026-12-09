@@ -33,7 +33,7 @@ export const batchScheduleSchema = z.object({
 
 export const teachingScheduleFormSchema = z
   .object({
-    schedule_mode: z.enum(["single", "recurring", "batch"]),
+    schedule_mode: z.enum(["recurring", "batch", "edit"]),
     tentor_id: z.string().min(1, "Tentor wajib dipilih"),
     program_id: z.string().min(1, "Program wajib dipilih"),
     modul_id: z.string().optional().nullable().or(z.literal("")),
@@ -70,7 +70,7 @@ export const teachingScheduleFormSchema = z
     update_group: z.boolean().optional(),
   })
   .superRefine((data, ctx) => {
-    if (data.schedule_mode === "single") {
+    if (data.schedule_mode === "edit") {
       if (!data.teaching_date || data.teaching_date.trim() === "") {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,

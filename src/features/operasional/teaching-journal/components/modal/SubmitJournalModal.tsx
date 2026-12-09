@@ -13,6 +13,14 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import {
+  Combobox,
+  ComboboxInput,
+  ComboboxContent,
+  ComboboxList,
+  ComboboxEmpty,
+  ComboboxItem,
+} from "@/components/ui/combobox";
+import {
   BookOpen,
   Upload,
   X,
@@ -259,21 +267,44 @@ export function SubmitJournalModal({
                     Tidak ditemukan sesi jadwal mengajar aktif yang dapat diisi jurnalnya.
                   </p>
                 ) : (
-                  <select
-                    id="schedule_select"
-                    value={selectedScheduleId}
-                    onChange={(e) => handleSelectSchedule(e.target.value)}
-                    className="w-full h-10 px-3 text-xs rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer"
-                    required
+                  <Combobox<{ value: string; label: string }>
+                    items={availableSchedules.map((s) => ({
+                      value: s.id,
+                      label: `${s.teaching_date} (${s.start_time} - ${s.end_time}) - ${s.title}${s.has_journal || s.journal ? " [Sudah ada jurnal]" : ""}`,
+                    }))}
+                    value={
+                      availableSchedules
+                        .map((s) => ({
+                          value: s.id,
+                          label: `${s.teaching_date} (${s.start_time} - ${s.end_time}) - ${s.title}${s.has_journal || s.journal ? " [Sudah ada jurnal]" : ""}`,
+                        }))
+                        .find((o) => o.value === selectedScheduleId) ?? null
+                    }
+                    onValueChange={(item) => handleSelectSchedule(item?.value ?? "")}
+                    itemToStringLabel={(item) => item?.label ?? ""}
+                    itemToStringValue={(item) => item?.value ?? ""}
                   >
-                    <option value="">-- Pilih Sesi Jadwal Mengajar --</option>
-                    {availableSchedules.map((s) => (
-                      <option key={s.id} value={s.id}>
-                        {s.teaching_date} ({s.start_time} - {s.end_time}) - {s.title}
-                        {s.has_journal || s.journal ? " [Sudah ada jurnal]" : ""}
-                      </option>
-                    ))}
-                  </select>
+                    <ComboboxInput
+                      placeholder="Cari dan pilih sesi jadwal mengajar..."
+                      showClear={Boolean(selectedScheduleId)}
+                    />
+                    <ComboboxContent>
+                      <ComboboxList>
+                        <ComboboxEmpty>Sesi jadwal tidak ditemukan.</ComboboxEmpty>
+                        {availableSchedules.map((s) => {
+                          const opt = {
+                            value: s.id,
+                            label: `${s.teaching_date} (${s.start_time} - ${s.end_time}) - ${s.title}${s.has_journal || s.journal ? " [Sudah ada jurnal]" : ""}`,
+                          };
+                          return (
+                            <ComboboxItem key={opt.value} value={opt}>
+                              {opt.label}
+                            </ComboboxItem>
+                          );
+                        })}
+                      </ComboboxList>
+                    </ComboboxContent>
+                  </Combobox>
                 )}
               </div>
             )}

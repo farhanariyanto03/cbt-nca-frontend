@@ -126,7 +126,7 @@ export default function DashboardPage() {
               {/* Badges row */}
               <div className="flex flex-wrap items-center gap-2">
                 <Badge className="bg-white/20 text-white hover:bg-white/25 border-none backdrop-blur-xs font-semibold px-2.5 py-0.5">
-                  CBT NATEXA v1
+                  CBT NCA v1
                 </Badge>
               </div>
 

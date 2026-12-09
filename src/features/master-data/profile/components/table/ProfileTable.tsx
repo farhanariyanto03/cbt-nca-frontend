@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { Plus, Users, FileSpreadsheet, Download, Loader2 } from "lucide-react";
 import { DataTable } from "@/components/ui/data-table";
 import { SearchInput } from "@/components/ui/search-input";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Card,
   CardContent,
@@ -29,6 +30,8 @@ type ProfileTableProps = {
   meta?: PaginatedMeta;
   search: string;
   onSearchChange: (search: string) => void;
+  userTypeFilter: string;
+  onUserTypeFilterChange: (userType: string) => void;
 };
 
 export function ProfileTable({
@@ -46,6 +49,8 @@ export function ProfileTable({
   meta,
   search,
   onSearchChange,
+  userTypeFilter,
+  onUserTypeFilterChange,
 }: ProfileTableProps) {
   const { hasPermission } = useHasPermission();
   const canCreate = hasPermission("profiles.create");
@@ -130,6 +135,20 @@ export function ProfileTable({
                 placeholder="Cari berdasarkan nama, email, telepon, alamat..."
               />
             </div>
+
+            <Tabs
+              defaultValue="all"
+              value={userTypeFilter}
+              onValueChange={onUserTypeFilterChange}
+              className="space-y-0"
+            >
+              <TabsList className="w-full justify-start overflow-x-auto">
+                <TabsTrigger value="all" className="flex-1">Semua</TabsTrigger>
+                <TabsTrigger value="student" className="flex-1">Siswa</TabsTrigger>
+                <TabsTrigger value="tentor" className="flex-1">Tentor</TabsTrigger>
+                <TabsTrigger value="parent" className="flex-1">Orang Tua</TabsTrigger>
+              </TabsList>
+            </Tabs>
           </div>
         </CardHeader>
 

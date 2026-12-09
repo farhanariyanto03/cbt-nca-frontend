@@ -87,7 +87,11 @@ const getPaymentStatusBadge = (status: PaymentStatus) => {
   }
 };
 
-export default function StudentInvoiceDetailPage() {
+export default function StudentInvoiceDetailPage({
+  backUrl = "/student/invoices",
+}: {
+  backUrl?: string;
+} = {}) {
   const { id } = useParams<{ id: string }>();
   const [isPaymentOpen, setIsPaymentOpen] = useState(false);
 
@@ -112,7 +116,7 @@ export default function StudentInvoiceDetailPage() {
           Data Tagihan tidak ditemukan.
         </p>
         <Link
-          to="/student/invoices"
+          to={backUrl}
           className="text-sm font-medium text-blue-600 hover:text-blue-500 dark:text-blue-400 dark:hover:text-blue-300"
         >
           ← Kembali ke daftar tagihan
@@ -130,7 +134,7 @@ export default function StudentInvoiceDetailPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
           <Link
-            to="/student/invoices"
+            to={backUrl}
             className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400 shadow-xs transition hover:border-slate-300 dark:hover:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-800 dark:hover:text-slate-200 cursor-pointer"
           >
             <ArrowLeft className="h-4 w-4" />

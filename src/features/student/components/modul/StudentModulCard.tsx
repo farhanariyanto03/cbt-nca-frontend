@@ -25,7 +25,7 @@ export function StudentModulCard({ modul }: StudentModulCardProps) {
     (modul as StudentModul).category ||
     "Mata Pelajaran";
   const description =
-    modul.description || "Modul pembelajaran dan latihan soal CBT NATEXA.";
+    modul.description || "Modul pembelajaran dan latihan soal CBT NCA.";
 
   // Resolve instructors from tentors or profiles array
   const tentorsList = (modul as any).tentors || (modul as Modul).teachers;
@@ -35,7 +35,7 @@ export function StudentModulCard({ modul }: StudentModulCardProps) {
       ? tentorsList.map((t) => t.name).join(", ")
       : profilesList && profilesList.length > 0
       ? profilesList.map((p) => p.name).join(", ")
-      : (modul as StudentModul).instructor || "Pengajar NATEXA";
+      : (modul as StudentModul).instructor || "Pengajar NCA";
 
   const progressPercentage = (modul as StudentModul).progressPercentage ?? 0;
   const status = (modul as Modul).status;

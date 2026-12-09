@@ -36,6 +36,16 @@ function Calendar({
       )}
       captionLayout={captionLayout}
       locale={locale}
+      startMonth={
+        props.startMonth ??
+        (captionLayout?.includes("dropdown") ? new Date(1920, 0) : undefined)
+      }
+      endMonth={
+        props.endMonth ??
+        (captionLayout?.includes("dropdown")
+          ? new Date(new Date().getFullYear() + 10, 11)
+          : undefined)
+      }
       formatters={{
         formatMonthDropdown: (date) =>
           date.toLocaleString(locale?.code, { month: "short" }),
@@ -49,21 +59,21 @@ function Calendar({
         ),
         month: cn("flex w-full flex-col gap-4", defaultClassNames.month),
         nav: cn(
-          "absolute inset-x-0 top-0 flex w-full items-center justify-between gap-1 z-10",
+          "pointer-events-none absolute inset-x-0 top-0 flex w-full items-center justify-between gap-1 z-10",
           defaultClassNames.nav
         ),
         button_previous: cn(
           buttonVariants({ variant: buttonVariant }),
-          "h-8 w-8 p-0 select-none cursor-pointer rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-100",
+          "pointer-events-auto h-8 w-8 p-0 select-none cursor-pointer rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-100",
           defaultClassNames.button_previous
         ),
         button_next: cn(
           buttonVariants({ variant: buttonVariant }),
-          "h-8 w-8 p-0 select-none cursor-pointer rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-100",
+          "pointer-events-auto h-8 w-8 p-0 select-none cursor-pointer rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-100",
           defaultClassNames.button_next
         ),
         month_caption: cn(
-          "flex h-8 w-full items-center justify-center font-bold text-sm text-slate-900 dark:text-slate-100",
+          "relative flex h-8 w-full items-center justify-center px-9 font-bold text-sm text-slate-900 dark:text-slate-100",
           defaultClassNames.month_caption
         ),
         dropdowns: cn(
@@ -71,15 +81,15 @@ function Calendar({
           defaultClassNames.dropdowns
         ),
         dropdown_root: cn(
-          "relative rounded-lg",
+          "relative inline-flex items-center rounded-lg border border-slate-200/80 dark:border-slate-700/80 px-2 h-8 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors",
           defaultClassNames.dropdown_root
         ),
         dropdown: cn(
-          "absolute inset-0 bg-white dark:bg-slate-900 opacity-0 cursor-pointer",
+          "absolute inset-0 h-full w-full bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 opacity-0 cursor-pointer z-20",
           defaultClassNames.dropdown
         ),
         caption_label: cn(
-          "font-semibold select-none text-slate-900 dark:text-slate-100 text-sm",
+          "flex items-center gap-1 font-semibold select-none text-slate-900 dark:text-slate-100 text-sm whitespace-nowrap [&>svg]:h-3.5 [&>svg]:w-3.5 [&>svg]:text-slate-500",
           defaultClassNames.caption_label
         ),
         month_grid: cn("w-full border-collapse", defaultClassNames.month_grid),

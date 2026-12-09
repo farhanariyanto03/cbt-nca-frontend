@@ -103,7 +103,7 @@ export function ExamWaitingRoomCard({
       {/* Main Announcement */}
       <div className="text-center space-y-2 max-w-xl mx-auto">
         <div className="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">
-          {examTitle || subject || modulTitle || "CBT NATEXA"}
+          {examTitle || subject || modulTitle || "CBT NCA"}
         </div>
         <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-slate-100 tracking-tight">
           {isZero ? "Waktu Ujian Telah Tiba!" : "Ujian Akan Dimulai Dalam"}

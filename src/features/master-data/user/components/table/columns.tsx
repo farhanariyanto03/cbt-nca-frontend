@@ -66,22 +66,9 @@ export const getUserColumns = (
         return <span className="text-xs text-slate-400 italic">Belum terhubung</span>;
       }
 
-      const type = (profile.user_type || "").toLowerCase();
-      let typeBadge = "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300";
-      if (type === "student") {
-        typeBadge = "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-400 dark:border-emerald-800";
-      } else if (type === "tentor") {
-        typeBadge = "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-950/60 dark:text-indigo-400 dark:border-indigo-800";
-      } else if (type === "admin") {
-        typeBadge = "bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-950/60 dark:text-purple-400 dark:border-purple-800";
-      }
-
       return (
         <div className="flex flex-col gap-1 items-start">
           <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">{profile.name}</span>
-          <span className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[10.5px] font-semibold capitalize ${typeBadge}`}>
-            {profile.user_type}
-          </span>
         </div>
       );
     },

@@ -2,12 +2,14 @@ import { Outlet as PageContent, Navigate, Link, NavLink } from "react-router-dom
 import { BookOpen, FileQuestion } from "lucide-react";
 import { useAuthStore } from "@/store/auth.store";
 import { useIsStudent } from "@/hooks/useIsStudent";
+import { useIsParent } from "@/hooks/useIsParent";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { UserDropdown } from "@/layouts/components/Header/UserDropdown";
 
 export function StudentLayout() {
   const { isAuthenticated, token, logout } = useAuthStore();
   const isStudent = useIsStudent();
+  const isParent = useIsParent();
 
   const storedToken =
     typeof window !== "undefined" ? localStorage.getItem("token") : null;
@@ -18,9 +20,9 @@ export function StudentLayout() {
     return <Navigate to="/login" replace />;
   }
 
-  // Bukan student → ke dashboard admin
+  // Bukan student → ke dashboard masing-masing
   if (!isStudent) {
-    return <Navigate to="/dashboard" replace />;
+    return <Navigate to={isParent ? "/parent" : "/dashboard"} replace />;
   }
 
   return (
@@ -34,9 +36,9 @@ export function StudentLayout() {
             className="flex items-center shrink-0 hover:opacity-90 transition-opacity"
           >
             <img
-              src="/icons/LOGO.png"
-              alt="NATEXA CBT"
-              className="h-10 sm:h-16 w-auto object-contain dark:brightness-110"
+              src="/icons/logo1.png"
+              alt="NCA CBT"
+              className="h-10 sm:h-16 w-auto object-contain dark:hidden"
               onError={(e) => {
                 e.currentTarget.style.display = "none";
                 const parent = e.currentTarget.parentElement;
@@ -44,7 +46,23 @@ export function StudentLayout() {
                   const span = document.createElement("span");
                   span.className =
                     "fallback-brand text-lg sm:text-xl font-black text-blue-600 dark:text-blue-400 tracking-wider";
-                  span.innerText = "NATEXA CBT";
+                  span.innerText = "NCA CBT";
+                  parent.appendChild(span);
+                }
+              }}
+            />
+            <img
+              src="/icons/logo4.png"
+              alt="NCA CBT"
+              className="hidden h-10 sm:h-16 w-auto object-contain dark:block"
+              onError={(e) => {
+                e.currentTarget.style.display = "none";
+                const parent = e.currentTarget.parentElement;
+                if (parent && !parent.querySelector(".fallback-brand")) {
+                  const span = document.createElement("span");
+                  span.className =
+                    "fallback-brand text-lg sm:text-xl font-black text-blue-600 dark:text-blue-400 tracking-wider";
+                  span.innerText = "NCA CBT";
                   parent.appendChild(span);
                 }
               }}

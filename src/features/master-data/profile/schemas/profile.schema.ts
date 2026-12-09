@@ -2,7 +2,7 @@ import { z } from "zod";
 
 export const profileSchema = z
   .object({
-    user_type: z.enum(["student", "tentor", "owner", "admin"], {
+    user_type: z.enum(["student", "parent", "tentor", "owner", "admin"], {
       message: "Tipe User wajib dipilih",
     }),
     name: z
@@ -27,6 +27,7 @@ export const profileSchema = z
       message: "Status wajib dipilih",
     }),
     program_ids: z.array(z.string()).optional(),
+    student_ids: z.array(z.string()).optional(),
     email: z
       .string()
       .min(1, "Email wajib diisi")
@@ -47,6 +48,16 @@ export const profileSchema = z
           code: z.ZodIssueCode.custom,
           message: "Program wajib dipilih minimal 1 untuk Student",
           path: ["program_ids"],
+        });
+      }
+    }
+
+    if (data.user_type === "parent") {
+      if (!data.student_ids || data.student_ids.length === 0) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "Siswa wajib dipilih minimal 1 untuk Orang Tua / Wali Murid",
+          path: ["student_ids"],
         });
       }
     }

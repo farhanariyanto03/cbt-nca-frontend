@@ -2,9 +2,16 @@ import type { PaginatedMeta, PaginatedResponse, PaginationParams } from "@/types
 import type { Program } from "@/features/master-data/programs/types/program.type";
 import type { User } from "@/features/master-data/user/types/user.types";
 
-export type UserType = "student" | "tentor" | "owner" | "admin";
+export type UserType = "student" | "parent" | "tentor" | "owner" | "admin";
 export type Gender = "male" | "female";
 export type ProfileStatus = "active" | "inactive";
+
+export interface ProfileRelationItem {
+  id: string;
+  name: string;
+  phone?: string | null;
+  status?: string;
+}
 
 export interface Profile {
   id: string;
@@ -22,6 +29,8 @@ export interface Profile {
   bank_account_holder?: string | null;
   user?: User | null;
   programs?: Program[];
+  students?: ProfileRelationItem[];
+  parents?: ProfileRelationItem[];
   created_at?: string;
   updated_at?: string;
 }
@@ -49,6 +58,7 @@ export interface CreateProfilePayload {
   bank_account_holder?: string | null;
   status: string;
   program_ids?: string[];
+  student_ids?: string[];
   email?: string;
   password?: string;
 }

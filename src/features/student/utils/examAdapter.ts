@@ -87,7 +87,7 @@ export function mapExamToStudentExam(
       "Mata Pelajaran",
     description:
       exam.description ||
-      "Ujian evaluasi pembelajaran dan latihan soal CBT NATEXA.",
+      "Ujian evaluasi pembelajaran dan latihan soal CBT NCA.",
     durationMinutes,
     totalQuestions:
       exam.exam_questions_count ?? (exam.exam_questions?.length ?? 0),

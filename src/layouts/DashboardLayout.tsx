@@ -5,11 +5,13 @@ import { Sidebar } from "./components/Sidebar";
 import { useSidebarStore } from "@/store/sidebar.store";
 import { useAuthStore } from "@/store/auth.store";
 import { useIsStudent } from "@/hooks/useIsStudent";
+import { useIsParent } from "@/hooks/useIsParent";
 
 export function DashboardLayout() {
   const { isCollapsed } = useSidebarStore();
   const { isAuthenticated, token, logout } = useAuthStore();
   const isStudent = useIsStudent();
+  const isParent = useIsParent();
   const navigate = useNavigate();
 
   // Listen to storage changes (e.g. if token is deleted from DevTools or another tab)
@@ -34,9 +36,12 @@ export function DashboardLayout() {
     return <Navigate to="/login" replace />;
   }
 
-  // Student tidak boleh masuk layout admin
+  // Student & Parent tidak boleh masuk layout admin
   if (isStudent) {
     return <Navigate to="/student" replace />;
+  }
+  if (isParent) {
+    return <Navigate to="/parent" replace />;
   }
 
   return (

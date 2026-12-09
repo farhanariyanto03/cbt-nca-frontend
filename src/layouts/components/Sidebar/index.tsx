@@ -125,9 +125,9 @@ export function Sidebar() {
           >
             <Link to="/dashboard" className="flex items-center justify-center focus:outline-hidden">
               <img
-                src="/icons/LOGO.png"
-                alt="NATEXA CBT"
-                className="h-auto w-40 object-contain dark:brightness-110"
+                src="/icons/logo3.png"
+                alt="NCA CBT"
+                className="h-auto w-40 object-contain dark:hidden"
                 onError={(e) => {
                   // Fallback text if logo is not found
                   e.currentTarget.style.display = "none";
@@ -135,7 +135,23 @@ export function Sidebar() {
                   if (parent && !parent.querySelector(".fallback-brand")) {
                     const span = document.createElement("span");
                     span.className = "fallback-brand text-lg font-bold text-blue-600 dark:text-blue-400 tracking-wider";
-                    span.innerText = "NATEXA CBT";
+                    span.innerText = "NCA CBT";
+                    parent.appendChild(span);
+                  }
+                }}
+              />
+              <img
+                src="/icons/logo2.png"
+                alt="NCA CBT"
+                className="hidden h-auto w-40 object-contain dark:block"
+                onError={(e) => {
+                  // Fallback text if logo is not found
+                  e.currentTarget.style.display = "none";
+                  const parent = e.currentTarget.parentElement;
+                  if (parent && !parent.querySelector(".fallback-brand")) {
+                    const span = document.createElement("span");
+                    span.className = "fallback-brand text-lg font-bold text-blue-600 dark:text-blue-400 tracking-wider";
+                    span.innerText = "NCA CBT";
                     parent.appendChild(span);
                   }
                 }}
@@ -152,9 +168,14 @@ export function Sidebar() {
           >
             <Link to="/dashboard" className="flex items-center justify-center focus:outline-hidden">
               <img
-                src="/icons/LOGO.png"
-                alt="NATEXA CBT"
-                className="h-8 w-8 object-contain dark:brightness-110"
+                src="/icons/logo3.png"
+                alt="NCA CBT"
+                className="h-8 w-8 object-contain dark:hidden"
+              />
+              <img
+                src="/icons/logo2.png"
+                alt="NCA CBT"
+                className="hidden h-8 w-8 object-contain dark:block"
               />
             </Link>
           </div>

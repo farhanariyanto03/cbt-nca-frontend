@@ -23,6 +23,7 @@ export interface TeachingScheduleBaseFieldsProps {
   register: UseFormRegister<TeachingScheduleFormValues>;
   setValue: UseFormSetValue<TeachingScheduleFormValues>;
   selectedClassType: ClassType;
+  selectedStatus?: string;
   selectedTentorOption: ComboboxOption | null;
   selectedProgramOption: ComboboxOption | null;
   selectedModulOption: ComboboxOption | null;
@@ -43,6 +44,7 @@ export function TeachingScheduleBaseFields({
   register,
   setValue,
   selectedClassType,
+  selectedStatus = "scheduled",
   selectedTentorOption,
   selectedProgramOption,
   selectedModulOption,
@@ -274,16 +276,51 @@ export function TeachingScheduleBaseFields({
 
       {/* Status Jadwal */}
       <FormField label="Status Jadwal" required error={errors.status?.message}>
-        <select
-          id="status"
-          {...register("status")}
-          className="h-10 w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 text-[13px] font-medium text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer"
+        <Combobox<ComboboxOption>
+          items={[
+            { value: "scheduled", label: "Terjadwal" },
+            { value: "ongoing", label: "Sedang Berlangsung" },
+            { value: "completed", label: "Selesai" },
+            { value: "cancelled", label: "Dibatalkan" },
+          ]}
+          value={
+            [
+              { value: "scheduled", label: "Terjadwal" },
+              { value: "ongoing", label: "Sedang Berlangsung" },
+              { value: "completed", label: "Selesai" },
+              { value: "cancelled", label: "Dibatalkan" },
+            ].find((o) => o.value === selectedStatus) ?? {
+              value: "scheduled",
+              label: "Terjadwal",
+            }
+          }
+          onValueChange={(opt) =>
+            setValue(
+              "status",
+              (opt?.value as TeachingScheduleFormValues["status"]) ?? "scheduled",
+              { shouldValidate: true }
+            )
+          }
+          itemToStringLabel={(opt) => opt?.label ?? ""}
+          itemToStringValue={(opt) => opt?.value ?? ""}
         >
-          <option value="scheduled">Terjadwal</option>
-          <option value="ongoing">Sedang Berlangsung</option>
-          <option value="completed">Selesai</option>
-          <option value="cancelled">Dibatalkan</option>
-        </select>
+          <ComboboxInput placeholder="Pilih status jadwal..." />
+          <ComboboxContent>
+            <ComboboxList>
+              <ComboboxEmpty>Status tidak ditemukan.</ComboboxEmpty>
+              {[
+                { value: "scheduled", label: "Terjadwal" },
+                { value: "ongoing", label: "Sedang Berlangsung" },
+                { value: "completed", label: "Selesai" },
+                { value: "cancelled", label: "Dibatalkan" },
+              ].map((opt) => (
+                <ComboboxItem key={opt.value} value={opt}>
+                  {opt.label}
+                </ComboboxItem>
+              ))}
+            </ComboboxList>
+          </ComboboxContent>
+        </Combobox>
       </FormField>
     </>
   );

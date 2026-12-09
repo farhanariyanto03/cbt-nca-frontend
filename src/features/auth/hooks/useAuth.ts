@@ -47,9 +47,14 @@ export function useLogin() {
           : user.role?.name || ""
       ).toLowerCase();
 
+      const userType = (user.profile?.user_type || "").toLowerCase();
+
       const redirectPath = ["student", "siswa", "peserta"].includes(roleName)
         ? "/student/dashboard"
-        : "/dashboard";
+        : ["parent", "orang tua", "wali", "wali murid"].includes(roleName) ||
+            userType === "parent"
+          ? "/parent/dashboard"
+          : "/dashboard";
 
       queryClient.clear();
 

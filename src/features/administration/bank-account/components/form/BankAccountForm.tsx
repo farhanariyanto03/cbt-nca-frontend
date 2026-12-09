@@ -231,7 +231,7 @@ export function BankAccountForm({
               placeholder={
                 currentType === "cash"
                   ? "Contoh: Kasir Bimbel / Bendahara Operasional..."
-                  : "Contoh: PT Natexa Prestasi / Budi Santoso..."
+                  : "Contoh: PT NCA Prestasi / Budi Santoso..."
               }
               className={`h-10 text-slate-900 dark:text-slate-100 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-[13px] placeholder:text-slate-400 focus-visible:border-blue-400 focus-visible:ring-1 focus-visible:ring-blue-100 ${
                 errors.account_holder_name ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-100" : ""

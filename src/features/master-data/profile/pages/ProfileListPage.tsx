@@ -27,6 +27,7 @@ export default function ProfileListPage() {
   const [pageIndex, setPageIndex] = useState(0);
   const [pageSize, setPageSize] = useState(10);
   const [search, setSearch] = useState("");
+  const [userTypeFilter, setUserTypeFilter] = useState("all");
   const debouncedSearch = useDebounce(search, 500);
 
   // Modal State for Import & Template Download
@@ -37,6 +38,7 @@ export default function ProfileListPage() {
     page: pageIndex + 1,
     per_page: pageSize,
     search: debouncedSearch || undefined,
+    user_type: userTypeFilter !== "all" ? userTypeFilter : undefined,
   });
 
   const deleteMutation = useDeleteProfile();
@@ -133,6 +135,11 @@ export default function ProfileListPage() {
           search={search}
           onSearchChange={(val) => {
             setSearch(val);
+            setPageIndex(0);
+          }}
+          userTypeFilter={userTypeFilter}
+          onUserTypeFilterChange={(val) => {
+            setUserTypeFilter(val);
             setPageIndex(0);
           }}
         />

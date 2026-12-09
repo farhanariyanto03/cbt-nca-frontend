@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { DatePickerInput } from "@/components/ui/date-picker";
-import { useProfile, useCreateProfile, useUpdateProfile } from "../hooks/useProfiles";
+import { useProfile, useProfiles, useCreateProfile, useUpdateProfile } from "../hooks/useProfiles";
 import { profileSchema, type ProfileFormValues } from "../schemas/profile.schema";
 import { FormSkeleton } from "@/components/ui/form-skeleton";
 import {
@@ -92,6 +92,7 @@ export default function ProfileFormPage() {
     () =>
       [
         { value: "student", label: "Student" },
+        { value: "parent", label: "Orang Tua / Wali" },
         { value: "tentor", label: "Tentor" },
         { value: "owner", label: "Owner" },
         { value: "admin", label: "Admin" },
@@ -101,7 +102,9 @@ export default function ProfileFormPage() {
 
   const userTypeOptions = useMemo(() => {
     if (isOwner) {
-      return ALL_USER_TYPES.filter((t) => t.value === "student" || t.value === "tentor" );
+      return ALL_USER_TYPES.filter(
+        (t) => t.value === "student" || t.value === "parent" || t.value === "tentor"
+      );
     }
     return ALL_USER_TYPES;
   }, [isOwner, ALL_USER_TYPES]);
@@ -129,6 +132,7 @@ export default function ProfileFormPage() {
       bank_account_number: "",
       bank_account_holder: "",
       program_ids: [],
+      student_ids: [],
       email: "",
       password: "",
     },
@@ -136,9 +140,10 @@ export default function ProfileFormPage() {
 
   const userType = watch("user_type");
   const selectedProgramIds = watch("program_ids") ?? [];
+  const selectedStudentIds = watch("student_ids") ?? [];
 
   useEffect(() => {
-    if (isOwner && userType !== "student" && userType !== "tentor" ) {
+    if (isOwner && userType !== "student" && userType !== "parent" && userType !== "tentor") {
       setValue("user_type", "student", { shouldValidate: true });
     }
   }, [isOwner, userType, setValue]);
@@ -151,10 +156,26 @@ export default function ProfileFormPage() {
 
   const programAnchor = useComboboxAnchor();
 
+  // Fetch all students for the parent combobox
+  const { data: studentsData, isLoading: loadingStudents } = useProfiles({
+    all: true,
+    user_type: "student",
+  });
+  const studentsList = studentsData?.data ?? [];
+  const studentItems = studentsList.map((s) => s.id);
+  const getStudentLabel = (id: string) => {
+    const found = studentsList.find((s) => s.id === id);
+    if (found) return found.phone ? `${found.name} (${found.phone})` : found.name;
+    const fromProfile = profileData?.students?.find((s) => s.id === id);
+    return fromProfile?.name ?? id;
+  };
+
+  const studentAnchor = useComboboxAnchor();
+
   useEffect(() => {
     if (profileData) {
       reset({
-        user_type: (profileData.user_type as "student" | "tentor" | "owner" | "admin") || "student",
+        user_type: (profileData.user_type as "student" | "parent" | "tentor" | "owner" | "admin") || "student",
         name: profileData.name || "",
         phone: profileData.phone || "",
         gender: (profileData.gender as "male" | "female") || "male",
@@ -167,6 +188,7 @@ export default function ProfileFormPage() {
         bank_account_number: profileData.bank_account_number || "",
         bank_account_holder: profileData.bank_account_holder || "",
         program_ids: profileData.programs?.map((p) => p.id) ?? [],
+        student_ids: profileData.students?.map((s) => s.id) ?? [],
         email: profileData.user?.email || "",
         password: "",
       });
@@ -177,6 +199,7 @@ export default function ProfileFormPage() {
     const payload: ProfileFormValues = {
       ...formData,
       program_ids: formData.user_type === "student" ? (formData.program_ids ?? []) : [],
+      student_ids: formData.user_type === "parent" ? (formData.student_ids ?? []) : [],
       hourly_rate: formData.user_type === "tentor" && formData.hourly_rate ? Number(formData.hourly_rate) : 0,
       bank_name: formData.user_type === "tentor" ? formData.bank_name || null : null,
       bank_account_number: formData.user_type === "tentor" ? formData.bank_account_number || null : null,
@@ -542,6 +565,74 @@ export default function ProfileFormPage() {
                         {(id) => (
                           <ComboboxItem key={id as string} value={id as string}>
                             {getProgramName(id as string)}
+                          </ComboboxItem>
+                        )}
+                      </ComboboxList>
+                    </ComboboxContent>
+                  </Combobox>
+                </FormField>
+              </div>
+            )}
+
+            {/* Siswa (Anak / Wali) - hanya muncul jika user_type === "parent" */}
+            {userType === "parent" && (
+              <div className="sm:col-span-2">
+                <FormField
+                  label="Siswa yang Diwakili"
+                  required
+                  error={errors.student_ids?.message as string | undefined}
+                >
+                  <p className="text-[12px] text-slate-500 dark:text-slate-400 -mt-0.5 mb-1.5">
+                    Pilih satu atau lebih siswa yang terhubung dengan akun orang tua / wali murid ini.
+                  </p>
+                  <Combobox
+                    multiple
+                    autoHighlight
+                    items={studentItems}
+                    value={selectedStudentIds}
+                    onValueChange={(val) =>
+                      setValue("student_ids", val as string[], { shouldValidate: true })
+                    }
+                  >
+                    <ComboboxChips
+                      ref={studentAnchor}
+                      className={`w-full min-h-[44px] ${
+                        errors.student_ids
+                          ? "border-red-400 dark:border-red-500 focus-within:border-red-400"
+                          : ""
+                      }`}
+                    >
+                      <ComboboxValue>
+                        {(values) => (
+                          <>
+                            {(values as string[]).map((id) => (
+                              <ComboboxChip key={id} className="gap-1.5 py-1">
+                                <User className="h-3 w-3 text-sky-500 shrink-0" />
+                                {getStudentLabel(id)}
+                              </ComboboxChip>
+                            ))}
+                            <ComboboxChipsInput
+                              placeholder={
+                                loadingStudents
+                                  ? "Memuat daftar siswa..."
+                                  : selectedStudentIds.length === 0
+                                    ? "Cari dan pilih siswa..."
+                                    : ""
+                              }
+                              disabled={loadingStudents}
+                            />
+                          </>
+                        )}
+                      </ComboboxValue>
+                    </ComboboxChips>
+                    <ComboboxContent anchor={studentAnchor}>
+                      <ComboboxEmpty>
+                        {loadingStudents ? "Memuat siswa..." : "Siswa tidak ditemukan."}
+                      </ComboboxEmpty>
+                      <ComboboxList>
+                        {(id) => (
+                          <ComboboxItem key={id as string} value={id as string}>
+                            {getStudentLabel(id as string)}
                           </ComboboxItem>
                         )}
                       </ComboboxList>

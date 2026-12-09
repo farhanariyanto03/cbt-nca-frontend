@@ -22,6 +22,14 @@ import { getInvoiceColumns } from "./columns";
 import type { PaginatedMeta } from "@/types/paginate.type";
 import { useHasPermission } from "@/hooks/useHasPermission";
 import { MonthPicker } from "@/components/ui/month-picker";
+import {
+  Combobox,
+  ComboboxInput,
+  ComboboxContent,
+  ComboboxList,
+  ComboboxEmpty,
+  ComboboxItem,
+} from "@/components/ui/combobox";
 
 interface InvoiceTableProps {
   data: Invoice[];
@@ -236,20 +244,58 @@ export function InvoiceTable({
               {/* Status Filter */}
               <div className="flex items-center gap-2">
                 <Filter className="h-4 w-4 text-slate-400 shrink-0" />
-                <select
-                  value={statusFilter}
-                  onChange={(e) =>
-                    onStatusFilterChange?.(e.target.value as InvoiceStatus | "all")
-                  }
-                  className="h-10 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 text-xs font-medium text-slate-700 dark:text-slate-300 focus:outline-hidden focus:ring-2 focus:ring-blue-500"
-                >
-                  <option value="all">Semua Status</option>
-                  <option value="unpaid">Belum Bayar</option>
-                  <option value="pending">Menunggu Verifikasi</option>
-                  <option value="paid">Lunas</option>
-                  <option value="overdue">Jatuh Tempo</option>
-                  <option value="cancelled">Dibatalkan</option>
-                </select>
+                <div className="w-48">
+                  <Combobox<{ value: InvoiceStatus | "all"; label: string }>
+                    items={[
+                      { value: "all", label: "Semua Status" },
+                      { value: "unpaid", label: "Belum Bayar" },
+                      { value: "pending", label: "Menunggu Verifikasi" },
+                      { value: "paid", label: "Lunas" },
+                      { value: "overdue", label: "Jatuh Tempo" },
+                      { value: "cancelled", label: "Dibatalkan" },
+                    ]}
+                    value={
+                      [
+                        { value: "all" as const, label: "Semua Status" },
+                        { value: "unpaid" as const, label: "Belum Bayar" },
+                        { value: "pending" as const, label: "Menunggu Verifikasi" },
+                        { value: "paid" as const, label: "Lunas" },
+                        { value: "overdue" as const, label: "Jatuh Tempo" },
+                        { value: "cancelled" as const, label: "Dibatalkan" },
+                      ].find((o) => o.value === statusFilter) ?? {
+                        value: "all" as const,
+                        label: "Semua Status",
+                      }
+                    }
+                    onValueChange={(item) =>
+                      onStatusFilterChange?.(item?.value ?? "all")
+                    }
+                    itemToStringLabel={(item) => item?.label ?? ""}
+                    itemToStringValue={(item) => item?.value ?? ""}
+                  >
+                    <ComboboxInput
+                      placeholder="Semua Status"
+                      showClear={statusFilter !== "all"}
+                    />
+                    <ComboboxContent>
+                      <ComboboxList>
+                        <ComboboxEmpty>Status tidak ditemukan.</ComboboxEmpty>
+                        {[
+                          { value: "all" as const, label: "Semua Status" },
+                          { value: "unpaid" as const, label: "Belum Bayar" },
+                          { value: "pending" as const, label: "Menunggu Verifikasi" },
+                          { value: "paid" as const, label: "Lunas" },
+                          { value: "overdue" as const, label: "Jatuh Tempo" },
+                          { value: "cancelled" as const, label: "Dibatalkan" },
+                        ].map((opt) => (
+                          <ComboboxItem key={opt.value} value={opt}>
+                            {opt.label}
+                          </ComboboxItem>
+                        ))}
+                      </ComboboxList>
+                    </ComboboxContent>
+                  </Combobox>
+                </div>
 
                 {/* Billing Period Filter */}
                 <MonthPicker

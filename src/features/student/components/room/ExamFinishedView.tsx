@@ -49,7 +49,7 @@ export function ExamFinishedView({
             Jawaban Berhasil Dikirim!
           </h2>
           <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto leading-relaxed">
-            Seluruh jawaban Anda telah tersimpan secara aman di server CBT NATEXA.
+            Seluruh jawaban Anda telah tersimpan secara aman di server CBT NCA.
           </p>
         </div>
 

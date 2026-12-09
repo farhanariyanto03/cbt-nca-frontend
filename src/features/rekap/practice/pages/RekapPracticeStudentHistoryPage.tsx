@@ -12,6 +12,14 @@ import { usePageTitle } from "@/hooks/usePageTitle";
 import { DataTable } from "@/components/ui/data-table";
 import { Card, CardContent } from "@/components/ui/card";
 import { TableSkeleton } from "@/components/ui/table-skeleton";
+import {
+  Combobox,
+  ComboboxInput,
+  ComboboxContent,
+  ComboboxList,
+  ComboboxEmpty,
+  ComboboxItem,
+} from "@/components/ui/combobox";
 import { useModul } from "@/features/master-data/modul/hooks/useModuls";
 import { useProgram } from "@/features/master-data/programs/hooks/usePrograms";
 import { useRekapPracticeList } from "../hooks/useRekapPractice";
@@ -164,20 +172,56 @@ export default function RekapPracticeStudentHistoryPage() {
 
       {/* Filters Toolbar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <select
-          value={difficultyFilter}
-          onChange={(e) => {
-            setDifficultyFilter(e.target.value);
-            setPageIndex(0);
-          }}
-          className="h-10 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 text-xs font-medium text-slate-700 dark:text-slate-300 focus:outline-hidden focus:ring-2 focus:ring-blue-500 w-full sm:w-56"
-        >
-          <option value="">Semua Tahap Kesulitan</option>
-          <option value="easy">Tahap 1 • Mudah</option>
-          <option value="medium">Tahap 2 • Sedang</option>
-          <option value="hard">Tahap 3 • Sulit</option>
-          <option value="mixed">Tantangan Campuran</option>
-        </select>
+        <div className="w-full sm:w-56">
+          <Combobox<{ value: string; label: string }>
+            items={[
+              { value: "", label: "Semua Tahap Kesulitan" },
+              { value: "easy", label: "Tahap 1 • Mudah" },
+              { value: "medium", label: "Tahap 2 • Sedang" },
+              { value: "hard", label: "Tahap 3 • Sulit" },
+              { value: "mixed", label: "Tantangan Campuran" },
+            ]}
+            value={
+              [
+                { value: "", label: "Semua Tahap Kesulitan" },
+                { value: "easy", label: "Tahap 1 • Mudah" },
+                { value: "medium", label: "Tahap 2 • Sedang" },
+                { value: "hard", label: "Tahap 3 • Sulit" },
+                { value: "mixed", label: "Tantangan Campuran" },
+              ].find((o) => o.value === difficultyFilter) ?? {
+                value: "",
+                label: "Semua Tahap Kesulitan",
+              }
+            }
+            onValueChange={(item) => {
+              setDifficultyFilter(item?.value ?? "");
+              setPageIndex(0);
+            }}
+            itemToStringLabel={(item) => item?.label ?? ""}
+            itemToStringValue={(item) => item?.value ?? ""}
+          >
+            <ComboboxInput
+              placeholder="Semua Tahap Kesulitan"
+              showClear={Boolean(difficultyFilter)}
+            />
+            <ComboboxContent>
+              <ComboboxList>
+                <ComboboxEmpty>Tahap tidak ditemukan.</ComboboxEmpty>
+                {[
+                  { value: "", label: "Semua Tahap Kesulitan" },
+                  { value: "easy", label: "Tahap 1 • Mudah" },
+                  { value: "medium", label: "Tahap 2 • Sedang" },
+                  { value: "hard", label: "Tahap 3 • Sulit" },
+                  { value: "mixed", label: "Tantangan Campuran" },
+                ].map((opt) => (
+                  <ComboboxItem key={opt.value || "all"} value={opt}>
+                    {opt.label}
+                  </ComboboxItem>
+                ))}
+              </ComboboxList>
+            </ComboboxContent>
+          </Combobox>
+        </div>
 
         <div className="flex w-full sm:w-auto overflow-x-auto no-scrollbar rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-1 gap-1">
           {[

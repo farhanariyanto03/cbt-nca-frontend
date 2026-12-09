@@ -102,9 +102,9 @@ export default function LoginPage() {
           <div className="flex items-center gap-1">
             <div className="flex h-20 w-20  ">
               <img
-                src="/icons/LOGO.png"
-                alt="NATEXA Logo"
-                className="h-full w-full object-contain brightness-110"
+                src="/icons/logo4.png"
+                alt="NCA Logo"
+                className="h-full w-full object-contain"
                 onError={(e) => {
                   e.currentTarget.style.display = "none";
                   const p = e.currentTarget.parentElement;
@@ -116,7 +116,7 @@ export default function LoginPage() {
             </div>
             <div>
               <span className="text-xl font-bold tracking-tight text-white">
-                NATEXA <span className="text-blue-400">CBT</span>
+                NCA <span className="text-blue-400">CBT</span>
               </span>
               <p className="text-xs text-slate-400">Computer-Based Testing System</p>
             </div>
@@ -174,7 +174,7 @@ export default function LoginPage() {
 
         {/* Footer */}
         <div className="relative z-10 flex items-center justify-between text-xs text-slate-400">
-          <p>© 2026 NATEXA CBT. All rights reserved.</p>
+          <p>© 2026 NCA CBT. All rights reserved.</p>
           <div className="flex items-center gap-1.5 text-slate-400">
             <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
             <span>Versi 1.0.0</span>
@@ -188,9 +188,21 @@ export default function LoginPage() {
         <div className="flex lg:hidden flex-col items-center justify-center pt-2 pb-6 text-center">
           <div className="flex h-20 w-20 items-center justify-center mb-2">
             <img
-              src="/icons/LOGO.png"
-              alt="NATEXA Logo"
-              className="h-full w-full object-contain brightness-110"
+              src="/icons/logo1.png"
+              alt="NCA Logo"
+              className="h-full w-full object-contain dark:hidden"
+              onError={(e) => {
+                e.currentTarget.style.display = "none";
+                const p = e.currentTarget.parentElement;
+                if (p) {
+                  p.innerHTML = `<span class="text-3xl font-black text-blue-500">N</span>`;
+                }
+              }}
+            />
+            <img
+              src="/icons/logo4.png"
+              alt="NCA Logo"
+              className="hidden h-full w-full object-contain dark:block"
               onError={(e) => {
                 e.currentTarget.style.display = "none";
                 const p = e.currentTarget.parentElement;
@@ -202,7 +214,7 @@ export default function LoginPage() {
           </div>
           <div>
             <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-              NATEXA <span className="text-blue-600 dark:text-blue-400">CBT</span>
+              NCA <span className="text-blue-600 dark:text-blue-400">CBT</span>
             </h1>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
               Computer-Based Testing System
@@ -350,7 +362,7 @@ export default function LoginPage() {
 
         {/* Footer */}
         <div className="w-full pt-6 pb-2 text-center text-xs text-slate-400">
-          <p>© 2026 NATEXA CBT. All rights reserved.</p>
+          <p>© 2026 NCA CBT. All rights reserved.</p>
         </div>
       </div>
     </div>

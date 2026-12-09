@@ -97,7 +97,7 @@ export function TeachingScheduleForm({
   } = useForm<TeachingScheduleFormValues>({
     resolver: zodResolver(teachingScheduleFormSchema),
     defaultValues: {
-      schedule_mode: "single",
+      schedule_mode: isEditMode ? "edit" : "recurring",
       tentor_id: initialData?.tentor_id || "",
       program_id: initialData?.program_id || "",
       modul_id: initialData?.modul_id || "",
@@ -247,7 +247,7 @@ export function TeachingScheduleForm({
   useEffect(() => {
     if (initialData) {
       reset({
-        schedule_mode: "single",
+        schedule_mode: "edit",
         tentor_id: initialData.tentor_id || "",
         program_id: initialData.program_id || "",
         modul_id: initialData.modul_id || "",
@@ -286,22 +286,7 @@ export function TeachingScheduleForm({
       return;
     }
 
-    if (values.schedule_mode === "single") {
-      const payload: CreateTeachingSchedulePayload = {
-        tentor_id: values.tentor_id,
-        program_id: values.program_id,
-        modul_id: values.modul_id || null,
-        title: values.title,
-        class_type: values.class_type,
-        room_or_link: values.room_or_link || null,
-        status: values.status,
-        notes: values.notes || null,
-        teaching_date: values.teaching_date || undefined,
-        start_time: values.start_time || undefined,
-        end_time: values.end_time || undefined,
-      };
-      onSubmit(payload);
-    } else if (values.schedule_mode === "recurring") {
+    if (values.schedule_mode === "recurring") {
       const payload: CreateTeachingSchedulePayload = {
         tentor_id: values.tentor_id,
         program_id: values.program_id,
@@ -339,7 +324,7 @@ export function TeachingScheduleForm({
           {/* Mode Pembuatan Jadwal */}
           {!isEditMode && (
             <ScheduleModeSelector
-              value={scheduleMode}
+              value={scheduleMode === "batch" ? "batch" : "recurring"}
               onChange={(mode) => setValue("schedule_mode", mode, { shouldValidate: true })}
             />
           )}
@@ -349,6 +334,7 @@ export function TeachingScheduleForm({
             register={register}
             setValue={setValue}
             selectedClassType={selectedClassType}
+            selectedStatus={watch("status")}
             selectedTentorOption={selectedTentorOption}
             selectedProgramOption={selectedProgramOption}
             selectedModulOption={selectedModulOption}
@@ -365,8 +351,8 @@ export function TeachingScheduleForm({
             errors={errors}
           />
 
-          {/* 1. Jadwal Tunggal */}
-          {(scheduleMode === "single" || isEditMode) && (
+          {/* Form Edit Sesi Tunggal */}
+          {isEditMode && (
             <SingleScheduleFields
               register={register}
               setValue={setValue}
@@ -444,9 +430,7 @@ export function TeachingScheduleForm({
                     ? "Simpan Perubahan"
                     : scheduleMode === "recurring"
                     ? `Buat Jadwal Berulang (${estimatedRecurringCount || ""} Sesi)`
-                    : scheduleMode === "batch"
-                    ? "Buat Jadwal Sekaligus"
-                    : "Simpan Jadwal"}
+                    : "Buat Jadwal Sekaligus"}
                 </>
               )}
             </Button>

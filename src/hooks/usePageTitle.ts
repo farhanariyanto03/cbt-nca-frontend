@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 
-const APP_NAME = "CBT NATEXA";
+const APP_NAME = "CBT NCA";
 
 export function usePageTitle(title?: string) {
   useEffect(() => {

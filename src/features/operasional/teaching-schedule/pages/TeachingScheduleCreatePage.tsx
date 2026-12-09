@@ -60,7 +60,7 @@ export default function TeachingScheduleCreatePage() {
             Tambah Jadwal Mengajar
           </h1>
           <p className="text-[13px] text-slate-400">
-            Atur agenda kelas tatap muka atau daring, jadwal berulang, maupun beberapa tanggal sekaligus
+            Atur agenda kelas tatap muka atau daring dengan jadwal berulang maupun beberapa tanggal sekaligus
           </p>
         </div>
       </div>

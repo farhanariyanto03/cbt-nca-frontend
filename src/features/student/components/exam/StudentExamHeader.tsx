@@ -24,7 +24,7 @@ export function StudentExamHeader({ modul }: StudentExamHeaderProps) {
     (modul as StudentModul).category ||
     "Mata Pelajaran";
   const description =
-    modul.description || "Modul pembelajaran dan bank soal CBT NATEXA.";
+    modul.description || "Modul pembelajaran dan bank soal CBT NCA.";
 
   const tentorsList = (modul as any).tentors || (modul as Modul).teachers;
   const profilesList = (modul as Modul).profiles;
@@ -33,7 +33,7 @@ export function StudentExamHeader({ modul }: StudentExamHeaderProps) {
       ? tentorsList.map((t) => t.name).join(", ")
       : profilesList && profilesList.length > 0
       ? profilesList.map((p) => p.name).join(", ")
-      : (modul as StudentModul).instructor || "Pengajar NATEXA";
+      : (modul as StudentModul).instructor || "Pengajar NCA";
 
   const totalExams =
     (modul as Modul).exams_count !== undefined

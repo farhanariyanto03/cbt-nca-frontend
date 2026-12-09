@@ -82,6 +82,9 @@ export const getProfileColumns = (
         if (type === "student") {
           badgeClass =
             "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-400 dark:border-emerald-800";
+        } else if (type === "parent") {
+          badgeClass =
+            "bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-950/60 dark:text-sky-400 dark:border-sky-800";
         } else if (type === "tentor") {
           badgeClass =
             "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-950/60 dark:text-indigo-400 dark:border-indigo-800";
@@ -96,13 +99,15 @@ export const getProfileColumns = (
         const label =
           type === "student"
             ? "Student"
-            : type === "tentor"
-              ? "Tentor"
-              : type === "owner"
-                ? "Owner"
-                : type === "admin"
-                  ? "Admin"
-                  : type;
+            : type === "parent"
+              ? "Orang Tua / Wali"
+              : type === "tentor"
+                ? "Tentor"
+                : type === "owner"
+                  ? "Owner"
+                  : type === "admin"
+                    ? "Admin"
+                    : type;
 
         return (
           <div className="flex flex-col gap-1 items-start">
@@ -152,6 +157,53 @@ export const getProfileColumns = (
             {programs.length > 2 && (
               <span className="text-[10.5px] font-medium text-slate-500 dark:text-slate-400 pl-1">
                 +{programs.length - 2} program lainnya
+              </span>
+            )}
+          </div>
+        );
+      },
+    },
+    {
+      accessorKey: "students",
+      header: () => (
+        <span className="text-[11.5px] font-semibold uppercase tracking-wide text-slate-400">
+          Anak / Siswa
+        </span>
+      ),
+      cell: ({ row }) => {
+        const profile = row.original;
+        if (profile.user_type !== "parent") {
+          return (
+            <span className="text-xs text-slate-400 italic">
+              Bukan orang tua / wali
+            </span>
+          );
+        }
+
+        const students = profile.students;
+        if (!students || students.length === 0) {
+          return (
+            <span className="text-xs text-slate-400 italic">
+              Belum ada siswa
+            </span>
+          );
+        }
+
+        return (
+          <div className="flex flex-col gap-1 max-w-[220px]">
+            {students.slice(0, 2).map((stu) => (
+              <span
+                key={stu.id}
+                className="inline-flex items-center gap-1 rounded-md bg-sky-50 px-2 py-0.5 text-[11px] font-medium text-sky-700 border border-sky-200/70 dark:bg-sky-950/60 dark:text-sky-300 dark:border-sky-900/60 truncate"
+                title={stu.name}
+              >
+                <User className="h-3 w-3 shrink-0 text-sky-500" />
+                <span className="truncate">{stu.name}</span>
+              </span>
+            ))}
+            {students.length > 2 && (
+              <span className="text-[10.5px] font-medium text-slate-500 dark:text-slate-400 pl-1">
+                +{students.length - 2} siswa lainnya
               </span>
             )}
           </div>
