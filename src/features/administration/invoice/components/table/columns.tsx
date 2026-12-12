@@ -10,63 +10,17 @@ import {
   Banknote,
   CreditCard,
   Receipt,
-  AlertCircle,
-  Clock,
-  CheckCircle2,
-  XCircle,
   Pen,
 } from "lucide-react";
 import type { Invoice, InvoiceStatus } from "../../types/invoice.types";
 import { checkHasPermission } from "@/hooks/useHasPermission";
+import { formatRupiah } from "@/lib/format-price";
+import { formatDate } from "@/lib/format-date";
+import { InvoiceStatusBadge } from "@/components/ui/status-badge";
 
-const formatRupiah = (val: number) => {
-  return new Intl.NumberFormat("id-ID", {
-    style: "currency",
-    currency: "IDR",
-    minimumFractionDigits: 0,
-  }).format(val);
-};
-
-export const getStatusBadge = (status: InvoiceStatus) => {
-  switch (status) {
-    case "paid":
-      return (
-        <span className="inline-flex items-center gap-1.5 rounded-md border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-400">
-          <CheckCircle2 className="h-3 w-3" />
-          Lunas
-        </span>
-      );
-    case "pending":
-      return (
-        <span className="inline-flex items-center gap-1.5 rounded-md border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-700 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-400">
-          <Clock className="h-3 w-3 animate-pulse" />
-          Verifikasi
-        </span>
-      );
-    case "overdue":
-      return (
-        <span className="inline-flex items-center gap-1.5 rounded-md border border-rose-200 bg-rose-50 px-2.5 py-0.5 text-[11px] font-semibold text-rose-700 dark:border-rose-800 dark:bg-rose-950/60 dark:text-rose-400">
-          <AlertCircle className="h-3 w-3" />
-          Jatuh Tempo
-        </span>
-      );
-    case "cancelled":
-      return (
-        <span className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600 dark:border-slate-800 dark:bg-slate-800 dark:text-slate-400">
-          <XCircle className="h-3 w-3" />
-          Dibatalkan
-        </span>
-      );
-    case "unpaid":
-    default:
-      return (
-        <span className="inline-flex items-center gap-1.5 rounded-md border border-rose-200 bg-rose-50 px-2.5 py-0.5 text-[11px] font-semibold text-rose-700 dark:border-rose-800 dark:bg-rose-950/60 dark:text-rose-400">
-          <AlertCircle className="h-3 w-3" />
-          Belum Bayar
-        </span>
-      );
-  }
-};
+export const getStatusBadge = (status: InvoiceStatus) => (
+  <InvoiceStatusBadge status={status} />
+);
 
 const renderSortableHeader = (label: string, onClick: () => void) => (
   <Button
@@ -105,9 +59,16 @@ export const getInvoiceColumns = (
             <span className="font-mono text-xs font-bold text-slate-900 dark:text-slate-100">
               {inv.invoice_number}
             </span>
-            <span className="text-[11px] text-slate-400">
-              {inv.billing_period || "Tagihan"}
-            </span>
+            <div className="flex flex-wrap items-center gap-1.5 mt-0.5">
+              <span className="text-[11px] text-slate-400">
+                {inv.billing_period || "Tagihan"}
+              </span>
+              {(inv.period_months ?? 1) > 1 && (
+                <span className="inline-flex items-center rounded bg-indigo-50 dark:bg-indigo-950/60 px-1.5 py-0.5 text-[10px] font-semibold text-indigo-700 dark:text-indigo-300">
+                  {inv.period_months} Bln
+                </span>
+              )}
+            </div>
           </div>
         </div>
       );
@@ -147,15 +108,27 @@ export const getInvoiceColumns = (
     cell: ({ row }) => {
       const inv = row.original;
       return (
-        <div className="flex flex-col max-w-[200px]">
+        <div className="flex flex-col max-w-[220px] gap-0.5">
           <span className="text-xs font-medium text-slate-800 dark:text-slate-200 truncate">
             {inv.title}
           </span>
-          {inv.notes && (
-            <span className="text-[11px] text-slate-400 truncate">
-              {inv.notes}
-            </span>
-          )}
+          <div className="flex flex-wrap items-center gap-1.5">
+            {inv.installment_count && (
+              <span className="inline-flex items-center rounded bg-sky-50 dark:bg-sky-950/60 px-1.5 py-0.5 text-[10px] font-semibold text-sky-700 dark:text-sky-300">
+                Maks. {inv.installment_count}x cicil
+              </span>
+            )}
+            {inv.latest_payment?.batch_code && (
+              <span className="inline-flex items-center rounded bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 text-[10px] font-medium text-slate-600 dark:text-slate-300">
+                Batch
+              </span>
+            )}
+            {inv.notes && (
+              <span className="text-[11px] text-slate-400 truncate">
+                {inv.notes}
+              </span>
+            )}
+          </div>
         </div>
       );
     },
@@ -168,11 +141,18 @@ export const getInvoiceColumns = (
       ),
     cell: ({ row }) => {
       const inv = row.original;
+      const paid = Number(inv.paid_amount ?? 0);
+      const remaining = inv.remaining_amount ?? Math.max(0, inv.total_amount - paid);
       return (
         <div className="flex flex-col">
           <span className="text-sm font-bold text-slate-900 dark:text-slate-100">
             {formatRupiah(inv.total_amount)}
           </span>
+          {paid > 0 && inv.status !== "paid" && (
+            <span className="text-[10.5px] text-sky-600 dark:text-sky-400 font-semibold">
+              Sisa {formatRupiah(remaining)}
+            </span>
+          )}
           {inv.discount > 0 && (
             <span className="text-[10.5px] text-emerald-600 dark:text-emerald-400 font-medium">
               Diskon {formatRupiah(inv.discount)}
@@ -192,8 +172,8 @@ export const getInvoiceColumns = (
     cell: ({ row }) => {
       const inv = row.original;
       return (
-        <span className="text-xs text-slate-600 dark:text-slate-400 font-medium">
-          {inv.due_date}
+        <span className="text-xs text-slate-600 dark:text-slate-400 font-medium whitespace-nowrap">
+          {formatDate(inv.due_date)}
         </span>
       );
     },
@@ -232,8 +212,8 @@ export const getInvoiceColumns = (
             </button>
           )}
 
-          {/* Tombol Bayar Tunai jika status Unpaid / Overdue */}
-          {(inv.status === "unpaid" || inv.status === "overdue") && canPayCash && (
+          {/* Tombol Bayar Tunai jika status Unpaid / Partial / Overdue */}
+          {(inv.status === "unpaid" || inv.status === "partial" || inv.status === "overdue") && canPayCash && (
             <button
               onClick={() => onRecordCash(inv)}
               title="Catat Pembayaran Tunai (Cash)"
@@ -244,8 +224,8 @@ export const getInvoiceColumns = (
             </button>
           )}
 
-          {/* Tombol Bayar Transfer jika status Unpaid / Overdue */}
-          {(inv.status === "unpaid" || inv.status === "overdue") && canPayCash && onRecordTransfer && (
+          {/* Tombol Bayar Transfer jika status Unpaid / Partial / Overdue */}
+          {(inv.status === "unpaid" || inv.status === "partial" || inv.status === "overdue") && canPayCash && onRecordTransfer && (
             <button
               onClick={() => onRecordTransfer(inv)}
               title="Catat Pembayaran Transfer Bank"

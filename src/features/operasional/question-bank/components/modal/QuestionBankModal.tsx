@@ -222,9 +222,8 @@ export function QuestionBankModal({
               id="name"
               {...register("name")}
               placeholder="Contoh: Bank Soal Kalkulus & Limit..."
-              className={`h-10 text-slate-900 dark:text-slate-100 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-[13px] placeholder:text-slate-400 focus-visible:border-blue-400 focus-visible:ring-1 focus-visible:ring-blue-100 ${
-                errors.name ? "border-red-500 focus-visible:border-red-500" : ""
-              }`}
+              className={`h-10 text-slate-900 dark:text-slate-100 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-[13px] placeholder:text-slate-400 focus-visible:border-blue-400 focus-visible:ring-1 focus-visible:ring-blue-100 ${errors.name ? "border-red-500 focus-visible:border-red-500" : ""
+                }`}
             />
           </FormField>
 
@@ -301,7 +300,7 @@ export function QuestionBankModal({
             <Button
               type="submit"
               disabled={isPending}
-              className="h-9 gap-2 rounded-xl text-white bg-linear-to-r from-blue-500 to-indigo-500 px-4 text-xs font-semibold shadow-[0_4px_12px_rgba(59,130,246,0.35)] hover:brightness-105 active:scale-[0.98] disabled:opacity-70 cursor-pointer"
+              className="h-9 gap-2 rounded-xl text-white bg-linear-to-r from-blue-500 to-blue-600 px-4 text-xs font-semibold shadow-[0_4px_12px_rgba(255,72,16,0.35)] hover:brightness-105 active:scale-[0.98] disabled:opacity-70 cursor-pointer"
             >
               {isPending ? (
                 <>

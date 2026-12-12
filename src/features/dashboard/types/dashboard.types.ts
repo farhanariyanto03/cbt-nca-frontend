@@ -56,12 +56,29 @@ export interface QuestionCapacity {
   essay_count: number;
 }
 
+export interface CashFlowTrendItem {
+  month: string;
+  total_in: number;
+  total_out: number;
+  net: number;
+}
+
+export interface CashFlowDashboardSummary {
+  total_in: number;
+  total_out: number;
+  net_cash_flow: number;
+}
+
 export interface OwnerDashboardData {
   summary: OwnerSummary;
   monthly_growth: MonthlyGrowthItem[];
   program_distribution: ProgramDistributionItem[];
   live_exams: LiveExamItem[];
   question_capacity: QuestionCapacity;
+  cash_flow_trend?: CashFlowTrendItem[];
+  cash_flow_summary?: CashFlowDashboardSummary;
+  pending_payments_count?: number;
+  pending_payments_amount?: number;
 }
 
 export interface AdminSummary {
@@ -82,6 +99,10 @@ export interface AdminSummary {
 export interface AdminDashboardData {
   summary: AdminSummary;
   monthly_growth: MonthlyGrowthItem[];
+  cash_flow_trend?: CashFlowTrendItem[];
+  cash_flow_summary?: CashFlowDashboardSummary;
+  pending_payments_count?: number;
+  pending_payments_amount?: number;
 }
 
 export interface TentorSummary {

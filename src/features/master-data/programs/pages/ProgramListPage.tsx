@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/sweet-alert";
 import { useHasPermission } from "@/hooks/useHasPermission";
 import { useDebounce } from "@/hooks/useDebounce";
-import { NoPermission } from "@/components/ui/no-permission";
+import NotAuthorized from "@/features/NotAuthorized";
 import { usePageTitle } from "@/hooks/usePageTitle";
 
 export default function ProgramListPage() {
@@ -78,7 +78,7 @@ export default function ProgramListPage() {
   };
 
   if (!canList) {
-    return <NoPermission description="Anda tidak memiliki izin untuk melihat daftar program." />;
+    return <NotAuthorized description="Anda tidak memiliki izin untuk melihat daftar program." />;
   }
 
   return (

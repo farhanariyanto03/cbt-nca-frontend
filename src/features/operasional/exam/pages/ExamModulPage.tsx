@@ -10,7 +10,7 @@ import { useProgram } from "@/features/master-data/programs/hooks/usePrograms";
 import { useModuls } from "@/features/master-data/modul/hooks/useModuls";
 import { ExamModulCard } from "../components/cards/ExamModulCard";
 import { useHasPermission } from "@/hooks/useHasPermission";
-import { NoPermission } from "@/components/ui/no-permission";
+import NotAuthorized from "@/features/NotAuthorized";
 import { SearchInput } from "@/components/ui/search-input";
 import { usePageTitle } from "@/hooks/usePageTitle";
 
@@ -38,7 +38,7 @@ export default function ExamModulPage() {
   );
 
   if (!canList) {
-    return <NoPermission description="Anda tidak memiliki izin untuk melihat daftar ujian." />;
+    return <NotAuthorized description="Anda tidak memiliki izin untuk melihat daftar ujian." />;
   }
 
   const isLoading = isProgramLoading || isModulsLoading;

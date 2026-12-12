@@ -75,6 +75,38 @@ function FormField({
 
 
 
+function computeSyncedDueDate(
+  billingPeriod: string,
+  periodMonths: number,
+  fallbackDueDate: string
+): string {
+  if (periodMonths <= 1) return fallbackDueDate;
+  const parts = billingPeriod.split("-");
+  if (parts.length !== 2) return fallbackDueDate;
+  const year = Number(parts[0]);
+  const month = Number(parts[1]);
+  if (!year || !month) return fallbackDueDate;
+  // Last day of the final month in the package (month is 1-based, Date day 0 = last day of previous month)
+  const endDate = new Date(year, month - 1 + periodMonths, 0);
+  const y = endDate.getFullYear();
+  const m = String(endDate.getMonth() + 1).padStart(2, "0");
+  const d = String(endDate.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+function formatCoverageRange(billingPeriod: string, periodMonths: number): string | null {
+  const parts = billingPeriod.split("-");
+  if (parts.length !== 2) return null;
+  const year = Number(parts[0]);
+  const month = Number(parts[1]);
+  if (!year || !month) return null;
+  const fmt = new Intl.DateTimeFormat("id-ID", { month: "short", year: "numeric" });
+  const start = new Date(year, month - 1, 1);
+  if (periodMonths <= 1) return fmt.format(start);
+  const end = new Date(year, month - 1 + periodMonths - 1, 1);
+  return `${fmt.format(start)} – ${fmt.format(end)} (${periodMonths} bulan)`;
+}
+
 export interface InvoiceFormProps {
   initialData?: Invoice | null;
   onSubmit: (values: InvoiceFormValues) => void;
@@ -138,6 +170,8 @@ export function InvoiceForm({
       program_id: initialData?.program_id || "",
       title: initialData?.title || "",
       billing_period: initialData?.billing_period || currentMonthStr,
+      period_months: initialData?.period_months || 1,
+      installment_count: initialData?.installment_count ?? null,
       amount: initialData?.amount || 0,
       discount: initialData?.discount || 0,
       due_date: initialData?.due_date || nextWeekStr,
@@ -148,7 +182,14 @@ export function InvoiceForm({
 
   const selectedProfileId = watch("profile_id");
   const selectedProgramId = watch("program_id");
+  const billingPeriod = watch("billing_period") || currentMonthStr;
+  const periodMonths = watch("period_months") || 1;
+  const installmentCount = watch("installment_count") ?? null;
   const amount = watch("amount") || 0;
+  const coverageRangeLabel = useMemo(
+    () => formatCoverageRange(billingPeriod, periodMonths),
+    [billingPeriod, periodMonths]
+  );
   const discount = watch("discount") || 0;
   const currentStatus = watch("status") || "unpaid";
   const finalTotal = Math.max(0, Number(amount) - Number(discount));
@@ -185,7 +226,7 @@ export function InvoiceForm({
   const handleCombineAllPrograms = () => {
     setIsCombinedMode(true);
     setValue("program_id", null, { shouldValidate: true });
-    setValue("amount", totalEnrolledPrice, { shouldValidate: true });
+    setValue("amount", totalEnrolledPrice * periodMonths, { shouldValidate: true });
     const progNames = enrolledPrograms.map((p) => p.name).join(" + ");
     setValue("title", `Tagihan Masuk / SPP - ${progNames}`, { shouldValidate: true });
   };
@@ -194,10 +235,27 @@ export function InvoiceForm({
   const handleProgramPick = (progId: string, progName: string, progPrice: number) => {
     setIsCombinedMode(false);
     setValue("program_id", progId, { shouldValidate: true });
-    setValue("amount", progPrice ?? 0, { shouldValidate: true });
+    setValue("amount", (progPrice ?? 0) * periodMonths, { shouldValidate: true });
     const curTitle = watch("title");
     if (!curTitle || curTitle.startsWith("Tagihan SPP") || curTitle.startsWith("Tagihan Masuk")) {
       setValue("title", `Tagihan SPP - ${progName}`, { shouldValidate: true });
+    }
+  };
+
+  const handlePeriodMonthsChange = (months: number) => {
+    setValue("period_months", months, { shouldValidate: true });
+    setValue("due_date", computeSyncedDueDate(billingPeriod, months, nextWeekStr), {
+      shouldValidate: true,
+    });
+    if (isCombinedMode && totalEnrolledPrice > 0) {
+      setValue("amount", totalEnrolledPrice * months, { shouldValidate: true });
+    } else if (selectedProgramId) {
+      const prog =
+        enrolledPrograms.find((p) => p.id === selectedProgramId) ??
+        globalPrograms.find((p: Program) => p.id === selectedProgramId);
+      if (prog && prog.price > 0) {
+        setValue("amount", Number(prog.price) * months, { shouldValidate: true });
+      }
     }
   };
 
@@ -219,7 +277,7 @@ export function InvoiceForm({
       setIsCombinedMode(false);
       const prog = programsList[0];
       setValue("program_id", prog.id, { shouldValidate: true });
-      setValue("amount", prog.price ?? 0, { shouldValidate: true });
+      setValue("amount", (Number(prog.price) || 0) * periodMonths, { shouldValidate: true });
       const curTitle = watch("title");
       if (!curTitle || curTitle.startsWith("Tagihan SPP") || curTitle.startsWith("Tagihan Masuk")) {
         setValue("title", `Tagihan SPP - ${prog.name}`, { shouldValidate: true });
@@ -229,7 +287,7 @@ export function InvoiceForm({
       setIsCombinedMode(true);
       setValue("program_id", null, { shouldValidate: true });
       const totalCombined = programsList.reduce((sum, p) => sum + (Number(p.price) || 0), 0);
-      setValue("amount", totalCombined, { shouldValidate: true });
+      setValue("amount", totalCombined * periodMonths, { shouldValidate: true });
       const progNames = programsList.map((p) => p.name).join(" + ");
       setValue("title", `Tagihan Masuk / SPP - ${progNames}`, { shouldValidate: true });
     } else {
@@ -246,6 +304,8 @@ export function InvoiceForm({
         program_id: initialData.program_id || "",
         title: initialData.title || "",
         billing_period: initialData.billing_period || currentMonthStr,
+        period_months: initialData.period_months || 1,
+        installment_count: initialData.installment_count ?? null,
         amount: initialData.amount || 0,
         discount: initialData.discount || 0,
         due_date: initialData.due_date || nextWeekStr,
@@ -567,7 +627,14 @@ export function InvoiceForm({
             <MonthPicker
               id="billing_period"
               value={watch("billing_period") || ""}
-              onChange={(val) => setValue("billing_period", val, { shouldValidate: true })}
+              onChange={(val) => {
+                setValue("billing_period", val, { shouldValidate: true });
+                if (periodMonths > 1) {
+                  setValue("due_date", computeSyncedDueDate(val, periodMonths, nextWeekStr), {
+                    shouldValidate: true,
+                  });
+                }
+              }}
               placeholder="Pilih Periode Bulan Tagihan"
               error={Boolean(errors.billing_period)}
             />
@@ -583,6 +650,91 @@ export function InvoiceForm({
               placeholder="YYYY-MM-DD"
             />
           </FormField>
+
+          {/* Durasi Paket (Bulan) */}
+          <div className="md:col-span-2">
+            <FormField label="Durasi Paket Tagihan (Bulan)" error={errors.period_months?.message}>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                {[1, 3, 6, 12].map((months) => (
+                  <button
+                    key={months}
+                    type="button"
+                    onClick={() => handlePeriodMonthsChange(months)}
+                    className={`rounded-xl border px-3 py-2 text-xs font-semibold transition-all cursor-pointer ${
+                      periodMonths === months
+                        ? "border-blue-600 bg-blue-50 text-blue-700 dark:border-blue-500 dark:bg-blue-950/40 dark:text-blue-300"
+                        : "border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:border-slate-300"
+                    }`}
+                  >
+                    {months === 1 ? "1 Bulan (Reguler)" : `${months} Bulan`}
+                  </button>
+                ))}
+              </div>
+              <p className="text-[11px] text-slate-400 mt-1">
+                {coverageRangeLabel && periodMonths > 1 ? (
+                  <>
+                    Cakupan paket:{" "}
+                    <strong className="text-blue-600 dark:text-blue-400">{coverageRangeLabel}</strong>{" "}
+                    — jatuh tempo otomatis ke akhir masa paket dan siswa dilewati saat generate bulanan.
+                  </>
+                ) : (
+                  "Siswa dengan paket lebih dari 1 bulan otomatis dilewati saat generate bulanan selama masa paket aktif."
+                )}
+              </p>
+            </FormField>
+          </div>
+
+          {/* Batas Maksimal Cicilan (Opsional) */}
+          <div className="md:col-span-2">
+            <FormField label="Batas Maksimal Cicilan (Opsional)" error={errors.installment_count?.message}>
+              <div className="flex flex-wrap items-center gap-2">
+                {[
+                  { value: null, label: "Bebas / Tidak Dibatasi" },
+                  { value: 2, label: "2x Cicilan" },
+                  { value: 3, label: "3x Cicilan" },
+                  { value: 6, label: "6x Cicilan" },
+                ].map((opt) => (
+                  <button
+                    key={opt.label}
+                    type="button"
+                    onClick={() =>
+                      setValue("installment_count", opt.value, { shouldValidate: true })
+                    }
+                    className={`rounded-xl border px-3 py-2 text-xs font-semibold transition-all cursor-pointer ${
+                      installmentCount === opt.value
+                        ? "border-blue-600 bg-blue-50 text-blue-700 dark:border-blue-500 dark:bg-blue-950/40 dark:text-blue-300"
+                        : "border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:border-slate-300"
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+                <div className="flex items-center gap-1.5 ml-auto">
+                  <span className="text-[11px] text-slate-400">Custom:</span>
+                  <Input
+                    type="number"
+                    min={1}
+                    max={24}
+                    placeholder="cth: 4"
+                    value={installmentCount ?? ""}
+                    onChange={(e) => {
+                      const raw = e.target.value;
+                      setValue(
+                        "installment_count",
+                        raw === "" ? null : Math.min(24, Math.max(1, Number(raw))),
+                        { shouldValidate: true }
+                      );
+                    }}
+                    className="h-9 w-20 text-xs rounded-xl border-slate-200 dark:border-slate-800"
+                  />
+                  <span className="text-[11px] text-slate-400">kali</span>
+                </div>
+              </div>
+              <p className="text-[11px] text-slate-400 mt-1">
+                Kosongkan jika bebas, atau tentukan maksimal berapa kali tagihan ini boleh dicicil (cicilan terakhir wajib melunasi sisa tagihan).
+              </p>
+            </FormField>
+          </div>
 
           {/* Nominal Tagihan */}
           <FormField label="Nominal Tagihan (Rp)" required error={errors.amount?.message}>
@@ -746,7 +898,7 @@ export function InvoiceForm({
             <Button
               type="submit"
               disabled={isPending}
-              className="h-10 gap-2 rounded-xl text-white bg-linear-to-r from-blue-500 to-indigo-500 px-5 text-[13px] font-semibold shadow-[0_4px_12px_rgba(59,130,246,0.35)] hover:brightness-105 active:scale-[0.98] disabled:opacity-70 cursor-pointer"
+              className="h-10 gap-2 rounded-xl text-white bg-linear-to-r from-blue-500 to-blue-600 px-5 text-[13px] font-semibold shadow-[0_4px_12px_rgba(59,130,246,0.35)] hover:brightness-105 active:scale-[0.98] disabled:opacity-70 cursor-pointer"
             >
               {isPending ? (
                 <>

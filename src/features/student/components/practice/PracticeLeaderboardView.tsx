@@ -29,7 +29,7 @@ const getInitials = (name: string) => {
 };
 
 const AVATAR_GRADIENTS = [
-  "from-blue-500 to-indigo-600",
+  "from-blue-500 to-blue-600",
   "from-emerald-500 to-teal-600",
   "from-violet-500 to-purple-600",
   "from-amber-500 to-orange-600",
@@ -144,14 +144,14 @@ export function PracticeLeaderboardView({
   return (
     <div className="space-y-8">
       {/* Info & My Rank Banner */}
-      <div className="relative overflow-hidden rounded-3xl border border-blue-200/80 bg-gradient-to-r from-white via-blue-50/50 to-indigo-50/70 p-5 sm:p-6 shadow-xs dark:border-blue-900/50 dark:from-slate-900 dark:via-blue-950/20 dark:to-indigo-950/30">
+      <div className="relative overflow-hidden rounded-3xl border border-blue-200/80 bg-gradient-to-r from-white via-blue-50/50 to-blue-100/70 p-5 sm:p-6 shadow-xs dark:border-blue-900/50 dark:from-slate-900 dark:via-blue-950/20 dark:to-blue-900/30">
         {/* Confetti Accent */}
         <ConfettiAccentsSvg className="pointer-events-none absolute right-2 top-0 h-full w-72 opacity-80 dark:opacity-40" />
 
         <div className="relative flex flex-col lg:flex-row lg:items-center justify-between gap-5">
           {/* Left Header */}
           <div className="flex items-start gap-3.5">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-500/20 shrink-0">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-600 to-blue-700 text-white shadow-md shadow-blue-500/20 shrink-0">
               <Trophy className="h-6 w-6" />
             </div>
             <div>

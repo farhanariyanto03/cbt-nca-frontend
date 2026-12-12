@@ -232,7 +232,7 @@ export function PracticeQuestionBankCard({
           <button
             onClick={() => onStart(bank, false, bank.recommended_difficulty)}
             disabled={isLoading}
-            className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 py-2.5 px-4 text-xs sm:text-sm font-bold text-white shadow-md shadow-blue-500/20 transition-all hover:from-blue-700 hover:to-indigo-700 hover:shadow-lg hover:shadow-blue-500/30 active:scale-[0.98] cursor-pointer disabled:opacity-50"
+            className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-blue-600 to-blue-700 py-2.5 px-4 text-xs sm:text-sm font-bold text-white shadow-md shadow-blue-500/20 transition-all hover:from-blue-700 hover:to-blue-800 hover:shadow-lg hover:shadow-blue-500/30 active:scale-[0.98] cursor-pointer disabled:opacity-50"
           >
             {bank.completed_attempts > 0 ? (
               <>

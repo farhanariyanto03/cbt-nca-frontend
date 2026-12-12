@@ -106,7 +106,7 @@ export function CashFlowSummaryCards({
           </div>
           <div className={`flex h-12 w-12 items-center justify-center rounded-2xl text-white shadow-md ${
             isNetPositive
-              ? "bg-linear-to-tr from-blue-600 to-indigo-600 shadow-blue-500/20"
+              ? "bg-linear-to-tr from-blue-600 to-blue-700 shadow-blue-500/20"
               : "bg-linear-to-tr from-amber-500 to-orange-500 shadow-amber-500/20"
           }`}>
             {isNetPositive ? <Wallet className="h-6 w-6 stroke-[2]" /> : <Scale className="h-6 w-6 stroke-[2]" />}

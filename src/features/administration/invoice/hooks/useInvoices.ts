@@ -24,10 +24,14 @@ import type {
 export const INVOICE_QUERY_KEY = ["invoices"];
 export const INVOICE_STATS_QUERY_KEY = ["invoices", "stats"];
 
-export function useInvoices(params?: InvoiceQueryParams) {
+export function useInvoices(
+  params?: InvoiceQueryParams,
+  options?: { enabled?: boolean }
+) {
   return useQuery({
     queryKey: [...INVOICE_QUERY_KEY, params],
     queryFn: () => getAllInvoices(params),
+    enabled: options?.enabled ?? true,
   });
 }
 

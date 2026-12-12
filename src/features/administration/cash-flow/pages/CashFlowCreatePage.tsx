@@ -12,7 +12,7 @@ import {
   showErrorToast,
 } from "@/components/ui/sweet-alert";
 import { useHasPermission } from "@/hooks/useHasPermission";
-import { NoPermission } from "@/components/ui/no-permission";
+import NotAuthorized from "@/features/NotAuthorized";
 import { usePageTitle } from "@/hooks/usePageTitle";
 
 export default function CashFlowCreatePage() {
@@ -74,7 +74,7 @@ export default function CashFlowCreatePage() {
 
   if (!canCreate) {
     return (
-      <NoPermission description="Anda tidak memiliki izin untuk mencatat transaksi arus kas baru." />
+      <NotAuthorized description="Anda tidak memiliki izin untuk mencatat transaksi arus kas baru." />
     );
   }
 

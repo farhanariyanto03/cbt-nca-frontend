@@ -300,9 +300,8 @@ export function ExamForm({
                 id="title"
                 {...register("title")}
                 placeholder="Contoh: Ujian Akhir Semester Modul 1: Kalkulus & Limit Fungsi"
-                className={`h-10 text-slate-900 dark:text-slate-100 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-[13px] placeholder:text-slate-400 focus-visible:border-blue-400 focus-visible:ring-1 focus-visible:ring-blue-100 ${
-                  errors.title ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-100" : ""
-                }`}
+                className={`h-10 text-slate-900 dark:text-slate-100 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-[13px] placeholder:text-slate-400 focus-visible:border-blue-400 focus-visible:ring-1 focus-visible:ring-blue-100 ${errors.title ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-100" : ""
+                  }`}
               />
             </FormField>
           </div>
@@ -345,11 +344,10 @@ export function ExamForm({
                     max={1440}
                     {...register("duration", { valueAsNumber: true })}
                     placeholder="Contoh: 90"
-                    className={`h-10 pr-16 text-slate-900 dark:text-slate-100 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-[13px] placeholder:text-slate-400 focus-visible:border-blue-400 focus-visible:ring-1 focus-visible:ring-blue-100 ${
-                      errors.duration
-                        ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-100"
-                        : ""
-                    }`}
+                    className={`h-10 pr-16 text-slate-900 dark:text-slate-100 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-[13px] placeholder:text-slate-400 focus-visible:border-blue-400 focus-visible:ring-1 focus-visible:ring-blue-100 ${errors.duration
+                      ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-100"
+                      : ""
+                      }`}
                   />
                   <div className="pointer-events-none absolute right-3 flex items-center gap-1 text-xs font-medium text-slate-400">
                     <Clock className="h-3.5 w-3.5" />
@@ -570,11 +568,10 @@ export function ExamForm({
             <button
               type="button"
               onClick={() => setValue("status", "draft", { shouldValidate: true })}
-              className={`flex items-start gap-3 rounded-xl border p-4 text-left transition cursor-pointer ${
-                currentStatus === "draft"
-                  ? "border-2 border-amber-500 bg-amber-50/50 dark:bg-amber-950/40 text-amber-950 dark:text-amber-200"
-                  : "border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 bg-white dark:bg-slate-900"
-              }`}
+              className={`flex items-start gap-3 rounded-xl border p-4 text-left transition cursor-pointer ${currentStatus === "draft"
+                ? "border-2 border-amber-500 bg-amber-50/50 dark:bg-amber-950/40 text-amber-950 dark:text-amber-200"
+                : "border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 bg-white dark:bg-slate-900"
+                }`}
             >
               <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-100 dark:bg-amber-900/60 text-amber-600 dark:text-amber-400 mt-0.5">
                 <FileEdit className="h-4 w-4" />
@@ -593,11 +590,10 @@ export function ExamForm({
             <button
               type="button"
               onClick={() => setValue("status", "published", { shouldValidate: true })}
-              className={`flex items-start gap-3 rounded-xl border p-4 text-left transition cursor-pointer ${
-                currentStatus === "published"
-                  ? "border-2 border-emerald-500 bg-emerald-50/50 dark:bg-emerald-950/40 text-emerald-950 dark:text-emerald-200"
-                  : "border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 bg-white dark:bg-slate-900"
-              }`}
+              className={`flex items-start gap-3 rounded-xl border p-4 text-left transition cursor-pointer ${currentStatus === "published"
+                ? "border-2 border-emerald-500 bg-emerald-50/50 dark:bg-emerald-950/40 text-emerald-950 dark:text-emerald-200"
+                : "border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 bg-white dark:bg-slate-900"
+                }`}
             >
               <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-100 dark:bg-emerald-900/60 text-emerald-600 dark:text-emerald-400 mt-0.5">
                 <Globe className="h-4 w-4" />

@@ -21,7 +21,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { formatRupiah, formatRupiahInput, parseRupiah } from "@/lib/format-price";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { useHasPermission } from "@/hooks/useHasPermission";
-import { NoPermission } from "@/components/ui/no-permission";
+import NotAuthorized from "@/features/NotAuthorized";
 import { TableSkeleton } from "@/components/ui/table-skeleton";
 import type {
   PayrollRateType,
@@ -198,7 +198,7 @@ export default function PayrollUpdatePage() {
   };
 
   if (!canUpdate) {
-    return <NoPermission description="Anda tidak memiliki izin untuk mengedit slip gaji tentor." />;
+    return <NotAuthorized description="Anda tidak memiliki izin untuk mengedit slip gaji tentor." />;
   }
 
   if (isLoading || !payroll) {

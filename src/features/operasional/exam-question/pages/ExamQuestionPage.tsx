@@ -24,7 +24,7 @@ import {
 import { useDebounce } from "@/hooks/useDebounce";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { useHasPermission } from "@/hooks/useHasPermission";
-import { NoPermission } from "@/components/ui/no-permission";
+import NotAuthorized from "@/features/NotAuthorized";
 import {
   distributeWeightsToTotal100,
   calculateTotalWeight,
@@ -385,7 +385,7 @@ export default function ExamQuestionPage() {
   const backUrl = `/operasional/exam/program/${actualProgramId}/modul/${actualModulId}`;
 
   if (!canManageQuestions) {
-    return <NoPermission description="Anda tidak memiliki izin untuk mengelola butir soal ujian." />;
+    return <NotAuthorized description="Anda tidak memiliki izin untuk mengelola butir soal ujian." />;
   }
 
   return (

@@ -1,21 +1,7 @@
 import type { ColumnDef } from "@tanstack/react-table";
 import { ChevronRight, Clock, Trophy, User } from "lucide-react";
 import type { RekapPracticeStudentSummary } from "../../types/rekap-practice.types";
-
-const formatDate = (val?: string | null) => {
-  if (!val) return "-";
-  try {
-    return new Intl.DateTimeFormat("id-ID", {
-      day: "numeric",
-      month: "short",
-      year: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-    }).format(new Date(val));
-  } catch {
-    return val;
-  }
-};
+import { formatDateTime as formatDate } from "@/lib/format-date";
 
 interface GetPracticeStudentsColumnsParams {
   onViewStudentHistory: (student: RekapPracticeStudentSummary) => void;

@@ -1,6 +1,7 @@
 import { lazy, Suspense } from "react";
 import type { RouteObject } from "react-router-dom";
 import { Navigate } from "react-router-dom";
+import NotFound from "@/features/NotFound";
 
 const ParentDashboardPage = lazy(
   () => import("@/features/parent/pages/ParentDashboardPage")
@@ -83,5 +84,9 @@ export const parentRoutes: RouteObject[] = [
         <ProfilePage />
       </Suspense>
     ),
+  },
+  {
+    path: "*",
+    element: <NotFound />,
   },
 ];

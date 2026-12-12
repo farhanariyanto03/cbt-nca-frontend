@@ -40,8 +40,24 @@ interface RecordCashFormProps {
 }
 
 function RecordCashForm({ invoice, onClose, onSuccess }: RecordCashFormProps) {
+  const remainingAmount = Number(invoice.remaining_amount ?? invoice.total_amount ?? 0);
+  const installmentCount = Number(invoice.installment_count ?? 0);
+  const usedInstallments =
+    installmentCount > 1
+      ? Array.isArray(invoice.payments) && invoice.payments.length > 0
+        ? invoice.payments.filter((p) => p.status === "approved" || p.status === "pending").length
+        : Number(invoice.paid_amount ?? 0) > 0
+          ? 1
+          : 0
+      : 0;
+  const remainingInstallments = installmentCount > 1 ? Math.max(1, installmentCount - usedInstallments) : 1;
+  const suggestedInstallmentAmount =
+    installmentCount > 1 && remainingInstallments > 1
+      ? Math.ceil(remainingAmount / remainingInstallments)
+      : remainingAmount;
+
   const [paidAmountInput, setPaidAmountInput] = useState<string>(() =>
-    formatRupiahInput(invoice.total_amount)
+    formatRupiahInput(suggestedInstallmentAmount)
   );
   const [notes, setNotes] = useState<string>(
     "Pembayaran tunai diterima langsung di kantor administrasi bimbel"
@@ -50,6 +66,7 @@ function RecordCashForm({ invoice, onClose, onSuccess }: RecordCashFormProps) {
   const cashMutation = useRecordCashPayment();
   const numericPaidAmount = parseRupiah(paidAmountInput);
   const studentName = invoice.profile?.name || invoice.student?.name || "Siswa";
+  const isFullPayment = numericPaidAmount >= remainingAmount;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -58,11 +75,18 @@ function RecordCashForm({ invoice, onClose, onSuccess }: RecordCashFormProps) {
       showErrorAlert("Perhatian", "Nominal pembayaran tunai harus lebih dari 0.");
       return;
     }
+    if (numericPaidAmount > remainingAmount) {
+      showErrorAlert(
+        "Nominal Melebihi Sisa",
+        `Nominal pembayaran tunai tidak boleh melebihi sisa tagihan (${formatRupiah(remainingAmount)}).`
+      );
+      return;
+    }
 
     const confirm = await showConfirmation(
       "Konfirmasi Pembayaran Tunai",
-      `Apakah Anda yakin ingin mencatat pembayaran tunai sebesar ${formatRupiah(numericPaidAmount)} untuk tagihan ${invoice.invoice_number}? Status tagihan akan berubah menjadi Lunas.`,
-      "Ya, Konfirmasi Lunas",
+      `Apakah Anda yakin ingin mencatat pembayaran tunai sebesar ${formatRupiah(numericPaidAmount)} untuk tagihan ${invoice.invoice_number}? Status tagihan akan berubah menjadi ${isFullPayment ? "Lunas" : "Dicicil (Partial)"}.`,
+      isFullPayment ? "Ya, Konfirmasi Lunas" : "Ya, Catat Cicilan",
       "Batal",
       "question"
     );
@@ -136,15 +160,25 @@ function RecordCashForm({ invoice, onClose, onSuccess }: RecordCashFormProps) {
             </div>
             <p className="text-xs font-semibold text-slate-700 dark:text-slate-300">
               {invoice.title}
+              {invoice.installment_count ? (
+                <span className="ml-2 inline-flex items-center rounded-md bg-sky-100 dark:bg-sky-900/40 px-2 py-0.5 text-[10px] font-bold text-sky-700 dark:text-sky-300">
+                  Maks. {invoice.installment_count}x cicilan
+                </span>
+              ) : null}
             </p>
           </div>
           <div className="sm:text-right shrink-0">
             <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 block mb-0.5">
-              Total Tagihan
+              {Number(invoice.paid_amount ?? 0) > 0 ? "Sisa Tagihan" : "Total Tagihan"}
             </span>
             <span className="text-xl sm:text-2xl font-black text-slate-900 dark:text-slate-100">
-              {formatRupiah(invoice.total_amount)}
+              {formatRupiah(remainingAmount)}
             </span>
+            {Number(invoice.paid_amount ?? 0) > 0 && (
+              <span className="block text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                Sudah dibayar {formatRupiah(invoice.paid_amount ?? 0)}
+              </span>
+            )}
           </div>
         </div>
 
@@ -166,7 +200,6 @@ function RecordCashForm({ invoice, onClose, onSuccess }: RecordCashFormProps) {
                 Rp
               </span>
               <Input
-              readOnly
                 id="paid_amount"
                 type="text"
                 required
@@ -176,6 +209,25 @@ function RecordCashForm({ invoice, onClose, onSuccess }: RecordCashFormProps) {
                 className="h-11 pl-10 text-base font-bold text-slate-900 dark:text-slate-100 rounded-xl"
               />
             </div>
+
+            {installmentCount > 1 && remainingInstallments > 1 && (
+              <div className="flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setPaidAmountInput(formatRupiahInput(suggestedInstallmentAmount))}
+                  className="rounded-lg border border-sky-200 dark:border-sky-800 bg-sky-50 dark:bg-sky-950/50 px-2.5 py-1 text-[11px] font-semibold text-sky-700 dark:text-sky-300 hover:bg-sky-100 transition cursor-pointer"
+                >
+                  Cicilan ({formatRupiah(suggestedInstallmentAmount)})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPaidAmountInput(formatRupiahInput(remainingAmount))}
+                  className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1 text-[11px] font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50 transition cursor-pointer"
+                >
+                  Bayar Lunas ({formatRupiah(remainingAmount)})
+                </button>
+              </div>
+            )}
 
             {/* Perubahan Status Tagihan Badge */}
             <div className="rounded-xl bg-slate-50 dark:bg-slate-800/60 p-3 border border-slate-100 dark:border-slate-800 space-y-2 text-xs">
@@ -187,9 +239,15 @@ function RecordCashForm({ invoice, onClose, onSuccess }: RecordCashFormProps) {
               </div>
               <div className="flex items-center justify-between pt-1 border-t border-slate-200/50 dark:border-slate-700/50">
                 <span className="text-slate-400">Status Setelah Bayar:</span>
-                <span className="inline-flex items-center gap-1 font-bold text-emerald-600 dark:text-emerald-400 text-[11px]">
+                <span
+                  className={`inline-flex items-center gap-1 font-bold text-[11px] ${
+                    isFullPayment
+                      ? "text-emerald-600 dark:text-emerald-400"
+                      : "text-sky-600 dark:text-sky-400"
+                  }`}
+                >
                   <CheckCircle2 className="h-3.5 w-3.5" />
-                  Lunas (Paid)
+                  {isFullPayment ? "Lunas (Paid)" : "Dicicil (Partial)"}
                 </span>
               </div>
             </div>

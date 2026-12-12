@@ -99,13 +99,6 @@ export function Sidebar() {
 
   const closeSidebar = () => setIsOpen(false);
 
-  // Collapse clears expanded items
-  useEffect(() => {
-    if (isCollapsed) {
-      setExpandedItem(null);
-    }
-  }, [isCollapsed]);
-
   return (
     <>
       <aside
@@ -205,7 +198,7 @@ export function Sidebar() {
               <div className="space-y-0.5">
                 {section.items.map((item) => {
                   const hasSubItems = Boolean(item.subItems?.length);
-                  const isExpanded = expandedItem === item.title;
+                  const isExpanded = !isCollapsed && expandedItem === item.title;
                   const isGroupActive = item.href
                     ? isActive(item.href)
                     : isSubItemActive(item.subItems);

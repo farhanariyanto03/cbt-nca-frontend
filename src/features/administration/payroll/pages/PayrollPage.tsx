@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { useHasPermission } from "@/hooks/useHasPermission";
-import { NoPermission } from "@/components/ui/no-permission";
+import NotAuthorized from "@/features/NotAuthorized";
 import { TableSkeleton } from "@/components/ui/table-skeleton";
 import { showDeleteConfirmation, showSuccessToast, showErrorAlert } from "@/components/ui/sweet-alert";
 import { usePayrolls, useDeletePayroll } from "../hooks/usePayrolls";
@@ -76,7 +76,7 @@ export default function PayrollPage() {
   };
 
   if (!canList) {
-    return <NoPermission description="Anda tidak memiliki izin untuk melihat daftar gaji tentor." />;
+    return <NotAuthorized description="Anda tidak memiliki izin untuk melihat daftar gaji tentor." />;
   }
 
   return (

@@ -9,7 +9,7 @@ import {
   showErrorToast,
 } from "@/components/ui/sweet-alert";
 import { useHasPermission } from "@/hooks/useHasPermission";
-import { NoPermission } from "@/components/ui/no-permission";
+import NotAuthorized from "@/features/NotAuthorized";
 import { usePageTitle } from "@/hooks/usePageTitle";
 
 export default function ExamCreatePage() {
@@ -47,7 +47,7 @@ export default function ExamCreatePage() {
   };
 
   if (!canCreate) {
-    return <NoPermission description="Anda tidak memiliki izin untuk membuat ujian baru." />;
+    return <NotAuthorized description="Anda tidak memiliki izin untuk membuat ujian baru." />;
   }
 
   return (

@@ -37,26 +37,81 @@ export interface RecordTransferModalProps {
   isOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
   onClose?: () => void;
-  invoice: Invoice | null;
+  invoice?: Invoice | null;
+  invoices?: Invoice[];
   onSuccess?: () => void;
   isAmountReadOnly?: boolean;
 }
 
 interface RecordTransferFormProps {
-  invoice: Invoice;
+  invoices: Invoice[];
   onClose: () => void;
   onSuccess?: () => void;
   isAmountReadOnly?: boolean;
 }
 
+function getInvoiceInstallmentInfo(inv: Invoice) {
+  const remaining = Number(inv.remaining_amount ?? inv.total_amount ?? 0);
+  const installmentCount = Number(inv.installment_count ?? 0);
+  const usedInstallments =
+    installmentCount > 1
+      ? Array.isArray(inv.payments) && inv.payments.length > 0
+        ? inv.payments.filter((p) => p.status === "approved" || p.status === "pending").length
+        : Number(inv.paid_amount ?? 0) > 0
+          ? 1
+          : 0
+      : 0;
+  const remainingInstallments = installmentCount > 1 ? Math.max(1, installmentCount - usedInstallments) : 1;
+  const suggested =
+    installmentCount > 1 && remainingInstallments > 1
+      ? Math.ceil(remaining / remainingInstallments)
+      : remaining;
+  return { remaining, installmentCount, remainingInstallments, suggested };
+}
+
 function RecordTransferForm({
-  invoice,
+  invoices,
   onClose,
   onSuccess,
   isAmountReadOnly = false,
 }: RecordTransferFormProps) {
   const todayStr = useMemo(() => new Date().toISOString().split("T")[0], []);
-  const studentName = invoice.profile?.name || invoice.student?.name || "";
+  const primaryInvoice = invoices[0];
+  const isBatch = invoices.length > 1;
+  const singleInfo = useMemo(
+    () => getInvoiceInstallmentInfo(primaryInvoice),
+    [primaryInvoice]
+  );
+
+  const [itemAmounts, setItemAmounts] = useState<Record<string, number>>(() => {
+    const initial: Record<string, number> = {};
+    invoices.forEach((inv) => {
+      initial[inv.id] = getInvoiceInstallmentInfo(inv).suggested;
+    });
+    return initial;
+  });
+
+  const batchTotalAmount = useMemo(
+    () => invoices.reduce((sum, inv) => sum + Number(itemAmounts[inv.id] ?? 0), 0),
+    [invoices, itemAmounts]
+  );
+
+  const totalAmount = isBatch ? batchTotalAmount : singleInfo.remaining;
+  const installmentCount = !isBatch ? singleInfo.installmentCount : 0;
+  const remainingInstallments = !isBatch ? singleInfo.remainingInstallments : 1;
+  const suggestedInstallmentAmount = !isBatch ? singleInfo.suggested : batchTotalAmount;
+  const uniqueStudentNames = useMemo(
+    () =>
+      Array.from(
+        new Set(
+          invoices
+            .map((inv) => inv.profile?.name || inv.student?.name || "")
+            .filter(Boolean)
+        )
+      ),
+    [invoices]
+  );
+  const studentName = uniqueStudentNames.length === 1 ? uniqueStudentNames[0] : "";
 
   // Fetch bimbel bank accounts with active status
   const { data: bankAccountsResponse, isLoading: isLoadingBanks } = useBankAccounts({
@@ -79,8 +134,17 @@ function RecordTransferForm({
   const [bankSender, setBankSender] = useState<string>("");
   const [accountSenderName, setAccountSenderName] = useState<string>(studentName);
   const [paidAmountText, setPaidAmountText] = useState<string>(() =>
-    formatRupiahInput(invoice.total_amount)
+    formatRupiahInput(isBatch ? batchTotalAmount : suggestedInstallmentAmount)
   );
+
+  const updateBatchItemAmount = (invoiceId: string, nextVal: number) => {
+    setItemAmounts((prev) => {
+      const next = { ...prev, [invoiceId]: nextVal };
+      const nextTotal = invoices.reduce((sum, inv) => sum + Number(next[inv.id] ?? 0), 0);
+      setPaidAmountText(formatRupiahInput(nextTotal));
+      return next;
+    });
+  };
   const [paymentDate, setPaymentDate] = useState<string>(todayStr);
   const [proofFile, setProofFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
@@ -180,6 +244,37 @@ function RecordTransferForm({
       showErrorAlert("Perhatian", "Nominal pembayaran tidak valid.");
       return;
     }
+    if (isBatch) {
+      for (const inv of invoices) {
+        const invAmt = Number(itemAmounts[inv.id] ?? 0);
+        const invRemaining = getInvoiceInstallmentInfo(inv).remaining;
+        if (!invAmt || invAmt <= 0) {
+          showErrorAlert("Nominal Tidak Valid", `Nominal untuk tagihan ${inv.invoice_number} harus lebih dari 0.`);
+          return;
+        }
+        if (invAmt > invRemaining) {
+          showErrorAlert(
+            "Nominal Melebihi Sisa",
+            `Nominal untuk tagihan ${inv.invoice_number} tidak boleh melebihi sisa (${formatRupiah(invRemaining)}).`
+          );
+          return;
+        }
+      }
+      if (paidAmount < totalAmount) {
+        showErrorAlert(
+          "Nominal Kurang",
+          `Nominal pembayaran gabungan minimal harus sesuai total tagihan yang dipilih (${formatRupiah(totalAmount)}).`
+        );
+        return;
+      }
+    }
+    if (!isBatch && paidAmount > totalAmount) {
+      showErrorAlert(
+        "Nominal Melebihi Sisa",
+        `Nominal pembayaran tidak boleh melebihi sisa tagihan (${formatRupiah(totalAmount)}).`
+      );
+      return;
+    }
     if (!paymentDate) {
       showErrorAlert("Perhatian", "Tanggal transfer wajib diisi.");
       return;
@@ -192,7 +287,9 @@ function RecordTransferForm({
     // Tampilkan konfirmasi sebelum submit
     const confirm = await showConfirmation(
       "Kirim Bukti Pembayaran?",
-      `Apakah Anda yakin data transfer sebesar ${formatRupiah(paidAmount)} untuk tagihan ${invoice.invoice_number} sudah benar?`,
+      isBatch
+        ? `Apakah Anda yakin data transfer sebesar ${formatRupiah(paidAmount)} untuk ${invoices.length} tagihan sekaligus sudah benar?`
+        : `Apakah Anda yakin data transfer sebesar ${formatRupiah(paidAmount)} untuk tagihan ${primaryInvoice.invoice_number} sudah benar?`,
       "Ya, Kirim",
       "Batal",
       "question"
@@ -202,7 +299,14 @@ function RecordTransferForm({
 
     submitMutation.mutate(
       {
-        invoice_id: invoice.id,
+        ...(isBatch
+          ? {
+              items: invoices.map((inv) => ({
+                invoice_id: inv.id,
+                paid_amount: Number(itemAmounts[inv.id] ?? getInvoiceInstallmentInfo(inv).remaining),
+              })),
+            }
+          : { invoice_id: primaryInvoice.id }),
         bimbel_bank_account_id: activeBankId,
         payment_method: "manual_transfer",
         paid_amount: paidAmount,
@@ -230,13 +334,13 @@ function RecordTransferForm({
   };
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-      <DialogHeader className="text-center sm:text-left">
-        <div className="flex flex-col sm:flex-row items-center gap-3">
+    <form onSubmit={handleSubmit} className="flex flex-col gap-3 sm:gap-4 min-h-0 flex-1">
+      <DialogHeader className="text-left shrink-0 pr-6">
+        <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 shrink-0 border border-blue-100 dark:border-blue-900/50">
             <CreditCard className="h-5 w-5" />
           </div>
-          <div className="text-center sm:text-left">
+          <div className="min-w-0">
             <DialogTitle className="text-base sm:text-lg font-bold text-slate-800 dark:text-slate-100">
               Pembayaran Tagihan Transfer
             </DialogTitle>
@@ -247,40 +351,138 @@ function RecordTransferForm({
         </div>
       </DialogHeader>
 
-      <div className="-mx-4 no-scrollbar max-h-[60vh] overflow-y-auto px-4 space-y-5">
+      <div className="-mx-2 sm:-mx-4 px-2 sm:px-4 no-scrollbar flex-1 min-h-0 overflow-y-auto space-y-4 sm:space-y-5">
         {/* 1. Ringkasan Tagihan Banner */}
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 rounded-2xl bg-blue-50/50 dark:bg-blue-950/20 border border-blue-100 dark:border-blue-900/40 text-center sm:text-left">
-          <div className="space-y-1 w-full sm:w-auto">
-            <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
-              <span className="font-mono text-xs font-bold text-slate-800 dark:text-slate-200 bg-white dark:bg-slate-900 px-2.5 py-0.5 rounded-lg border border-slate-200 dark:border-slate-800">
-                {invoice.invoice_number}
-              </span>
-              {studentName && (
-                <>
-                  <span className="text-xs text-slate-400">•</span>
-                  <span className="inline-flex items-center gap-1 text-xs font-bold text-blue-700 dark:text-blue-300">
-                    <User className="h-3.5 w-3.5" />
-                    {studentName}
+        <div className="flex flex-col gap-3 p-4 rounded-2xl bg-blue-50/50 dark:bg-blue-950/20 border border-blue-100 dark:border-blue-900/40">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+            <div className="space-y-1 w-full sm:w-auto">
+              {isBatch ? (
+                <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                  <span className="inline-flex items-center rounded-lg bg-blue-600 text-white px-2.5 py-0.5 text-xs font-bold">
+                    {invoices.length} Tagihan Dipilih
                   </span>
-                </>
+                  {uniqueStudentNames.length > 0 && (
+                    <span className="inline-flex items-center gap-1 text-xs font-bold text-blue-700 dark:text-blue-300">
+                      <User className="h-3.5 w-3.5" />
+                      {uniqueStudentNames.join(", ")}
+                    </span>
+                  )}
+                </div>
+              ) : (
+                <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                  <span className="font-mono text-xs font-bold text-slate-800 dark:text-slate-200 bg-white dark:bg-slate-900 px-2.5 py-0.5 rounded-lg border border-slate-200 dark:border-slate-800">
+                    {primaryInvoice.invoice_number}
+                  </span>
+                  {studentName && (
+                    <>
+                      <span className="text-xs text-slate-400">•</span>
+                      <span className="inline-flex items-center gap-1 text-xs font-bold text-blue-700 dark:text-blue-300">
+                        <User className="h-3.5 w-3.5" />
+                        {studentName}
+                      </span>
+                    </>
+                  )}
+                  <span className="text-xs text-slate-400">•</span>
+                  <span className="text-xs font-semibold text-slate-700 dark:text-slate-200">
+                    {primaryInvoice.title}
+                  </span>
+                </div>
               )}
-              <span className="text-xs text-slate-400">•</span>
-              <span className="text-xs font-semibold text-slate-700 dark:text-slate-200">
-                {invoice.title}
-              </span>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                Pastikan mentransfer sesuai nominal yang tertera agar verifikasi berjalan cepat.
+                {!isBatch && primaryInvoice.installment_count ? (
+                  <span className="ml-1 font-semibold text-blue-700 dark:text-blue-300">
+                    (Maksimal {primaryInvoice.installment_count}x cicilan)
+                  </span>
+                ) : null}
+              </p>
             </div>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400">
-              Pastikan mentransfer sesuai nominal yang tertera agar verifikasi berjalan cepat.
-            </p>
+            <div className="text-center sm:text-right shrink-0">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400 block mb-0.5">
+                {!isBatch && Number(primaryInvoice.paid_amount ?? 0) > 0
+                  ? "Sisa Harus Ditransfer"
+                  : "Total Harus Ditransfer"}
+              </span>
+              <span className="text-xl sm:text-2xl font-black text-blue-700 dark:text-blue-400">
+                {formatRupiah(totalAmount)}
+              </span>
+              {!isBatch && Number(primaryInvoice.paid_amount ?? 0) > 0 && (
+                <span className="block text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                  Sudah dibayar {formatRupiah(primaryInvoice.paid_amount ?? 0)} dari{" "}
+                  {formatRupiah(primaryInvoice.total_amount)}
+                </span>
+              )}
+            </div>
           </div>
-          <div className="text-center sm:text-right shrink-0">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400 block mb-0.5">
-              Total Harus Ditransfer
-            </span>
-            <span className="text-xl sm:text-2xl font-black text-blue-700 dark:text-blue-400">
-              {formatRupiah(invoice.total_amount)}
-            </span>
-          </div>
+
+          {isBatch && (
+            <div className="max-h-44 overflow-y-auto rounded-xl border border-blue-100 dark:border-blue-900/40 bg-white/80 dark:bg-slate-900/70 divide-y divide-slate-100 dark:divide-slate-800">
+              {invoices.map((inv) => {
+                const info = getInvoiceInstallmentInfo(inv);
+                const currentAmt = Number(itemAmounts[inv.id] ?? info.suggested);
+                const canInstallment = info.installmentCount > 1 && info.remainingInstallments > 1;
+                return (
+                  <div
+                    key={inv.id}
+                    className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-3 py-2.5 text-xs"
+                  >
+                    <div className="min-w-0 flex flex-wrap items-center gap-1.5">
+                      <span className="font-mono font-semibold text-slate-700 dark:text-slate-200 shrink-0">
+                        {inv.invoice_number}
+                      </span>
+                      {inv.profile?.name && (
+                        <span className="text-slate-500 dark:text-slate-400 truncate">
+                          • {inv.profile.name}
+                        </span>
+                      )}
+                      {inv.billing_period && (
+                        <span className="text-[10px] rounded bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 text-slate-500 dark:text-slate-400 shrink-0">
+                          {inv.billing_period}
+                        </span>
+                      )}
+                      {canInstallment && (
+                        <span className="text-[10px] rounded bg-sky-50 dark:bg-sky-950/60 px-1.5 py-0.5 font-semibold text-sky-700 dark:text-sky-300 shrink-0">
+                          Maks. {info.installmentCount}x cicil
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="flex items-center justify-between sm:justify-end gap-2 shrink-0">
+                      {canInstallment && (
+                        <div className="flex items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={() => updateBatchItemAmount(inv.id, info.suggested)}
+                            className={`rounded-md px-2 py-0.5 text-[10px] font-semibold border transition cursor-pointer ${
+                              currentAmt === info.suggested
+                                ? "border-sky-500 bg-sky-50 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300"
+                                : "border-slate-200 dark:border-slate-700 text-slate-500 hover:bg-slate-50"
+                            }`}
+                          >
+                            Cicilan ({formatRupiah(info.suggested)})
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => updateBatchItemAmount(inv.id, info.remaining)}
+                            className={`rounded-md px-2 py-0.5 text-[10px] font-semibold border transition cursor-pointer ${
+                              currentAmt === info.remaining
+                                ? "border-blue-500 bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300"
+                                : "border-slate-200 dark:border-slate-700 text-slate-500 hover:bg-slate-50"
+                            }`}
+                          >
+                            Lunas ({formatRupiah(info.remaining)})
+                          </button>
+                        </div>
+                      )}
+                      <span className="font-bold text-slate-800 dark:text-slate-100 shrink-0">
+                        {formatRupiah(currentAmt)}
+                      </span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
 
         {/* 2. Rekening Tujuan Bimbel */}
@@ -413,22 +615,40 @@ function RecordTransferForm({
                   Rp
                 </span>
                 <Input
-                  readOnly
+                  readOnly={isAmountReadOnly || isBatch}
                   id="paid_amount"
                   type="text"
                   required
                   placeholder="0"
                   value={paidAmountText}
                   onChange={(e) => {
-                    if (isAmountReadOnly) return;
+                    if (isAmountReadOnly || isBatch) return;
                     const formatted = formatRupiahInput(e.target.value);
                     setPaidAmountText(formatted);
                   }}
                   className={`h-10 pl-9 text-xs font-bold rounded-xl text-slate-900 dark:text-slate-100 ${
-                    isAmountReadOnly ? "bg-slate-50 dark:bg-slate-800/50 cursor-not-allowed" : ""
+                    isAmountReadOnly || isBatch ? "bg-slate-50 dark:bg-slate-800/50 cursor-not-allowed" : ""
                   }`}
                 />
               </div>
+              {!isBatch && installmentCount > 1 && remainingInstallments > 1 && (
+                <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                  <button
+                    type="button"
+                    onClick={() => setPaidAmountText(formatRupiahInput(suggestedInstallmentAmount))}
+                    className="rounded-lg border border-sky-200 dark:border-sky-800 bg-sky-50 dark:bg-sky-950/50 px-2 py-1 text-[10.5px] font-semibold text-sky-700 dark:text-sky-300 hover:bg-sky-100 transition cursor-pointer"
+                  >
+                    Cicilan ({formatRupiah(suggestedInstallmentAmount)})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPaidAmountText(formatRupiahInput(totalAmount))}
+                    className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-1 text-[10.5px] font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50 transition cursor-pointer"
+                  >
+                    Bayar Lunas ({formatRupiah(totalAmount)})
+                  </button>
+                </div>
+              )}
             </div>
 
             <div className="flex flex-col gap-1.5">
@@ -605,7 +825,7 @@ function RecordTransferForm({
         </div>
       </div>
 
-      <DialogFooter className="gap-2 sm:gap-2 -mx-4 -mb-4 sm:-mx-6 sm:-mb-6">
+      <DialogFooter className="shrink-0 flex-col-reverse sm:flex-row gap-2 sm:gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
         <Button
           type="button"
           variant="outline"
@@ -643,6 +863,7 @@ export function RecordTransferModal({
   onOpenChange,
   onClose,
   invoice,
+  invoices,
   onSuccess,
   isAmountReadOnly,
 }: RecordTransferModalProps) {
@@ -653,14 +874,21 @@ export function RecordTransferModal({
     onClose?.();
   }, [onOpenChange, onClose]);
 
-  if (!invoice) return null;
+  const targetInvoices = useMemo(
+    () => (invoices && invoices.length > 0 ? invoices : invoice ? [invoice] : []),
+    [invoices, invoice]
+  );
+
+  if (targetInvoices.length === 0) return null;
+
+  const formKey = targetInvoices.map((inv) => inv.id).join(",");
 
   return (
     <Dialog open={isModalOpen} onOpenChange={(val) => !val && handleModalClose()}>
-      <DialogContent className="w-[calc(100%-1.5rem)] sm:max-w-3xl md:max-w-4xl p-4 sm:p-6">
+      <DialogContent className="w-[calc(100%-1rem)] max-h-[92dvh] flex flex-col overflow-hidden sm:max-w-3xl md:max-w-4xl p-4 sm:p-6">
         <RecordTransferForm
-          key={invoice.id}
-          invoice={invoice}
+          key={formKey}
+          invoices={targetInvoices}
           onClose={handleModalClose}
           onSuccess={onSuccess}
           isAmountReadOnly={isAmountReadOnly}

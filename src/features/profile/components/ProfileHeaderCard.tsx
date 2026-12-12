@@ -38,12 +38,12 @@ export function ProfileHeaderCard({ user }: ProfileHeaderCardProps) {
   return (
     <div className="relative overflow-hidden rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm dark:border-slate-800/80 dark:bg-slate-900">
       {/* Background subtle linear decoration */}
-      <div className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-linear-to-br from-blue-500/10 to-indigo-500/15 blur-2xl" />
+      <div className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-linear-to-br from-blue-500/10 to-blue-500/15 blur-2xl" />
       <div className="pointer-events-none absolute -bottom-16 -left-16 h-48 w-48 rounded-full bg-linear-to-tr from-sky-500/10 to-blue-500/10 blur-2xl" />
 
       <div className="relative flex flex-col gap-6 sm:flex-row sm:items-center">
         {/* Avatar with Initials */}
-        <div className="relative flex h-24 w-24 shrink-0 items-center justify-center rounded-2xl bg-linear-to-tr from-blue-600 to-indigo-600 text-3xl font-black tracking-wider text-white shadow-lg shadow-blue-500/20 ring-4 ring-white dark:ring-slate-800">
+        <div className="relative flex h-24 w-24 shrink-0 items-center justify-center rounded-2xl bg-linear-to-tr from-blue-600 to-blue-700 text-3xl font-black tracking-wider text-white shadow-lg shadow-blue-500/20 ring-4 ring-white dark:ring-slate-800">
           {initials}
         </div>
 

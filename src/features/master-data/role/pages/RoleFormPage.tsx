@@ -254,10 +254,10 @@ export default function RoleFormPage() {
                   </span>
                   <span
                     className={`text-[11px] font-bold tabular-nums ${progressPct === 100
-                        ? "text-emerald-600 dark:text-emerald-400"
-                        : progressPct > 0
-                          ? "text-blue-600 dark:text-blue-400"
-                          : "text-slate-400"
+                      ? "text-emerald-600 dark:text-emerald-400"
+                      : progressPct > 0
+                        ? "text-blue-600 dark:text-blue-400"
+                        : "text-slate-400"
                       }`}
                   >
                     {selectedCount}/{totalPermissions}
@@ -266,12 +266,12 @@ export default function RoleFormPage() {
                 <div className="h-2 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
                   <div
                     className={`h-full rounded-full transition-all duration-500 ease-out ${progressPct === 0
-                        ? "bg-slate-300 dark:bg-slate-700"
-                        : progressPct < 40
-                          ? "bg-amber-400"
-                          : progressPct < 80
-                            ? "bg-blue-500"
-                            : "bg-emerald-500"
+                      ? "bg-slate-300 dark:bg-slate-700"
+                      : progressPct < 40
+                        ? "bg-amber-400"
+                        : progressPct < 80
+                          ? "bg-blue-500"
+                          : "bg-emerald-500"
                       }`}
                     style={{ width: `${progressPct}%` }}
                   />
@@ -371,8 +371,8 @@ export default function RoleFormPage() {
                 {...register("name")}
                 placeholder="Contoh: admin, tentor, student, tutor..."
                 className={`h-10 text-slate-900 dark:text-slate-100 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-[13px] placeholder:text-slate-400 focus-visible:border-blue-400 focus-visible:ring-1 focus-visible:ring-blue-100 ${errors.name
-                    ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-100"
-                    : ""
+                  ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-100"
+                  : ""
                   }`}
               />
             </FormField>

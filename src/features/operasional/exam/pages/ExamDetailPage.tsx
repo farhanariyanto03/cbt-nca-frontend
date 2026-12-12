@@ -29,7 +29,7 @@ import { TableSkeleton } from "@/components/ui/table-skeleton";
 import { Card, CardContent } from "@/components/ui/card";
 import { useHasPermission } from "@/hooks/useHasPermission";
 import { usePageTitle } from "@/hooks/usePageTitle";
-import { NoPermission } from "@/components/ui/no-permission";
+import NotAuthorized from "@/features/NotAuthorized";
 
 export default function ExamDetailPage() {
   const params = useParams<{
@@ -153,7 +153,7 @@ export default function ExamDetailPage() {
   const editUrl = `/operasional/exam/program/${actualProgramId}/modul/${actualModulId}/update/${examId}`;
 
   if (!canShow) {
-    return <NoPermission description="Anda tidak memiliki izin untuk melihat detail ujian." />;
+    return <NotAuthorized description="Anda tidak memiliki izin untuk melihat detail ujian." />;
   }
 
   if (isExamLoading && !exam) {

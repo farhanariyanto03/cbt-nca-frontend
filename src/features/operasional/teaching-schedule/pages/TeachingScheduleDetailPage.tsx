@@ -13,7 +13,7 @@ import {
   showErrorToast,
 } from "@/components/ui/sweet-alert";
 import { useHasPermission } from "@/hooks/useHasPermission";
-import { NoPermission } from "@/components/ui/no-permission";
+import NotAuthorized from "@/features/NotAuthorized";
 import { usePageTitle } from "@/hooks/usePageTitle";
 
 import { TeachingScheduleDetailHeader } from "../components/detail/TeachingScheduleDetailHeader";
@@ -216,7 +216,7 @@ export default function TeachingScheduleDetailPage() {
 
   if (!canShow) {
     return (
-      <NoPermission description="Anda tidak memiliki izin untuk melihat rincian jadwal mengajar ini." />
+      <NotAuthorized description="Anda tidak memiliki izin untuk melihat rincian jadwal mengajar ini." />
     );
   }
 

@@ -25,7 +25,7 @@ import {
 import { useDebounce } from "@/hooks/useDebounce";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { useHasPermission } from "@/hooks/useHasPermission";
-import { NoPermission } from "@/components/ui/no-permission";
+import NotAuthorized from "@/features/NotAuthorized";
 
 export default function ExamStudentPage() {
   const navigate = useNavigate();
@@ -214,7 +214,7 @@ export default function ExamStudentPage() {
 
   if (!canManageStudents) {
     return (
-      <NoPermission description="Anda tidak memiliki izin untuk mengelola akses siswa pada ujian." />
+      <NotAuthorized description="Anda tidak memiliki izin untuk mengelola akses siswa pada ujian." />
     );
   }
 

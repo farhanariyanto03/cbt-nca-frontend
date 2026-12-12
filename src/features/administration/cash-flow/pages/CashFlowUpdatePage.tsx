@@ -13,7 +13,7 @@ import {
   showErrorToast,
 } from "@/components/ui/sweet-alert";
 import { useHasPermission } from "@/hooks/useHasPermission";
-import { NoPermission } from "@/components/ui/no-permission";
+import NotAuthorized from "@/features/NotAuthorized";
 import { usePageTitle } from "@/hooks/usePageTitle";
 
 export default function CashFlowUpdatePage() {
@@ -86,7 +86,7 @@ export default function CashFlowUpdatePage() {
 
   if (!canEdit) {
     return (
-      <NoPermission description="Anda tidak memiliki izin untuk mengedit transaksi arus kas." />
+      <NotAuthorized description="Anda tidak memiliki izin untuk mengedit transaksi arus kas." />
     );
   }
 

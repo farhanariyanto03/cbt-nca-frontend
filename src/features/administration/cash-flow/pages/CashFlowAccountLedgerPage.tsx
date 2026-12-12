@@ -20,7 +20,7 @@ import {
 } from "@/components/ui/sweet-alert";
 import { useHasPermission } from "@/hooks/useHasPermission";
 import { useDebounce } from "@/hooks/useDebounce";
-import { NoPermission } from "@/components/ui/no-permission";
+import NotAuthorized from "@/features/NotAuthorized";
 import { usePageTitle } from "@/hooks/usePageTitle";
 
 export default function CashFlowAccountLedgerPage() {
@@ -153,7 +153,7 @@ export default function CashFlowAccountLedgerPage() {
 
   if (!canList) {
     return (
-      <NoPermission description="Anda tidak memiliki izin untuk mengakses menu arus kas." />
+      <NotAuthorized description="Anda tidak memiliki izin untuk mengakses menu arus kas." />
     );
   }
 

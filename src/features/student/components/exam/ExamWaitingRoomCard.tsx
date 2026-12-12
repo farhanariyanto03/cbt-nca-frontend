@@ -78,7 +78,7 @@ export function ExamWaitingRoomCard({
   const isZero = secondsLeft <= 0;
 
   return (
-    <div className="relative overflow-hidden rounded-3xl border border-blue-200/90 bg-linear-to-b from-blue-50/80 via-white to-indigo-50/40 p-6 sm:p-8 dark:border-blue-900/50 dark:from-slate-900 dark:via-slate-900 dark:to-indigo-950/20 space-y-6">
+    <div className="relative overflow-hidden rounded-3xl border border-blue-200/90 bg-linear-to-b from-blue-50/80 via-white to-blue-50/40 p-6 sm:p-8 dark:border-blue-900/50 dark:from-slate-900 dark:via-slate-900 dark:to-blue-950/20 space-y-6">
       {/* Decorative background blur glow */}
       <div className="absolute -top-12 -right-12 h-44 w-44 rounded-full bg-blue-500/10 blur-3xl pointer-events-none" />
       <div className="absolute -bottom-10 -left-10 h-40 w-40 rounded-full bg-indigo-500/10 blur-3xl pointer-events-none" />

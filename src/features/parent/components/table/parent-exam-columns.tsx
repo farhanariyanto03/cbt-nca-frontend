@@ -1,21 +1,8 @@
 import type { ColumnDef } from "@tanstack/react-table";
-import { CheckCircle2, Clock, Eye, User } from "lucide-react";
+import { Eye, User } from "lucide-react";
+import { ExamStudentStatusBadge } from "@/components/ui/status-badge";
 import type { ParentExamRecapItem } from "../../types/parent.types";
-
-const formatDate = (val?: string | null) => {
-  if (!val) return "-";
-  try {
-    return new Intl.DateTimeFormat("id-ID", {
-      day: "numeric",
-      month: "short",
-      year: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-    }).format(new Date(val));
-  } catch {
-    return val;
-  }
-};
+import { formatDateTime as formatDate } from "@/lib/format-date";
 
 interface GetParentExamColumnsParams {
   pageIndex: number;
@@ -102,30 +89,7 @@ export const getParentExamColumns = ({
         Status
       </span>
     ),
-    cell: ({ row }) => {
-      const status = row.original.status;
-      if (status === "completed") {
-        return (
-          <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 px-2 py-0.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-400">
-            <CheckCircle2 className="h-3 w-3" />
-            Selesai
-          </span>
-        );
-      }
-      if (status === "ongoing") {
-        return (
-          <span className="inline-flex items-center gap-1 rounded-md bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800 px-2 py-0.5 text-[11px] font-bold text-amber-700 dark:text-amber-400">
-            <Clock className="h-3 w-3 animate-pulse" />
-            Berjalan
-          </span>
-        );
-      }
-      return (
-        <span className="inline-flex items-center rounded-md bg-slate-100 dark:bg-slate-800 px-2 py-0.5 text-[11px] font-semibold text-slate-600 dark:text-slate-300">
-          Belum Mulai
-        </span>
-      );
-    },
+    cell: ({ row }) => <ExamStudentStatusBadge status={row.original.status} />,
   },
   {
     accessorKey: "score",

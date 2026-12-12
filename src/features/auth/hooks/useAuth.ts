@@ -98,7 +98,7 @@ export function useLogout() {
   });
 }
 
-export function useCurrentUser() {
+export function useCurrentUser(options?: { enabled?: boolean }) {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const setUser = useAuthStore((state) => state.setUser);
 
@@ -111,8 +111,9 @@ export function useCurrentUser() {
       }
       return res.data;
     },
-    enabled: isAuthenticated,
+    enabled: options?.enabled !== undefined ? isAuthenticated && options.enabled : isAuthenticated,
     staleTime: 1000 * 60 * 5, // 5 minutes
+    refetchOnWindowFocus: false,
   });
 }
 

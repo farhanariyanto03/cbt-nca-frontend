@@ -78,7 +78,18 @@ export const submitPayment = async (
   payload: SubmitPaymentPayload
 ): Promise<InvoiceApiResponse<Payment>> => {
   const formData = new FormData();
-  formData.append("invoice_id", payload.invoice_id);
+  if (payload.items && payload.items.length > 0) {
+    payload.items.forEach((item, index) => {
+      formData.append(`items[${index}][invoice_id]`, item.invoice_id);
+      formData.append(`items[${index}][paid_amount]`, String(item.paid_amount));
+    });
+  } else if (payload.invoice_ids && payload.invoice_ids.length > 0) {
+    payload.invoice_ids.forEach((id) => {
+      formData.append("invoice_ids[]", id);
+    });
+  } else if (payload.invoice_id) {
+    formData.append("invoice_id", payload.invoice_id);
+  }
   formData.append("paid_amount", String(payload.paid_amount));
 
   if (payload.bimbel_bank_account_id) {

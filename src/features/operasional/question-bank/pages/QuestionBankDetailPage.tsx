@@ -41,7 +41,7 @@ import {
   showErrorToast,
 } from "@/components/ui/sweet-alert";
 import { useHasPermission } from "@/hooks/useHasPermission";
-import { NoPermission } from "@/components/ui/no-permission";
+import NotAuthorized from "@/features/NotAuthorized";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import type { Question } from "../types/question.types";
 
@@ -172,7 +172,7 @@ export default function QuestionBankDetailPage() {
   }, [goPrev, goNext]);
 
   if (!canView) {
-    return <NoPermission description="Anda tidak memiliki izin untuk melihat detail bank soal dan butir soal." />;
+    return <NotAuthorized description="Anda tidak memiliki izin untuk melihat detail bank soal dan butir soal." />;
   }
 
   if (isLoading) {

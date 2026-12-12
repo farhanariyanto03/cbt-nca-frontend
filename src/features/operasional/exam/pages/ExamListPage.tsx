@@ -4,7 +4,7 @@ import { GraduationCap, ClipboardCheck } from "lucide-react";
 import { usePrograms } from "@/features/master-data/programs/hooks/usePrograms";
 import { ExamProgramCard } from "../components/cards/ExamProgramCard";
 import { useHasPermission } from "@/hooks/useHasPermission";
-import { NoPermission } from "@/components/ui/no-permission";
+import NotAuthorized from "@/features/NotAuthorized";
 import { useDebounce } from "@/hooks/useDebounce";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { SearchInput } from "@/components/ui/search-input";
@@ -79,7 +79,7 @@ export default function ExamListPage() {
   };
 
   if (!canList) {
-    return <NoPermission description="Anda tidak memiliki izin untuk melihat daftar ujian." />;
+    return <NotAuthorized description="Anda tidak memiliki izin untuk melihat daftar ujian." />;
   }
 
   return (

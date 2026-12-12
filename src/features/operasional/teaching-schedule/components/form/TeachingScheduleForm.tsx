@@ -429,8 +429,8 @@ export function TeachingScheduleForm({
                   {isEditMode
                     ? "Simpan Perubahan"
                     : scheduleMode === "recurring"
-                    ? `Buat Jadwal Berulang (${estimatedRecurringCount || ""} Sesi)`
-                    : "Buat Jadwal Sekaligus"}
+                      ? `Buat Jadwal Berulang (${estimatedRecurringCount || ""} Sesi)`
+                      : "Buat Jadwal Sekaligus"}
                 </>
               )}
             </Button>

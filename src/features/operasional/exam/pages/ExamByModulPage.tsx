@@ -21,7 +21,7 @@ import {
 } from "@/components/ui/sweet-alert";
 import { useHasPermission } from "@/hooks/useHasPermission";
 import { useDebounce } from "@/hooks/useDebounce";
-import { NoPermission } from "@/components/ui/no-permission";
+import NotAuthorized from "@/features/NotAuthorized";
 import { usePageTitle } from "@/hooks/usePageTitle";
 
 export default function ExamByModulPage() {
@@ -108,7 +108,7 @@ export default function ExamByModulPage() {
   };
 
   if (!canList) {
-    return <NoPermission description="Anda tidak memiliki izin untuk melihat daftar ujian." />;
+    return <NotAuthorized description="Anda tidak memiliki izin untuk melihat daftar ujian." />;
   }
 
   const isHeaderLoading = isModulLoading || isProgramLoading;

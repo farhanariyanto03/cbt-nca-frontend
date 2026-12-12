@@ -30,7 +30,7 @@ import {
 import { formatRupiah, formatRupiahInput, parseRupiah } from "@/lib/format-price";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { useHasPermission } from "@/hooks/useHasPermission";
-import { NoPermission } from "@/components/ui/no-permission";
+import NotAuthorized from "@/features/NotAuthorized";
 import { useProfiles } from "@/features/master-data/profile/hooks/useProfiles";
 import type { Profile } from "@/features/master-data/profile/types/profile.types";
 import type { PayrollRateType } from "../types/payroll.types";
@@ -196,7 +196,7 @@ export default function PayrollGeneratePage() {
   };
 
   if (!canCreate) {
-    return <NoPermission description="Anda tidak memiliki izin untuk membuat slip gaji tentor." />;
+    return <NotAuthorized description="Anda tidak memiliki izin untuk membuat slip gaji tentor." />;
   }
 
   return (

@@ -13,7 +13,7 @@ import {
 import { CashFlowSummaryCards } from "../components/summary/CashFlowSummaryCards";
 import { CashFlowAccountCard } from "../components/account/CashFlowAccountCard";
 import { useHasPermission } from "@/hooks/useHasPermission";
-import { NoPermission } from "@/components/ui/no-permission";
+import NotAuthorized from "@/features/NotAuthorized";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { Input } from "@/components/ui/input";
 
@@ -59,7 +59,7 @@ export default function CashFlowPage() {
 
   if (!canList) {
     return (
-      <NoPermission description="Anda tidak memiliki izin untuk mengakses menu arus kas." />
+      <NotAuthorized description="Anda tidak memiliki izin untuk mengakses menu arus kas." />
     );
   }
 

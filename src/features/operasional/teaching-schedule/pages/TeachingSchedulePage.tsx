@@ -27,7 +27,7 @@ import {
 } from "@/components/ui/sweet-alert";
 import { useHasPermission } from "@/hooks/useHasPermission";
 import { useDebounce } from "@/hooks/useDebounce";
-import { NoPermission } from "@/components/ui/no-permission";
+import NotAuthorized from "@/features/NotAuthorized";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { SubmitJournalModal } from "@/features/operasional/teaching-journal/components/modal/SubmitJournalModal";
 import { JournalDetailModal } from "@/features/operasional/teaching-journal/components/modal/JournalDetailModal";
@@ -254,7 +254,7 @@ export default function TeachingSchedulePage() {
 
   if (!canList) {
     return (
-      <NoPermission description="Anda tidak memiliki izin untuk melihat daftar jadwal mengajar." />
+      <NotAuthorized description="Anda tidak memiliki izin untuk melihat daftar jadwal mengajar." />
     );
   }
 

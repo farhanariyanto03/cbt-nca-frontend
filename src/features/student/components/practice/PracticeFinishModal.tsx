@@ -64,7 +64,7 @@ export function PracticeFinishModal({
   } else if (score < 81) {
     scoreTitle = "Tahap Berhasil Lulus!";
     scoreDesc = "Anda berhasil menembus batas kelulusan tahap ini dan membuka level selanjutnya!";
-    scoreBg = "from-blue-500/20 to-indigo-500/20 border-blue-500/30";
+    scoreBg = "from-blue-500/20 to-blue-500/20 border-blue-500/30";
     scoreText = "text-blue-600 dark:text-blue-400";
   }
 
@@ -180,7 +180,7 @@ export function PracticeFinishModal({
               className={`w-full inline-flex items-center justify-center gap-2 rounded-2xl py-3 px-4 text-xs sm:text-sm font-bold transition-all active:scale-[0.98] cursor-pointer ${
                 isPassed && nextMeta && onNextStage
                   ? "border border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100 dark:border-blue-800 dark:bg-blue-950/50 dark:text-blue-300"
-                  : "bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-500/20 hover:from-blue-700 hover:to-indigo-700"
+                  : "bg-gradient-to-r from-blue-600 to-blue-700 text-white shadow-md shadow-blue-500/20 hover:from-blue-700 hover:to-blue-800"
               }`}
             >
               <BookOpen className="h-4 w-4" />

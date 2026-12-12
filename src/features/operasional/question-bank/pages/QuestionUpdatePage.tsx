@@ -12,7 +12,7 @@ import {
   showErrorToast,
 } from "@/components/ui/sweet-alert";
 import { useHasPermission } from "@/hooks/useHasPermission";
-import { NoPermission } from "@/components/ui/no-permission";
+import NotAuthorized from "@/features/NotAuthorized";
 import { usePageTitle } from "@/hooks/usePageTitle";
 
 export default function QuestionUpdatePage() {
@@ -66,7 +66,7 @@ export default function QuestionUpdatePage() {
   };
 
   if (!canUpdate) {
-    return <NoPermission description="Anda tidak memiliki izin untuk mengubah butir soal." />;
+    return <NotAuthorized description="Anda tidak memiliki izin untuk mengubah butir soal." />;
   }
 
   if (isLoadingQb || isLoadingQuestion) {

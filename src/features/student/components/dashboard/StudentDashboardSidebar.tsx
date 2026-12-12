@@ -14,6 +14,8 @@ import type { StudentExam } from "../../types/student.types";
 import type { Invoice } from "@/features/administration/invoice/types/invoice.types";
 import { useInvoices } from "@/features/administration/invoice/hooks/useInvoices";
 import usePageTitle from "@/hooks/usePageTitle";
+import { formatRupiah } from "@/lib/format-price";
+import { formatDate } from "@/lib/format-date";
 
 const DAYS_OF_WEEK = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
 
@@ -32,29 +34,6 @@ const MONTH_NAMES = [
   "Desember",
 ];
 
-const formatRupiah = (val: number = 0) => {
-  return new Intl.NumberFormat("id-ID", {
-    style: "currency",
-    currency: "IDR",
-    minimumFractionDigits: 0,
-  }).format(val);
-};
-
-const formatDateIndo = (dateStr?: string | null): string => {
-  if (!dateStr) return "-";
-  try {
-    const d = new Date(dateStr);
-    if (isNaN(d.getTime())) return dateStr;
-    return new Intl.DateTimeFormat("id-ID", {
-      day: "numeric",
-      month: "short",
-      year: "numeric",
-    }).format(d);
-  } catch {
-    return dateStr;
-  }
-};
-
 interface StudentDashboardSidebarProps {
   exams?: StudentExam[];
   invoices?: Invoice[];
@@ -69,7 +48,8 @@ export function StudentDashboardSidebar({
 
   // If invoices prop is not provided, fetch them as fallback
   const { data: fallbackInvoicesResponse } = useInvoices(
-    initialInvoices ? undefined : { all: true }
+    { per_page: 20 },
+    { enabled: initialInvoices === undefined }
   );
 
   const invoices = useMemo(() => {
@@ -142,16 +122,19 @@ export function StudentDashboardSidebar({
     return map;
   }, [invoices, currentYear, currentMonth]);
 
-  // Filter unpaid and overdue invoices
+  // Filter unpaid, partial, and overdue invoices
   const unpaidInvoices = useMemo(() => {
     return invoices.filter(
-      (inv) => inv.status === "unpaid" || inv.status === "overdue"
+      (inv) =>
+        inv.status === "unpaid" ||
+        inv.status === "partial" ||
+        inv.status === "overdue"
     );
   }, [invoices]);
 
   const totalUnpaidAmount = useMemo(() => {
     return unpaidInvoices.reduce(
-      (sum, inv) => sum + (Number(inv.total_amount) || 0),
+      (sum, inv) => sum + (Number(inv.remaining_amount ?? inv.total_amount) || 0),
       0
     );
   }, [unpaidInvoices]);
@@ -209,7 +192,7 @@ export function StudentDashboardSidebar({
                     {inv.title}
                   </p>
                   <p className="text-[10px] text-rose-600 dark:text-rose-400 mt-0.5">
-                    Jatuh Tempo: {formatDateIndo(inv.due_date)}
+                    Jatuh Tempo: {formatDate(inv.due_date)}
                   </p>
                 </div>
                 <div className="flex items-center gap-1.5 shrink-0">
@@ -591,7 +574,7 @@ export function StudentDashboardSidebar({
       </div>
 
       {/*  3. Quick Tips Info Card  */}
-      <div className="rounded-3xl border border-blue-100 bg-linear-to-br from-blue-50/70 to-indigo-50/50 p-4.5 dark:border-blue-900/30 dark:from-blue-950/20 dark:to-indigo-950/20">
+      <div className="rounded-3xl border border-blue-100 bg-linear-to-br from-blue-50/70 to-blue-100/50 p-4.5 dark:border-blue-900/30 dark:from-blue-950/20 dark:to-blue-900/20">
         <div className="flex items-start gap-3">
           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-white shadow-xs">
             <Lightbulb className="h-4 w-4" />

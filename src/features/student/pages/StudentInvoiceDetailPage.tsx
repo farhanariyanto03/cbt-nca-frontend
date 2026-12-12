@@ -5,87 +5,18 @@ import {
   Receipt,
   CreditCard,
   ExternalLink,
-  CheckCircle2,
-  Clock,
-  XCircle,
   AlertCircle,
 } from "lucide-react";
 import { useInvoiceById } from "@/features/administration/invoice/hooks/useInvoices";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { getStatusBadge } from "@/features/administration/invoice/components/table/columns";
+import { InvoiceStatusBadge, PaymentStatusBadge } from "@/components/ui/status-badge";
 import { FormSkeleton } from "@/components/ui/form-skeleton";
 import { StudentPaymentModal } from "../components/invoice/StudentPaymentModal";
 import { openPaymentProof } from "@/features/administration/invoice/services/invoice.service";
-import type { Payment, PaymentStatus } from "@/features/administration/invoice/types/invoice.types";
+import type { Payment } from "@/features/administration/invoice/types/invoice.types";
 import { usePageTitle } from "@/hooks/usePageTitle";
-
-const formatRupiah = (val: number = 0) => {
-  return new Intl.NumberFormat("id-ID", {
-    style: "currency",
-    currency: "IDR",
-    minimumFractionDigits: 0,
-  }).format(val);
-};
-
-const formatDateTime = (dateStr?: string | null): string => {
-  if (!dateStr) return "-";
-  try {
-    const d = new Date(dateStr);
-    if (isNaN(d.getTime())) return dateStr;
-    return new Intl.DateTimeFormat("id-ID", {
-      day: "2-digit",
-      month: "short",
-      year: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-      hour12: false,
-    }).format(d) + " WIB";
-  } catch {
-    return dateStr;
-  }
-};
-
-const formatDate = (dateStr?: string | null): string => {
-  if (!dateStr) return "-";
-  try {
-    const d = new Date(dateStr);
-    if (isNaN(d.getTime())) return dateStr;
-    return new Intl.DateTimeFormat("id-ID", {
-      day: "2-digit",
-      month: "short",
-      year: "numeric",
-    }).format(d);
-  } catch {
-    return dateStr;
-  }
-};
-
-const getPaymentStatusBadge = (status: PaymentStatus) => {
-  switch (status) {
-    case "approved":
-      return (
-        <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400 px-2.5 py-0.5 text-[11px] font-semibold border border-emerald-200 dark:border-emerald-800">
-          <CheckCircle2 className="h-3 w-3" />
-          Disetujui Lunas
-        </span>
-      );
-    case "rejected":
-      return (
-        <span className="inline-flex items-center gap-1 rounded-md bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-400 px-2.5 py-0.5 text-[11px] font-semibold border border-rose-200 dark:border-rose-800">
-          <XCircle className="h-3 w-3" />
-          Ditolak
-        </span>
-      );
-    case "pending":
-    default:
-      return (
-        <span className="inline-flex items-center gap-1 rounded-md bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-400 px-2.5 py-0.5 text-[11px] font-semibold border border-amber-200 dark:border-amber-800">
-          <Clock className="h-3 w-3 animate-pulse" />
-          Menunggu Verifikasi Admin
-        </span>
-      );
-  }
-};
+import { formatRupiah } from "@/lib/format-price";
+import { formatDate, formatDateTime } from "@/lib/format-date";
 
 export default function StudentInvoiceDetailPage({
   backUrl = "/student/invoices",
@@ -125,7 +56,10 @@ export default function StudentInvoiceDetailPage({
     );
   }
 
-  const isUnpaid = invoice.status === "unpaid" || invoice.status === "overdue";
+  const isUnpaid =
+    invoice.status === "unpaid" ||
+    invoice.status === "partial" ||
+    invoice.status === "overdue";
   const payments: Payment[] = invoice.payments || [];
 
   return (
@@ -144,7 +78,7 @@ export default function StudentInvoiceDetailPage({
               <h1 className="text-lg sm:text-xl font-bold text-slate-800 dark:text-slate-100">
                 {invoice.invoice_number}
               </h1>
-              {getStatusBadge(invoice.status)}
+              <InvoiceStatusBadge status={invoice.status} />
             </div>
             <p className="text-[13px] text-slate-400">
               {invoice.title}
@@ -187,8 +121,25 @@ export default function StudentInvoiceDetailPage({
             )}
             <div>
               <span className="text-slate-400 block text-[11px]">Periode Bulan</span>
-              <p className="font-medium text-slate-700 dark:text-slate-300">{invoice.billing_period || "-"}</p>
+              <div className="flex flex-wrap items-center gap-2 mt-0.5">
+                <p className="font-medium text-slate-700 dark:text-slate-300">
+                  {invoice.billing_period || "-"}
+                </p>
+                {(invoice.period_months ?? 1) > 1 && (
+                  <span className="inline-flex items-center rounded bg-indigo-50 dark:bg-indigo-950/60 px-2 py-0.5 text-[11px] font-semibold text-indigo-700 dark:text-indigo-300">
+                    Paket {invoice.period_months} Bulan
+                  </span>
+                )}
+              </div>
             </div>
+            {invoice.installment_count && (
+              <div>
+                <span className="text-slate-400 block text-[11px]">Ketentuan Cicilan</span>
+                <p className="font-semibold text-sky-600 dark:text-sky-400">
+                  Maksimal {invoice.installment_count}x cicilan
+                </p>
+              </div>
+            )}
             {invoice.created_at && (
               <div>
                 <span className="text-slate-400 block text-[11px]">Waktu Diterbitkan</span>
@@ -222,11 +173,25 @@ export default function StudentInvoiceDetailPage({
               </div>
             )}
             <div className="border-t border-slate-100 dark:border-slate-800 pt-3 flex justify-between items-center">
-              <span className="font-bold text-slate-900 dark:text-slate-100">Total Harus Dibayar</span>
+              <span className="font-bold text-slate-900 dark:text-slate-100">Total Tagihan</span>
               <span className="text-lg font-black text-blue-600 dark:text-blue-400">
                 {formatRupiah(invoice.total_amount)}
               </span>
             </div>
+            {Number(invoice.paid_amount ?? 0) > 0 && invoice.status !== "paid" && (
+              <>
+                <div className="flex justify-between items-center text-emerald-600 dark:text-emerald-400 font-medium">
+                  <span>Sudah Dibayar</span>
+                  <span>- {formatRupiah(invoice.paid_amount ?? 0)}</span>
+                </div>
+                <div className="border-t border-slate-100 dark:border-slate-800 pt-2 flex justify-between items-center">
+                  <span className="font-bold text-slate-900 dark:text-slate-100">Sisa Tagihan</span>
+                  <span className="text-base font-extrabold text-sky-600 dark:text-sky-400">
+                    {formatRupiah(invoice.remaining_amount ?? Math.max(0, invoice.total_amount - Number(invoice.paid_amount ?? 0)))}
+                  </span>
+                </div>
+              </>
+            )}
             {invoice.notes && (
               <div className="mt-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 p-3 text-[11.5px] text-slate-500 whitespace-pre-line border border-slate-100 dark:border-slate-800">
                 <span className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">Catatan Tambahan:</span>
@@ -263,7 +228,7 @@ export default function StudentInvoiceDetailPage({
                         <span className="font-bold text-sm text-slate-800 dark:text-slate-200">
                           {p.payment_method === "cash" ? "Pembayaran Tunai (Cash)" : "Transfer Bank"}
                         </span>
-                        {getPaymentStatusBadge(p.status)}
+                        <PaymentStatusBadge status={p.status} />
                       </div>
                       <span className="text-base font-extrabold text-slate-900 dark:text-slate-100">
                         {formatRupiah(p.paid_amount)}

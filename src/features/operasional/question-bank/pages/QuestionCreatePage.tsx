@@ -12,7 +12,7 @@ import {
   showErrorToast,
 } from "@/components/ui/sweet-alert";
 import { useHasPermission } from "@/hooks/useHasPermission";
-import { NoPermission } from "@/components/ui/no-permission";
+import NotAuthorized from "@/features/NotAuthorized";
 import { usePageTitle } from "@/hooks/usePageTitle";
 
 export default function QuestionCreatePage() {
@@ -59,7 +59,7 @@ export default function QuestionCreatePage() {
   };
 
   if (!canCreate) {
-    return <NoPermission description="Anda tidak memiliki izin untuk menambah butir soal." />;
+    return <NotAuthorized description="Anda tidak memiliki izin untuk menambah butir soal." />;
   }
 
   if (isLoadingQb) {

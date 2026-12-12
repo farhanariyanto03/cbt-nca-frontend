@@ -4,13 +4,14 @@ import type {
   PaginationParams,
 } from "@/types/paginate.type";
 
-export type InvoiceStatus = "unpaid" | "pending" | "paid" | "overdue" | "cancelled";
+export type InvoiceStatus = "unpaid" | "pending" | "partial" | "paid" | "overdue" | "cancelled";
 export type PaymentStatus = "pending" | "approved" | "rejected";
 export type PaymentMethod = "manual_transfer" | "cash";
 
 export interface Payment {
   id: string;
   invoice_id: string;
+  batch_code?: string | null;
   bimbel_bank_account_id?: string | null;
   payment_method: PaymentMethod;
   paid_amount: number;
@@ -46,9 +47,13 @@ export interface Invoice {
   invoice_number: string;
   title: string;
   billing_period?: string | null;
+  period_months?: number;
+  installment_count?: number | null;
   amount: number;
   discount: number;
   total_amount: number;
+  paid_amount?: number;
+  remaining_amount?: number;
   due_date: string;
   status: InvoiceStatus;
   paid_at?: string | null;
@@ -88,6 +93,7 @@ export interface InvoiceApiResponse<T = Invoice> {
 export interface InvoiceStats {
   total_invoices: number;
   unpaid_count: number;
+  partial_count?: number;
   pending_count: number;
   paid_count: number;
   overdue_count: number;
@@ -114,6 +120,8 @@ export interface CreateInvoicePayload {
   program_id?: string | null;
   title: string;
   billing_period?: string | null;
+  period_months?: number;
+  installment_count?: number | null;
   amount: number;
   discount?: number;
   due_date: string;
@@ -126,6 +134,8 @@ export type UpdateInvoicePayload = Partial<CreateInvoicePayload> & {
 
 export interface GenerateMonthlyInvoicePayload {
   billing_period: string; // e.g. "2026-10"
+  period_months?: number; // e.g. 1, 3, 6
+  discount_amount?: number;
   due_date: string; // e.g. "2026-10-25"
   title_prefix?: string;
   use_program_price?: boolean;
@@ -143,8 +153,15 @@ export interface GenerateMonthlyResult {
   mode?: "combined" | "separate";
 }
 
-export interface SubmitPaymentPayload {
+export interface SubmitPaymentItem {
   invoice_id: string;
+  paid_amount: number;
+}
+
+export interface SubmitPaymentPayload {
+  invoice_id?: string;
+  invoice_ids?: string[];
+  items?: SubmitPaymentItem[];
   bimbel_bank_account_id?: string;
   payment_method?: PaymentMethod;
   paid_amount: number;

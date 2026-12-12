@@ -1,6 +1,7 @@
 import type { ColumnDef } from "@tanstack/react-table";
 import type { ExamStudentDetail } from "../../types/rekap-student-answer.types";
 import { Mail, Award, Eye, AlertCircle } from "lucide-react";
+import { ExamStudentStatusBadge } from "@/components/ui/status-badge";
 
 function formatDateTime(dateStr: string | null | undefined): string {
   if (!dateStr) return "-";
@@ -77,27 +78,14 @@ export function getRekapResultsColumns({
       cell: ({ row }) => {
         const item = row.original;
         const status = (item.status || "not_started").toLowerCase();
-        const isCompleted = status === "completed" || status === "finished" || Boolean(item.finished_at);
-        const isInProgress = !isCompleted && (status === "in_progress" || status === "ongoing" || Boolean(item.started_at));
+        const resolvedStatus =
+          status === "completed" || status === "finished" || Boolean(item.finished_at)
+            ? "completed"
+            : status === "in_progress" || status === "ongoing" || Boolean(item.started_at)
+            ? "ongoing"
+            : "not_started";
 
-        return (
-          <span
-            className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold capitalize ${
-              isCompleted
-                ? "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-400 dark:border-emerald-800"
-                : isInProgress
-                ? "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/60 dark:text-amber-400 dark:border-amber-800"
-                : "bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700"
-            }`}
-          >
-            <span
-              className={`h-1.5 w-1.5 rounded-full ${
-                isCompleted ? "bg-emerald-500" : isInProgress ? "bg-amber-500" : "bg-slate-400"
-              }`}
-            />
-            {isCompleted ? "Selesai" : isInProgress ? "Mengerjakan" : "Belum Mulai"}
-          </span>
-        );
+        return <ExamStudentStatusBadge status={resolvedStatus} />;
       },
     },
     {

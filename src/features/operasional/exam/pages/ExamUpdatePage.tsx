@@ -11,7 +11,7 @@ import {
   showErrorToast,
 } from "@/components/ui/sweet-alert";
 import { useHasPermission } from "@/hooks/useHasPermission";
-import { NoPermission } from "@/components/ui/no-permission";
+import NotAuthorized from "@/features/NotAuthorized";
 import { usePageTitle } from "@/hooks/usePageTitle";
 
 export default function ExamUpdatePage() {
@@ -59,7 +59,7 @@ export default function ExamUpdatePage() {
   };
 
   if (!canUpdate) {
-    return <NoPermission description="Anda tidak memiliki izin untuk mengubah data ujian." />;
+    return <NotAuthorized description="Anda tidak memiliki izin untuk mengubah data ujian." />;
   }
 
   if (isLoadingExam) {

@@ -32,6 +32,8 @@ import {
   Bar,
 } from "recharts";
 import type { OwnerDashboardData } from "../types/dashboard.types";
+import { CashFlowTrendChart } from "./CashFlowTrendChart";
+import { PendingPaymentsAlertCard } from "./PendingPaymentsAlertCard";
 
 interface OwnerDashboardViewProps {
   data: OwnerDashboardData;
@@ -42,6 +44,11 @@ export const OwnerDashboardView: React.FC<OwnerDashboardViewProps> = ({ data }) 
 
   return (
     <div className="space-y-6">
+      {/* Pending Payments Confirmation Alert */}
+      <PendingPaymentsAlertCard
+        count={data.pending_payments_count}
+        totalAmount={data.pending_payments_amount}
+      />
 
       {/* Top 4 KPI Cards (Pure Academic & Operational - NO REVENUE) */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -131,6 +138,12 @@ export const OwnerDashboardView: React.FC<OwnerDashboardViewProps> = ({ data }) 
           </CardContent>
         </Card>
       </div>
+
+      {/* Cash Flow Report Chart */}
+      <CashFlowTrendChart
+        trend={data.cash_flow_trend}
+        summary={data.cash_flow_summary}
+      />
 
       {/* Charts Section */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">

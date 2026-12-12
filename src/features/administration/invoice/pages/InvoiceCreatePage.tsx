@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/sweet-alert";
 import { showSuccessToast, showErrorToast } from "@/components/ui/toast";
 import { useHasPermission } from "@/hooks/useHasPermission";
-import { NoPermission } from "@/components/ui/no-permission";
+import NotAuthorized from "@/features/NotAuthorized";
 import { usePageTitle } from "@/hooks/usePageTitle";
 
 export default function InvoiceCreatePage() {
@@ -35,6 +35,8 @@ export default function InvoiceCreatePage() {
         program_id: formData.program_id || null,
         title: formData.title,
         billing_period: formData.billing_period || null,
+        period_months: formData.period_months || 1,
+        installment_count: formData.installment_count || null,
         amount: formData.amount,
         discount: formData.discount || 0,
         due_date: formData.due_date,
@@ -67,7 +69,7 @@ export default function InvoiceCreatePage() {
 
   if (!canCreate) {
     return (
-      <NoPermission description="Anda tidak memiliki izin untuk membuat tagihan baru." />
+      <NotAuthorized description="Anda tidak memiliki izin untuk membuat tagihan baru." />
     );
   }
 

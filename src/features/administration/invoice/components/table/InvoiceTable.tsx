@@ -22,6 +22,7 @@ import { getInvoiceColumns } from "./columns";
 import type { PaginatedMeta } from "@/types/paginate.type";
 import { useHasPermission } from "@/hooks/useHasPermission";
 import { MonthPicker } from "@/components/ui/month-picker";
+import { formatRupiah } from "@/lib/format-price";
 import {
   Combobox,
   ComboboxInput,
@@ -56,13 +57,15 @@ interface InvoiceTableProps {
   onBillingPeriodFilterChange?: (period: string) => void;
 }
 
-const formatRupiah = (val: number = 0) => {
-  return new Intl.NumberFormat("id-ID", {
-    style: "currency",
-    currency: "IDR",
-    minimumFractionDigits: 0,
-  }).format(val);
-};
+const INVOICE_STATUS_OPTIONS: { value: InvoiceStatus | "all"; label: string }[] = [
+  { value: "all", label: "Semua Status" },
+  { value: "unpaid", label: "Belum Bayar" },
+  { value: "partial", label: "Dicicil" },
+  { value: "pending", label: "Menunggu Verifikasi" },
+  { value: "paid", label: "Lunas" },
+  { value: "overdue", label: "Jatuh Tempo" },
+  { value: "cancelled", label: "Dibatalkan" },
+];
 
 export function InvoiceTable({
   data,
@@ -224,7 +227,7 @@ export function InvoiceTable({
                     className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-[13px] font-semibold text-white shadow-xs transition-all hover:bg-blue-500 active:scale-[0.98] cursor-pointer"
                   >
                     <Plus className="h-4 w-4" />
-                    <span>Buat Tagihan</span>
+                    <span>Tagihan</span>
                   </button>
                 )}
               </div>
@@ -246,26 +249,10 @@ export function InvoiceTable({
                 <Filter className="h-4 w-4 text-slate-400 shrink-0" />
                 <div className="w-48">
                   <Combobox<{ value: InvoiceStatus | "all"; label: string }>
-                    items={[
-                      { value: "all", label: "Semua Status" },
-                      { value: "unpaid", label: "Belum Bayar" },
-                      { value: "pending", label: "Menunggu Verifikasi" },
-                      { value: "paid", label: "Lunas" },
-                      { value: "overdue", label: "Jatuh Tempo" },
-                      { value: "cancelled", label: "Dibatalkan" },
-                    ]}
+                    items={INVOICE_STATUS_OPTIONS}
                     value={
-                      [
-                        { value: "all" as const, label: "Semua Status" },
-                        { value: "unpaid" as const, label: "Belum Bayar" },
-                        { value: "pending" as const, label: "Menunggu Verifikasi" },
-                        { value: "paid" as const, label: "Lunas" },
-                        { value: "overdue" as const, label: "Jatuh Tempo" },
-                        { value: "cancelled" as const, label: "Dibatalkan" },
-                      ].find((o) => o.value === statusFilter) ?? {
-                        value: "all" as const,
-                        label: "Semua Status",
-                      }
+                      INVOICE_STATUS_OPTIONS.find((o) => o.value === statusFilter) ??
+                      INVOICE_STATUS_OPTIONS[0]
                     }
                     onValueChange={(item) =>
                       onStatusFilterChange?.(item?.value ?? "all")
@@ -280,14 +267,7 @@ export function InvoiceTable({
                     <ComboboxContent>
                       <ComboboxList>
                         <ComboboxEmpty>Status tidak ditemukan.</ComboboxEmpty>
-                        {[
-                          { value: "all" as const, label: "Semua Status" },
-                          { value: "unpaid" as const, label: "Belum Bayar" },
-                          { value: "pending" as const, label: "Menunggu Verifikasi" },
-                          { value: "paid" as const, label: "Lunas" },
-                          { value: "overdue" as const, label: "Jatuh Tempo" },
-                          { value: "cancelled" as const, label: "Dibatalkan" },
-                        ].map((opt) => (
+                        {INVOICE_STATUS_OPTIONS.map((opt) => (
                           <ComboboxItem key={opt.value} value={opt}>
                             {opt.label}
                           </ComboboxItem>

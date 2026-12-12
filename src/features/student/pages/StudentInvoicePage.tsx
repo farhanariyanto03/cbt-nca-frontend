@@ -7,68 +7,57 @@ import {
   CheckCircle2,
   AlertCircle,
   Calendar,
+  ChevronLeft,
   ChevronRight,
   ShieldCheck,
   Search,
   XCircle,
+  Filter,
 } from "lucide-react";
 import { useInvoices, useInvoiceStats } from "@/features/administration/invoice/hooks/useInvoices";
-import type { Invoice, Payment } from "@/features/administration/invoice/types/invoice.types";
+import type { Invoice, InvoiceStatus, Payment } from "@/features/administration/invoice/types/invoice.types";
 import { StudentPaymentModal } from "../components/invoice/StudentPaymentModal";
 import { usePageTitle } from "@/hooks/usePageTitle";
+import { useDebounce } from "@/hooks/useDebounce";
+import { InvoiceStatusBadge } from "@/components/ui/status-badge";
+import { formatRupiah } from "@/lib/format-price";
+import { formatDate, formatDateTime } from "@/lib/format-date";
+import {
+  Combobox,
+  ComboboxInput,
+  ComboboxContent,
+  ComboboxList,
+  ComboboxEmpty,
+  ComboboxItem,
+} from "@/components/ui/combobox";
 
-const formatRupiah = (val: number = 0) => {
-  return new Intl.NumberFormat("id-ID", {
-    style: "currency",
-    currency: "IDR",
-    minimumFractionDigits: 0,
-  }).format(val);
-};
-
-const formatDateTime = (dateStr?: string | null): string => {
-  if (!dateStr) return "-";
-  try {
-    const d = new Date(dateStr);
-    if (isNaN(d.getTime())) return dateStr;
-    return new Intl.DateTimeFormat("id-ID", {
-      day: "2-digit",
-      month: "short",
-      year: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-      hour12: false,
-    }).format(d) + " WIB";
-  } catch {
-    return dateStr;
-  }
-};
-
-const formatDate = (dateStr?: string | null): string => {
-  if (!dateStr) return "-";
-  try {
-    const d = new Date(dateStr);
-    if (isNaN(d.getTime())) return dateStr;
-    return new Intl.DateTimeFormat("id-ID", {
-      day: "2-digit",
-      month: "short",
-      year: "numeric",
-    }).format(d);
-  } catch {
-    return dateStr;
-  }
-};
+const INVOICE_STATUS_OPTIONS: { value: InvoiceStatus | "all"; label: string }[] = [
+  { value: "all", label: "Semua Status" },
+  { value: "unpaid", label: "Belum Lunas" },
+  { value: "partial", label: "Dicicil" },
+  { value: "pending", label: "Menunggu Verifikasi" },
+  { value: "paid", label: "Lunas" },
+  { value: "overdue", label: "Jatuh Tempo" },
+  { value: "cancelled", label: "Dibatalkan" },
+];
 
 export default function StudentInvoicePage() {
   usePageTitle("Tagihan Saya");
   const navigate = useNavigate();
 
-  const [activeTab, setActiveTab] = useState<"all" | "unpaid" | "pending" | "paid">("all");
+  const [activeTab, setActiveTab] = useState<InvoiceStatus | "all">("all");
   const [searchQuery, setSearchQuery] = useState("");
+  const debouncedSearch = useDebounce(searchQuery, 400);
+  const [page, setPage] = useState(1);
+  const perPage = 10;
   const [selectedInvoiceForPayment, setSelectedInvoiceForPayment] = useState<Invoice | null>(null);
 
   // Queries
   const { data: apiResponse, isLoading, refetch } = useInvoices({
-    all: true,
+    page,
+    per_page: perPage,
+    search: debouncedSearch || undefined,
+    status: activeTab === "all" ? undefined : activeTab,
   });
   const { data: statsResponse } = useInvoiceStats();
 
@@ -79,32 +68,9 @@ export default function StudentInvoicePage() {
     return [];
   }, [apiResponse]);
 
+  const meta = apiResponse?.meta;
   const stats = statsResponse?.data;
-
-  // Filter invoices based on tab and search
-  const filteredInvoices: Invoice[] = useMemo(() => {
-    return allInvoices.filter((inv: Invoice) => {
-      // Tab filter
-      if (activeTab === "unpaid") {
-        if (inv.status !== "unpaid" && inv.status !== "overdue") return false;
-      } else if (activeTab === "pending") {
-        if (inv.status !== "pending") return false;
-      } else if (activeTab === "paid") {
-        if (inv.status !== "paid") return false;
-      }
-
-      // Search filter
-      if (searchQuery.trim()) {
-        const q = searchQuery.toLowerCase();
-        const matchNumber = inv.invoice_number?.toLowerCase().includes(q);
-        const matchTitle = inv.title?.toLowerCase().includes(q);
-        const matchPeriod = inv.billing_period?.toLowerCase().includes(q);
-        if (!matchNumber && !matchTitle && !matchPeriod) return false;
-      }
-
-      return true;
-    });
-  }, [allInvoices, activeTab, searchQuery]);
+  const filteredInvoices: Invoice[] = allInvoices;
 
   return (
     <div className="mx-auto max-w-6xl space-y-6 pb-12">
@@ -164,7 +130,7 @@ export default function StudentInvoicePage() {
               {formatRupiah(stats?.total_amount_unpaid || 0)}
             </div>
             <p className="mt-1 text-xs text-rose-500 font-medium">
-              {(stats?.unpaid_count || 0) + (stats?.overdue_count || 0)} tagihan belum lunas
+              {(stats?.unpaid_count || 0) + (stats?.partial_count || 0) + (stats?.overdue_count || 0)} tagihan belum lunas
             </p>
           </div>
         </div>
@@ -222,58 +188,56 @@ export default function StudentInvoicePage() {
         </div>
       </div>
 
-      {/* Filter Tabs & Search Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        {/* Navigation Tabs */}
-        <div className="flex w-full sm:w-auto overflow-x-auto no-scrollbar rounded-2xl bg-slate-100 dark:bg-slate-800 p-1 gap-1">
-          <button
-            onClick={() => setActiveTab("all")}
-            className={`whitespace-nowrap shrink-0 rounded-xl px-3.5 sm:px-4 py-2 text-xs font-semibold transition-all cursor-pointer ${activeTab === "all"
-                ? "bg-white text-blue-700 shadow-xs dark:bg-slate-900 dark:text-blue-400"
-                : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200"
-              }`}
-          >
-            Semua ({allInvoices.length})
-          </button>
-          <button
-            onClick={() => setActiveTab("unpaid")}
-            className={`whitespace-nowrap shrink-0 rounded-xl px-3.5 sm:px-4 py-2 text-xs font-semibold transition-all cursor-pointer ${activeTab === "unpaid"
-                ? "bg-white text-rose-700 shadow-xs dark:bg-slate-900 dark:text-rose-400"
-                : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200"
-              }`}
-          >
-            Perlu Dibayar
-          </button>
-          <button
-            onClick={() => setActiveTab("pending")}
-            className={`whitespace-nowrap shrink-0 rounded-xl px-3.5 sm:px-4 py-2 text-xs font-semibold transition-all cursor-pointer ${activeTab === "pending"
-                ? "bg-white text-amber-700 shadow-xs dark:bg-slate-900 dark:text-amber-400"
-                : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200"
-              }`}
-          >
-            Menunggu Verifikasi
-          </button>
-          <button
-            onClick={() => setActiveTab("paid")}
-            className={`whitespace-nowrap shrink-0 rounded-xl px-3.5 sm:px-4 py-2 text-xs font-semibold transition-all cursor-pointer ${activeTab === "paid"
-                ? "bg-white text-emerald-700 shadow-xs dark:bg-slate-900 dark:text-emerald-400"
-                : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200"
-              }`}
-          >
-            Lunas
-          </button>
-        </div>
-
-        {/* Search input */}
-        <div className="relative w-full sm:w-64">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+      {/* Search Bar & Status Filter */}
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+        {/* Search input (Left - Stretched) */}
+        <div className="relative flex-1">
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
           <input
             type="text"
-            placeholder="Cari tagihan..."
+            placeholder="Cari no invoice atau keterangan tagihan..."
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="h-10 w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 pl-9 pr-3 text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-blue-500"
+            onChange={(e) => {
+              setSearchQuery(e.target.value);
+              setPage(1);
+            }}
+            className="h-10 w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 pl-10 pr-3 text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-blue-500"
           />
+        </div>
+
+        {/* Status Combobox (Right) */}
+        <div className="flex items-center gap-2 w-full sm:w-60 shrink-0">
+          <Filter className="h-4 w-4 text-slate-400 shrink-0 hidden sm:block" />
+          <div className="w-full">
+            <Combobox<{ value: InvoiceStatus | "all"; label: string }>
+              items={INVOICE_STATUS_OPTIONS}
+              value={
+                INVOICE_STATUS_OPTIONS.find((o) => o.value === activeTab) ??
+                INVOICE_STATUS_OPTIONS[0]
+              }
+              onValueChange={(item) => {
+                setActiveTab(item?.value ?? "all");
+                setPage(1);
+              }}
+              itemToStringLabel={(item) => item?.label ?? ""}
+              itemToStringValue={(item) => item?.value ?? ""}
+            >
+              <ComboboxInput
+                placeholder="Semua Status"
+                showClear={activeTab !== "all"}
+              />
+              <ComboboxContent>
+                <ComboboxList>
+                  <ComboboxEmpty>Status tidak ditemukan.</ComboboxEmpty>
+                  {INVOICE_STATUS_OPTIONS.map((opt) => (
+                    <ComboboxItem key={opt.value} value={opt}>
+                      {opt.label}
+                    </ComboboxItem>
+                  ))}
+                </ComboboxList>
+              </ComboboxContent>
+            </Combobox>
+          </div>
         </div>
       </div>
 
@@ -302,7 +266,10 @@ export default function StudentInvoicePage() {
       ) : (
         <div className="space-y-4">
           {filteredInvoices.map((inv: Invoice) => {
-            const isUnpaid = inv.status === "unpaid" || inv.status === "overdue";
+            const isUnpaid =
+              inv.status === "unpaid" ||
+              inv.status === "partial" ||
+              inv.status === "overdue";
             const isPending = inv.status === "pending";
             const isPaid = inv.status === "paid";
 
@@ -326,6 +293,12 @@ export default function StudentInvoicePage() {
                         <span className="font-mono text-xs font-bold text-slate-900 dark:text-slate-100">
                           {inv.invoice_number}
                         </span>
+                        <InvoiceStatusBadge status={inv.status} />
+                        {inv.installment_count && !isPaid && (
+                          <span className="inline-flex items-center rounded-md bg-sky-50 text-sky-700 dark:bg-sky-950/60 dark:text-sky-400 px-2 py-0.5 text-[11px] font-medium">
+                            Maks. {inv.installment_count}x cicilan
+                          </span>
+                        )}
                         {inv.billing_period && (
                           <span className="rounded-md bg-slate-100 dark:bg-slate-800 px-2 py-0.5 text-[11px] font-medium text-slate-600 dark:text-slate-400">
                             Periode {inv.billing_period}
@@ -394,12 +367,23 @@ export default function StudentInvoicePage() {
                   <div className="flex flex-col sm:flex-row lg:flex-col items-stretch sm:items-center lg:items-end justify-between border-t lg:border-t-0 pt-4 lg:pt-0 border-slate-100 dark:border-slate-800 gap-3.5">
                     <div className="flex items-center justify-between sm:block text-left lg:text-right">
                       <span className="block text-[11px] uppercase tracking-wider text-slate-400 font-medium">
-                        Total Tagihan
+                        {Number(inv.paid_amount ?? 0) > 0 && !isPaid
+                          ? "Sisa Tagihan"
+                          : "Total Tagihan"}
                       </span>
                       <div>
                         <span className="text-xl font-extrabold text-slate-900 dark:text-slate-100">
-                          {formatRupiah(inv.total_amount)}
+                          {formatRupiah(
+                            Number(inv.paid_amount ?? 0) > 0 && !isPaid
+                              ? (inv.remaining_amount ?? inv.total_amount)
+                              : inv.total_amount
+                          )}
                         </span>
+                        {Number(inv.paid_amount ?? 0) > 0 && !isPaid && (
+                          <span className="block text-[11px] text-sky-600 dark:text-sky-400 font-medium">
+                            Sudah dibayar {formatRupiah(inv.paid_amount ?? 0)}
+                          </span>
+                        )}
                         {inv.discount > 0 && (
                           <span className="block text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">
                             Diskon {formatRupiah(inv.discount)}
@@ -468,6 +452,53 @@ export default function StudentInvoicePage() {
               </div>
             );
           })}
+        </div>
+      )}
+
+      {/* Pagination */}
+      {!isLoading && meta && meta.total > 0 && (
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-3 text-xs text-slate-500 dark:text-slate-400">
+          <div>
+            Menampilkan{" "}
+            <strong className="font-semibold text-slate-800 dark:text-slate-200">
+              {(meta.current_page - 1) * meta.per_page + 1}
+            </strong>
+            {" - "}
+            <strong className="font-semibold text-slate-800 dark:text-slate-200">
+              {Math.min(meta.current_page * meta.per_page, meta.total)}
+            </strong>{" "}
+            dari{" "}
+            <strong className="font-semibold text-slate-800 dark:text-slate-200">
+              {meta.total}
+            </strong>{" "}
+            tagihan
+          </div>
+
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              disabled={meta.current_page <= 1}
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
+              className="inline-flex h-8 items-center gap-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
+            >
+              <ChevronLeft className="h-3.5 w-3.5" />
+              <span>Sebelumnya</span>
+            </button>
+
+            <span className="px-2.5 font-semibold text-slate-700 dark:text-slate-200">
+              Halaman {meta.current_page} / {meta.last_page}
+            </span>
+
+            <button
+              type="button"
+              disabled={meta.current_page >= meta.last_page}
+              onClick={() => setPage((p) => Math.min(meta.last_page, p + 1))}
+              className="inline-flex h-8 items-center gap-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
+            >
+              <span>Berikutnya</span>
+              <ChevronRight className="h-3.5 w-3.5" />
+            </button>
+          </div>
         </div>
       )}
 

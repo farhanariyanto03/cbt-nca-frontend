@@ -13,7 +13,7 @@ import {
   showErrorToast,
 } from "@/components/ui/sweet-alert";
 import { useHasPermission } from "@/hooks/useHasPermission";
-import { NoPermission } from "@/components/ui/no-permission";
+import NotAuthorized from "@/features/NotAuthorized";
 import { usePageTitle } from "@/hooks/usePageTitle";
 
 export default function TeachingScheduleUpdatePage() {
@@ -57,7 +57,7 @@ export default function TeachingScheduleUpdatePage() {
 
   if (!canUpdate) {
     return (
-      <NoPermission description="Anda tidak memiliki izin untuk mengubah jadwal mengajar ini." />
+      <NotAuthorized description="Anda tidak memiliki izin untuk mengubah jadwal mengajar ini." />
     );
   }
 
@@ -87,7 +87,7 @@ export default function TeachingScheduleUpdatePage() {
 
   if (schedule.status === "completed") {
     return (
-      <NoPermission description="Jadwal mengajar ini telah selesai (completed) dan tidak dapat diubah lagi." />
+      <NotAuthorized description="Jadwal mengajar ini telah selesai (completed) dan tidak dapat diubah lagi." />
     );
   }
 

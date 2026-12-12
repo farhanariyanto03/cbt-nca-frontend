@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button";
 import { PayrollStatusBadge } from "@/components/ui/status-badge";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { useHasPermission } from "@/hooks/useHasPermission";
-import { NoPermission } from "@/components/ui/no-permission";
+import NotAuthorized from "@/features/NotAuthorized";
 import { usePayrollById, useDeletePayroll } from "../hooks/usePayrolls";
 import { PayPayrollModal } from "../components/modal/PayPayrollModal";
 import { openPayrollProof } from "../services/payroll.service";
@@ -132,7 +132,7 @@ export default function PayrollDetailPage() {
   };
 
   if (!canShow) {
-    return <NoPermission description="Anda tidak memiliki izin untuk melihat detail gaji tentor." />;
+    return <NotAuthorized description="Anda tidak memiliki izin untuk melihat detail gaji tentor." />;
   }
 
   if (isLoading) {

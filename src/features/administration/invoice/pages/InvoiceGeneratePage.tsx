@@ -20,7 +20,7 @@ import type { Program } from "@/features/master-data/programs/types/program.type
 import { showConfirmation, showErrorAlert } from "@/components/ui/sweet-alert";
 import { showSuccessToast } from "@/components/ui/toast";
 import { useHasPermission } from "@/hooks/useHasPermission";
-import { NoPermission } from "@/components/ui/no-permission";
+import NotAuthorized from "@/features/NotAuthorized";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { MonthPicker } from "@/components/ui/month-picker";
 import { DatePickerInput } from "@/components/ui/date-picker";
@@ -135,7 +135,7 @@ export default function InvoiceGeneratePage() {
 
   if (!canGenerate) {
     return (
-      <NoPermission description="Anda tidak memiliki izin untuk melakukan generate tagihan massal." />
+      <NotAuthorized description="Anda tidak memiliki izin untuk melakukan generate tagihan massal." />
     );
   }
 
@@ -326,7 +326,7 @@ export default function InvoiceGeneratePage() {
               <Button
                 type="submit"
                 disabled={generateMutation.isPending}
-                className="h-10 gap-2 rounded-xl text-white bg-linear-to-r from-blue-500 to-indigo-500 px-5 text-[13px] font-semibold shadow-[0_4px_12px_rgba(59,130,246,0.35)] hover:brightness-105 active:scale-[0.98] disabled:opacity-70 cursor-pointer"
+                className="h-10 gap-2 rounded-xl text-white bg-linear-to-r from-blue-500 to-blue-600 px-5 text-[13px] font-semibold shadow-[0_4px_12px_rgba(59,130,246,0.35)] hover:brightness-105 active:scale-[0.98] disabled:opacity-70 cursor-pointer"
               >
                 {generateMutation.isPending ? (
                   <>

@@ -92,7 +92,7 @@ export function StudentDashboardPage() {
 
   // Fetch student invoices
   const { data: invoicesResponse } = useInvoices({
-    all: true,
+    per_page: 20,
   });
 
   const invoices = useMemo(() => {

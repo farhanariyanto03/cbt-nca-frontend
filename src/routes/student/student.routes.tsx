@@ -1,6 +1,7 @@
 import { lazy, Suspense } from "react";
 import type { RouteObject } from "react-router-dom";
 import { Navigate } from "react-router-dom";
+import NotFound from "@/features/NotFound";
 
 // Lazy-loaded Student Pages
 const StudentDashboardPage = lazy(
@@ -184,5 +185,9 @@ export const studentRoutes: RouteObject[] = [
         <StudentInvoiceDetailPage />
       </Suspense>
     ),
+  },
+  {
+    path: "*",
+    element: <NotFound />,
   },
 ];

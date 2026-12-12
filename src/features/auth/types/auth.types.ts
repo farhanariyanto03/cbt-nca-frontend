@@ -11,6 +11,7 @@ export interface AuthUser {
   profile?: Profile | null;
   role?: Role | string | null;
   permissions?: string[];
+  has_overdue_invoice?: boolean;
   created_at?: string;
   updated_at?: string;
 }

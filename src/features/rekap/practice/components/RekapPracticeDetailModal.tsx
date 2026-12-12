@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/dialog";
 import { PRACTICE_DIFFICULTY_META } from "@/features/student/types/practice.types";
 import { useRekapPracticeDetail } from "../hooks/useRekapPractice";
+import { formatDateTime as formatDate } from "@/lib/format-date";
 
 interface RekapPracticeDetailModalProps {
   practiceId: string | null;
@@ -35,21 +36,6 @@ export function RekapPracticeDetailModal({
   const diffMeta = detail
     ? PRACTICE_DIFFICULTY_META[detail.difficulty] || PRACTICE_DIFFICULTY_META.easy
     : PRACTICE_DIFFICULTY_META.easy;
-
-  const formatDate = (val?: string | null) => {
-    if (!val) return "-";
-    try {
-      return new Intl.DateTimeFormat("id-ID", {
-        day: "numeric",
-        month: "short",
-        year: "numeric",
-        hour: "2-digit",
-        minute: "2-digit",
-      }).format(new Date(val));
-    } catch {
-      return val;
-    }
-  };
 
   return (
     <Dialog open={Boolean(practiceId)} onOpenChange={(open) => !open && onClose()}>

@@ -4,7 +4,8 @@ import AuthLayout from "@/layouts/AuthLayout";
 import StudentLayout from "@/layouts/StudentLayout";
 import ParentLayout from "@/layouts/ParentLayout";
 import LoginPage from "@/features/Login";
-import UnderConstruction from "@/features/UnderConstruction";
+import NotFound from "@/features/NotFound";
+import NotAuthorized from "@/features/NotAuthorized";
 
 import { dashboardRoutes } from "./dashboard.routes";
 import { masterDataRoutes } from "./master-data/master-data.routes";
@@ -45,8 +46,12 @@ export const router = createBrowserRouter([
       ...operasionalRoutes,
       ...rekapRoutes,
       {
+        path: "403",
+        element: <NotAuthorized />,
+      },
+      {
         path: "*",
-        element: <UnderConstruction title="Halaman Tidak Ditemukan" />,
+        element: <NotFound />,
       },
     ],
   },
@@ -63,7 +68,11 @@ export const router = createBrowserRouter([
     children: parentRoutes,
   },
   {
+    path: "/403",
+    element: <NotAuthorized />,
+  },
+  {
     path: "*",
-    element: <Navigate to="/dashboard" replace />,
+    element: <NotFound />,
   },
 ]);

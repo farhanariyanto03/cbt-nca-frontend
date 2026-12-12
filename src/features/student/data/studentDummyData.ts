@@ -8,7 +8,7 @@ export const DUMMY_MODULS: StudentModul[] = [
     category: "Sains & Teknologi",
     instructor: "Drs. Bambang Hariyanto, M.Pd",
     description: "Kajian mendalam mengenai limit fungsi trigonometri, turunan fungsi trigonometri, dan aplikasi kalkulus diferensial.",
-    gradient: "from-blue-600 to-indigo-700",
+    gradient: "from-blue-600 to-blue-700",
     totalExams: 4,
     activeExams: 2,
     completedExams: 1,

@@ -2,21 +2,7 @@ import type { ColumnDef } from "@tanstack/react-table";
 import { Clock, Eye, Star, User } from "lucide-react";
 import { PRACTICE_DIFFICULTY_META } from "@/features/student/types/practice.types";
 import type { RekapPracticeItem } from "../../types/parent.types";
-
-const formatDate = (val?: string | null) => {
-  if (!val) return "-";
-  try {
-    return new Intl.DateTimeFormat("id-ID", {
-      day: "numeric",
-      month: "short",
-      year: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-    }).format(new Date(val));
-  } catch {
-    return val;
-  }
-};
+import { formatDateTime as formatDate } from "@/lib/format-date";
 
 interface GetParentPracticeColumnsParams {
   pageIndex: number;
