@@ -19,7 +19,7 @@ export function DashboardLayout() {
     const handleStorageChange = (e: StorageEvent) => {
       if (e.key === "user" && !e.newValue) {
         logout();
-        navigate("/login", { replace: true });
+        navigate("/", { replace: true });
       }
     };
 
@@ -28,7 +28,7 @@ export function DashboardLayout() {
   }, [logout, navigate]);
 
   if (!isAuthenticated) {
-    return <Navigate to="/login" replace />;
+    return <Navigate to="/" replace />;
   }
 
   // Student & Parent tidak boleh masuk layout admin

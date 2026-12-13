@@ -29,9 +29,10 @@ api.interceptors.response.use(
       // Hindari looping redirect jika sudah di halaman login
       if (
         typeof window !== "undefined" &&
+        window.location.pathname !== "/" &&
         !window.location.pathname.includes("/login")
       ) {
-        window.location.href = "/login";
+        window.location.href = "/";
       }
     }
     return Promise.reject(error);

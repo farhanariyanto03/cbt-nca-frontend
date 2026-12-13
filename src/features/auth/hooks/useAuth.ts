@@ -85,7 +85,7 @@ export function useLogout() {
       logout();
       queryClient.clear();
       showSuccessToast("Anda telah berhasil keluar dari sesi.");
-      navigate("/login", { replace: true });
+      navigate("/", { replace: true });
     },
   });
 }

@@ -13,7 +13,7 @@ export function ParentLayout() {
 
   // Tidak login → ke halaman login
   if (!isAuthenticated) {
-    return <Navigate to="/login" replace />;
+    return <Navigate to="/" replace />;
   }
 
   // Bukan parent → ke dashboard masing-masing

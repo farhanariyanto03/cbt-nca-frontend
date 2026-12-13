@@ -18,15 +18,15 @@ import { administrationRoutes } from "./administration/administration.routes";
 
 export const router = createBrowserRouter([
   {
-    path: "/",
-    element: <Navigate to="/dashboard" replace />,
-  },
-  {
     element: <AuthLayout />,
     children: [
       {
-        path: "login",
+        path: "/",
         element: <LoginPage />,
+      },
+      {
+        path: "login",
+        element: <Navigate to="/" replace />,
       },
     ],
   },
@@ -35,10 +35,6 @@ export const router = createBrowserRouter([
     path: "/",
     element: <DashboardLayout />,
     children: [
-      {
-        path: "",
-        element: <Navigate to="dashboard" replace />,
-      },
       ...dashboardRoutes,
       ...userProfileRoutes,
       ...administrationRoutes,

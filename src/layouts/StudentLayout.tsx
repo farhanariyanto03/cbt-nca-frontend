@@ -22,7 +22,7 @@ export function StudentLayout() {
 
   // Tidak login → ke halaman login
   if (!isAuthenticated) {
-    return <Navigate to="/login" replace />;
+    return <Navigate to="/" replace />;
   }
 
   // Bukan student → ke dashboard masing-masing
