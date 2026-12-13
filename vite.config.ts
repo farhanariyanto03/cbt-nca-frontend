@@ -1,7 +1,9 @@
-import path from "path"
-import tailwindcss from "@tailwindcss/vite"
-import react from "@vitejs/plugin-react"
-import { defineConfig } from "vite"
+import path from "path";
+import tailwindcss from "@tailwindcss/vite";
+import react from "@vitejs/plugin-react";
+import { defineConfig } from "vite";
+
+const API_PROXY_TARGET = "https://api.bimbelnca.com";
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -11,4 +13,23 @@ export default defineConfig({
       "@": path.resolve(__dirname, "./src"),
     },
   },
-})
+  server: {
+    allowedHosts: true,
+    host: true,
+    port: 5173,
+    proxy: {
+      "/api": {
+        target: API_PROXY_TARGET,
+        changeOrigin: true,
+        secure: false,
+        cookieDomainRewrite: "",
+      },
+      "/sanctum": {
+        target: API_PROXY_TARGET,
+        changeOrigin: true,
+        secure: false,
+        cookieDomainRewrite: "",
+      },
+    },
+  },
+});

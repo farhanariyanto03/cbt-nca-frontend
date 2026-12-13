@@ -1,0 +1,46 @@
+name: Deploy Frontend React to Sharedhosting
+
+on:
+  push:
+    branches:
+      - master # Ganti ke 'main' jika branch utama repo Frontend kamu bernama main
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      # 1. Mengambil source code terbaru dari repository
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+
+      # 2. Menyiapkan Node.js
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      # 3. Menginstal library frontend
+      - name: Install Dependencies
+        run: npm ci
+
+      # 4. Build aplikasi React (Vite) menjadi file statis produksi di folder dist/
+      - name: Build Production Bundle
+        run: npm run build
+        env:
+          VITE_API_URL: ${{ secrets.VITE_API_URL }}
+
+      # 5. Mengunggah isi folder dist/ ke /home/bimj5897/public_html/cbt.bimbelnca.com via FTPS
+      - name: Sync Build Files via FTPS
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          security: loose
+          max-connections: 1
+          local-dir: ./dist/
+          server-dir: ./

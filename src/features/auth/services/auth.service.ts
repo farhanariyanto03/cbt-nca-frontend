@@ -1,4 +1,4 @@
-import { api, API_ROOT_URL } from "@/lib/axios";
+import { api } from "@/lib/axios";
 import type {
   LoginPayload,
   LoginResponseData,
@@ -6,11 +6,10 @@ import type {
   AuthUser,
 } from "../types/auth.types";
 
-// POST /login (fetch CSRF cookie first for Sanctum HttpOnly session auth)
+// POST /login (Laravel sets HttpOnly session & XSRF-TOKEN cookies on login response)
 export const login = async (
   payload: LoginPayload
 ): Promise<AuthApiResponse<LoginResponseData>> => {
-  await api.get("sanctum/csrf-cookie", { baseURL: API_ROOT_URL });
   const response = await api.post("/login", payload);
   return response.data;
 };
