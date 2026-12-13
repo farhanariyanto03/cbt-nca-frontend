@@ -39,11 +39,17 @@ export default function LoginPage() {
 
   const isLoading = isSubmitting || loginMutation.isPending;
 
-  const apiError = loginMutation.error
-    ? ((loginMutation.error as any)?.response?.data?.message ||
-      (loginMutation.error as any)?.message ||
-      "Email atau password yang Anda masukkan salah. Silakan periksa kembali.")
-    : null;
+  const errorData = (loginMutation.error as any)?.response?.data;
+  const isAlreadyLoggedInPrompt =
+    (loginMutation.error as any)?.response?.status === 409 &&
+    (errorData?.requires_force || errorData?.code === "ALREADY_LOGGED_IN");
+
+  const apiError =
+    loginMutation.error && !isAlreadyLoggedInPrompt
+      ? errorData?.message ||
+        (loginMutation.error as any)?.message ||
+        "Email atau password yang Anda masukkan salah. Silakan periksa kembali."
+      : null;
 
   return (
     <div

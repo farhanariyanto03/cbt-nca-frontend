@@ -3,7 +3,11 @@ import { useNavigate } from "react-router-dom";
 import { login as loginApi, logout as logoutApi, getMe as getMeApi } from "../services/auth.service";
 import { useAuthStore } from "@/store/auth.store";
 import type { LoginPayload, AuthUser } from "../types/auth.types";
-import { showSuccessToast, showErrorToast } from "@/components/ui/sweet-alert";
+import {
+  showSuccessToast,
+  showErrorToast,
+  showConfirmation,
+} from "@/components/ui/sweet-alert";
 
 export const AUTH_QUERY_KEY = ["auth", "me"];
 
@@ -12,7 +16,7 @@ export function useLogin() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
-  return useMutation({
+  const mutation = useMutation({
     mutationFn: (payload: LoginPayload) => loginApi(payload),
     onSuccess: (response, variables) => {
       // Handle various response token formats flexibly
@@ -62,15 +66,36 @@ export function useLogin() {
       queryClient.invalidateQueries({ queryKey: AUTH_QUERY_KEY });
       navigate(redirectPath, { replace: true });
     },
-    onError: (error: any) => {
+    onError: async (error: any, variables) => {
+      const data = error?.response?.data;
+      if (
+        error?.response?.status === 409 &&
+        (data?.requires_force || data?.code === "ALREADY_LOGGED_IN") &&
+        !variables.force
+      ) {
+        const result = await showConfirmation(
+          "Akun Sedang Aktif",
+          "Akun ini sedang login di perangkat lain. Tetap masuk dan keluarkan sesi sebelumnya?",
+          "Ya, Tetap Masuk",
+          "Batal",
+          "warning"
+        );
+        if (result.isConfirmed) {
+          mutation.mutate({ ...variables, force: 1 });
+        }
+        return;
+      }
+
       const message =
-        error?.response?.data?.message ||
-        error?.response?.data?.error ||
+        data?.message ||
+        data?.error ||
         error?.message ||
         "Login gagal, periksa email dan password Anda.";
       showErrorToast(message);
     },
   });
+
+  return mutation;
 }
 
 export function useLogout() {

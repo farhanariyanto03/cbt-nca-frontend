@@ -20,6 +20,7 @@ export interface LoginPayload {
   email: string;
   password: string;
   remember_me?: boolean;
+  force?: boolean | 0 | 1;
 }
 
 export interface LoginResponseData {
