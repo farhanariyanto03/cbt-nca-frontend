@@ -1,11 +1,11 @@
-# Nama workflow yang akan muncul di tab "Actions" repository GitHub Frontend
-name: Deploy Frontend React to Sharedhosting
+# Nama workflow yang akan muncul di tab "Actions" repository GitHub Frontend CBT
+name: Deploy Frontend CBT to Sharedhosting
 
 # Pemicu (trigger) kapan proses CI/CD dijalankan otomatis
 on:
   push:
     branches:
-      - master # Ganti ke 'main' jika branch utama repository Frontend kamu bernama main
+      - master # Ganti ke 'main' jika branch utama repository CBT kamu bernama main
 
 jobs:
   build-and-deploy:
@@ -37,14 +37,14 @@ jobs:
           # Menyuntikkan URL API Backend dari GitHub Secrets ke dalam hasil build Vite
           VITE_API_URL: ${{ secrets.VITE_API_URL }}
 
-      # 5. Mengunggah isi folder dist/ ke direktori subdomain Frontend di cPanel Rumahweb via FTPS
+      # 5. Mengunggah isi folder dist/ ke direktori subdomain CBT di cPanel Rumahweb via FTPS
       - name: Sync Build Files via FTPS
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
-          server: ${{ secrets.FTP_SERVER }}     # Hostname FTP (misal: ftp.bimbelnca.com)
-          username: ${{ secrets.FTP_USERNAME }} # Akun FTP khusus subdomain (misal: deploy@cbt.bimbelnca.com)
-          password: ${{ secrets.FTP_PASSWORD }} # Password akun FTP dari GitHub Secrets
-          protocol: ftps                        # Menggunakan koneksi FTP terenkripsi (TLS/SSL)
-          security: loose                       # Menghindari error verifikasi sertifikat TLS pada shared hosting
-          local-dir: ./dist/                    # Folder hasil build lokal di runner GitHub yang akan diunggah
-          server-dir: ./                        # Langsung mengarah ke root folder akun FTP (/home/bimj5897/public_html/cbt.bimbelnca.com)
+          server: ${{ secrets.FTP_SERVER }}            # Isi di Secrets: ftp.bimbelnca.com
+          username: ${{ secrets.FTP_USERNAME }}        # Isi di Secrets: bimj5897
+          password: ${{ secrets.FTP_PASSWORD }}        # Isi di Secrets: password login utama cPanel kamu
+          protocol: ftps                               # Menggunakan koneksi FTP terenkripsi (TLS/SSL)
+          security: loose                              # Menghindari error verifikasi sertifikat TLS pada shared hosting
+          local-dir: ./dist/                           # Folder hasil build lokal di runner GitHub yang akan diunggah
+          server-dir: ./public_html/cbt.bimbelnca.com/ # Masuk tepat ke folder subdomain cbt.bimbelnca.com
