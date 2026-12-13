@@ -19,12 +19,12 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
           cache: 'npm'
 
       # 3. Menginstal library frontend
       - name: Install Dependencies
-        run: npm ci
+        run: npm install
 
       # 4. Build aplikasi React (Vite) menjadi file statis produksi di folder dist/
       - name: Build Production Bundle
