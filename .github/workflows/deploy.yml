@@ -37,14 +37,14 @@ jobs:
           # Menyuntikkan URL API Backend dari GitHub Secrets ke dalam hasil build Vite
           VITE_API_URL: ${{ secrets.VITE_API_URL }}
 
-      # 5. Mengunggah isi folder dist/ ke direktori subdomain CBT di cPanel Rumahweb via FTPS
-      - name: Sync Build Files via FTPS
+      # 5. Mengunggah isi folder dist/ ke direktori subdomain CBT di cPanel Rumahweb via FTP
+      - name: Sync Build Files via FTP
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
-          server: ${{ secrets.FTP_SERVER }}            # Isi di Secrets: ftp.bimbelnca.com
+          server: ${{ secrets.FTP_SERVER }}            # Isi di Secrets: IP server / ftp.bimbelnca.com (jangan pakai Cloudflare proxy)
           username: ${{ secrets.FTP_USERNAME }}        # Isi di Secrets: bimj5897
           password: ${{ secrets.FTP_PASSWORD }}        # Isi di Secrets: password login utama cPanel kamu
-          protocol: ftps                               # Menggunakan koneksi FTP terenkripsi (TLS/SSL)
-          security: loose                              # Menghindari error verifikasi sertifikat TLS pada shared hosting
+          protocol: ftp                                # FTP standar port 21 (lebih stabil di shared hosting dibanding FTPS handshake)
+          timeout: 120000                              # Naikkan timeout ke 120 detik
           local-dir: ./dist/                           # Folder hasil build lokal di runner GitHub yang akan diunggah
           server-dir: ./public_html/cbt.bimbelnca.com/ # Masuk tepat ke folder subdomain cbt.bimbelnca.com
