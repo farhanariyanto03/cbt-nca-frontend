@@ -115,9 +115,9 @@ export function SubmitJournalModal({
     const file = e.target.files?.[0];
     if (!file) return;
 
-    // Validate size (max 5MB = 5 * 1024 * 1024 bytes)
-    if (file.size > 5 * 1024 * 1024) {
-      setFileError("Ukuran file foto bukti maksimal 5MB.");
+    // Validate size (max 2MB = 2 * 1024 * 1024 bytes)
+    if (file.size > 2 * 1024 * 1024) {
+      setFileError("Ukuran foto bukti maksimal 2MB.");
       return;
     }
 
@@ -362,7 +362,7 @@ export function SubmitJournalModal({
                   Foto Bukti Mengajar {!isEditing && <span className="text-rose-500">*</span>}
                 </span>
                 <span className="text-[11px] font-normal text-slate-400">
-                  Maks. 5MB (JPG, PNG, WEBP)
+                  Maks. 2MB (JPG, PNG, WEBP)
                 </span>
               </Label>
 

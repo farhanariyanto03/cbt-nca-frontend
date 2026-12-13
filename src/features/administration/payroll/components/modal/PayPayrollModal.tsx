@@ -107,8 +107,19 @@ export function PayPayrollModal({
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
-      if (file.size > 5 * 1024 * 1024) {
-        showErrorAlert("Perhatian", "Ukuran bukti pembayaran maksimal 5MB.");
+      const allowedTypes = [
+        "image/jpeg",
+        "image/png",
+        "image/jpg",
+        "image/webp",
+        "application/pdf",
+      ];
+      if (!allowedTypes.includes(file.type)) {
+        showErrorAlert("Perhatian", "Format file harus berupa JPG, PNG, WEBP, atau PDF.");
+        return;
+      }
+      if (file.size > 2 * 1024 * 1024) {
+        showErrorAlert("Perhatian", "Ukuran bukti pembayaran maksimal 2MB.");
         return;
       }
       setProofFile(file);
@@ -313,7 +324,7 @@ export function PayPayrollModal({
                   <span>Pilih Berkas</span>
                   <input
                     type="file"
-                    accept="image/*,application/pdf"
+                    accept="image/jpeg,image/png,image/jpg,image/webp,application/pdf"
                     onChange={handleFileChange}
                     className="hidden"
                   />

@@ -18,6 +18,7 @@ import {
 
 interface PracticeLeaderboardViewProps {
   programId?: string;
+  modulId?: string;
   programName: string;
 }
 
@@ -47,11 +48,13 @@ const getAvatarGradient = (seed: string) => {
 
 export function PracticeLeaderboardView({
   programId,
+  modulId,
   programName,
 }: PracticeLeaderboardViewProps) {
   const { data: entries = [], isLoading } = usePracticeLeaderboard({
     program_id: programId,
-    limit: 50,
+    modul_id: modulId,
+    limit: 30,
   });
 
   const myEntry = entries.find((e) => e.is_me);

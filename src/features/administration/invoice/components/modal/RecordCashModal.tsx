@@ -67,6 +67,8 @@ function RecordCashForm({ invoice, onClose, onSuccess }: RecordCashFormProps) {
   const numericPaidAmount = parseRupiah(paidAmountInput);
   const studentName = invoice.profile?.name || invoice.student?.name || "Siswa";
   const isFullPayment = numericPaidAmount >= remainingAmount;
+  const isCicilanActive = numericPaidAmount === suggestedInstallmentAmount && !isFullPayment;
+  const isLunasActive = numericPaidAmount === remainingAmount;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -202,11 +204,11 @@ function RecordCashForm({ invoice, onClose, onSuccess }: RecordCashFormProps) {
               <Input
                 id="paid_amount"
                 type="text"
-                required
+                readOnly
+                tabIndex={-1}
                 value={paidAmountInput}
-                onChange={(e) => setPaidAmountInput(formatRupiahInput(e.target.value))}
                 placeholder="0"
-                className="h-11 pl-10 text-base font-bold text-slate-900 dark:text-slate-100 rounded-xl"
+                className="h-11 pl-10 text-base font-bold text-slate-900 dark:text-slate-100 rounded-xl bg-slate-50 dark:bg-slate-800/60 cursor-default focus-visible:ring-0 focus-visible:border-slate-200 dark:focus-visible:border-slate-700"
               />
             </div>
 
@@ -215,16 +217,24 @@ function RecordCashForm({ invoice, onClose, onSuccess }: RecordCashFormProps) {
                 <button
                   type="button"
                   onClick={() => setPaidAmountInput(formatRupiahInput(suggestedInstallmentAmount))}
-                  className="rounded-lg border border-sky-200 dark:border-sky-800 bg-sky-50 dark:bg-sky-950/50 px-2.5 py-1 text-[11px] font-semibold text-sky-700 dark:text-sky-300 hover:bg-sky-100 transition cursor-pointer"
+                  className={`rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition cursor-pointer ${
+                    isCicilanActive
+                      ? "border-sky-300 dark:border-sky-700 bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 ring-1 ring-sky-200 dark:ring-sky-800"
+                      : "border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-50"
+                  }`}
                 >
-                  Cicilan ({formatRupiah(suggestedInstallmentAmount)})
+                  {isCicilanActive ? "✓ " : ""}Cicilan ({formatRupiah(suggestedInstallmentAmount)})
                 </button>
                 <button
                   type="button"
                   onClick={() => setPaidAmountInput(formatRupiahInput(remainingAmount))}
-                  className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1 text-[11px] font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50 transition cursor-pointer"
+                  className={`rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition cursor-pointer ${
+                    isLunasActive
+                      ? "border-emerald-300 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 ring-1 ring-emerald-200 dark:ring-emerald-800"
+                      : "border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-50"
+                  }`}
                 >
-                  Bayar Lunas ({formatRupiah(remainingAmount)})
+                  {isLunasActive ? "✓ " : ""}Bayar Lunas ({formatRupiah(remainingAmount)})
                 </button>
               </div>
             )}

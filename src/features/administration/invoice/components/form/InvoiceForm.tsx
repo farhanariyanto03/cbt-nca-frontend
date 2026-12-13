@@ -39,6 +39,7 @@ import type { Profile } from "@/features/master-data/profile/types/profile.types
 import type { Program } from "@/features/master-data/programs/types/program.type";
 import { useProfiles } from "@/features/master-data/profile/hooks/useProfiles";
 import { usePrograms } from "@/features/master-data/programs/hooks/usePrograms";
+import { formatProgramLabel } from "@/features/master-data/programs/utils/format-program";
 
 type ComboboxOption = {
   value: string;
@@ -146,7 +147,7 @@ export function InvoiceForm({
   const globalProgramOptions: ComboboxOption[] = useMemo(() => {
     return globalPrograms.map((prog: Program) => ({
       value: prog.id,
-      label: prog.name,
+      label: formatProgramLabel(prog),
     }));
   }, [globalPrograms]);
 

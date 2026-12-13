@@ -26,6 +26,7 @@ import type {
 } from "../../types/teaching-schedule.types";
 import { useProfiles } from "@/features/master-data/profile/hooks/useProfiles";
 import { usePrograms } from "@/features/master-data/programs/hooks/usePrograms";
+import { formatProgramLabel } from "@/features/master-data/programs/utils/format-program";
 import { useModuls } from "@/features/master-data/modul/hooks/useModuls";
 import type { Profile } from "@/features/master-data/profile/types/profile.types";
 import type { Program } from "@/features/master-data/programs/types/program.type";
@@ -82,7 +83,7 @@ export function TeachingScheduleForm({
   const programOptions: ComboboxOption[] = useMemo(() => {
     return programs.map((p) => ({
       value: p.id,
-      label: p.name,
+      label: formatProgramLabel(p),
     }));
   }, [programs]);
 

@@ -26,6 +26,8 @@ export function StudentPracticeListPage() {
   const { user } = useAuthStore();
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<PracticeFilterStatus>("all");
+  const [leaderboardProgramId, setLeaderboardProgramId] = useState<string>("");
+  const [leaderboardModulId, setLeaderboardModulId] = useState<string>("all");
   const [showHistoryModal, setShowHistoryModal] = useState(false);
   const [selectedBankForModal, setSelectedBankForModal] = useState<{
     bank: StudentPracticeQuestionBank;
@@ -37,14 +39,40 @@ export function StudentPracticeListPage() {
   const questionBanks: StudentPracticeQuestionBank[] = rawQuestionBanks ?? [];
   const startPracticeMutation = useStartPractice();
 
-  const programId =
-    questionBanks.find((b: StudentPracticeQuestionBank) => b.program_id)?.program_id ||
-    user?.profile?.programs?.[0]?.id;
+  const programOptions = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const p of user?.profile?.programs ?? []) {
+      if (p.id && p.name) map.set(p.id, p.name);
+    }
+    for (const b of questionBanks) {
+      if (b.program_id && b.program_name) map.set(b.program_id, b.program_name);
+    }
+    return Array.from(map.entries()).map(([id, name]) => ({ id, name }));
+  }, [user?.profile?.programs, questionBanks]);
+
+  const activeProgramId = useMemo(() => {
+    if (leaderboardProgramId && programOptions.some((p) => p.id === leaderboardProgramId)) {
+      return leaderboardProgramId;
+    }
+    const practicedProgramId = questionBanks.find((b) => (b.completed_attempts || 0) > 0)?.program_id;
+    return practicedProgramId || programOptions[0]?.id || "";
+  }, [leaderboardProgramId, programOptions, questionBanks]);
+
+  const modulOptions = useMemo(() => {
+    return questionBanks
+      .filter((b) => !activeProgramId || b.program_id === activeProgramId)
+      .map((b) => ({ id: b.modul_id || b.id, name: b.name }));
+  }, [questionBanks, activeProgramId]);
 
   const programName =
-    questionBanks.find((b: StudentPracticeQuestionBank) => b.program_name)?.program_name ||
-    user?.profile?.programs?.[0]?.name ||
-    "Latihan Mandiri CBT";
+    programOptions.map((p) => p.name).join(" • ") || "Latihan Mandiri CBT";
+
+  const activeLeaderboardLabel = useMemo(() => {
+    if (leaderboardModulId !== "all") {
+      return modulOptions.find((m) => m.id === leaderboardModulId)?.name ?? "Modul";
+    }
+    return programOptions.find((p) => p.id === activeProgramId)?.name ?? "Program";
+  }, [activeProgramId, leaderboardModulId, programOptions, modulOptions]);
 
   // Overall Statistics
   const stats = useMemo(() => {
@@ -274,10 +302,76 @@ export function StudentPracticeListPage() {
 
       {/* Main Content: Leaderboard Tab vs Grid of Bank Soal Cards */}
       {statusFilter === "leaderboard" ? (
-        <PracticeLeaderboardView
-          programId={programId ?? undefined}
-          programName={programName}
-        />
+        <div className="space-y-4">
+          {/* Program & Modul Filter Pills untuk Leaderboard */}
+          {(programOptions.length > 1 || modulOptions.length > 1) && (
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white px-4 py-3 shadow-2xs dark:border-slate-800 dark:bg-slate-900">
+              {programOptions.length > 0 && (
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mr-1">
+                    Program:
+                  </span>
+                  {programOptions.map((prog) => (
+                    <button
+                      key={prog.id}
+                      type="button"
+                      onClick={() => {
+                        setLeaderboardProgramId(prog.id);
+                        setLeaderboardModulId("all");
+                      }}
+                      className={`rounded-xl px-3 py-1.5 text-xs font-bold transition-all cursor-pointer ${
+                        activeProgramId === prog.id
+                          ? "bg-blue-600 text-white shadow-xs"
+                          : "bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300"
+                      }`}
+                    >
+                      {prog.name}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {modulOptions.length > 1 && (
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mr-1">
+                    Modul:
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setLeaderboardModulId("all")}
+                    className={`rounded-xl px-3 py-1.5 text-xs font-bold transition-all cursor-pointer ${
+                      leaderboardModulId === "all"
+                        ? "bg-emerald-600 text-white shadow-xs"
+                        : "bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300"
+                    }`}
+                  >
+                    Semua Modul
+                  </button>
+                  {modulOptions.map((mod) => (
+                    <button
+                      key={mod.id}
+                      type="button"
+                      onClick={() => setLeaderboardModulId(mod.id)}
+                      className={`rounded-xl px-3 py-1.5 text-xs font-bold transition-all cursor-pointer ${
+                        leaderboardModulId === mod.id
+                          ? "bg-emerald-600 text-white shadow-xs"
+                          : "bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300"
+                      }`}
+                    >
+                      {mod.name}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
+          <PracticeLeaderboardView
+            programId={activeProgramId || undefined}
+            modulId={leaderboardModulId === "all" ? undefined : leaderboardModulId}
+            programName={activeLeaderboardLabel}
+          />
+        </div>
       ) : isLoading ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {Array.from({ length: 6 }).map((_, i) => (

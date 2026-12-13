@@ -22,6 +22,7 @@ import {
 } from "@/components/ui/combobox";
 import { useComboboxAnchor } from "@/components/ui/use-combobox-anchor";
 import { usePrograms } from "@/features/master-data/programs/hooks/usePrograms";
+import { formatProgramLabel } from "@/features/master-data/programs/utils/format-program";
 import { useProfiles } from "@/features/master-data/profile/hooks/useProfiles";
 import {
   createModulSchema,
@@ -120,7 +121,7 @@ export function ModulForm({
   const programItems: ComboboxOption[] = useMemo(() => {
     return programsList.map((p) => ({
       value: p.id,
-      label: p.name,
+      label: formatProgramLabel(p),
     }));
   }, [programsList]);
 

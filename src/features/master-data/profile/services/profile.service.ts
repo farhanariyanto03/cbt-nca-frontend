@@ -14,7 +14,13 @@ import type {
 export const getProfiles = async (
   params?: ProfileQueryParams
 ): Promise<PaginatedResponse<Profile>> => {
-  const response = await api.get("/profiles", { params });
+  const response = await api.get("/profiles", {
+    params: {
+      sort_by: "name",
+      sort_dir: "asc",
+      ...params,
+    },
+  });
   return response.data;
 };
 

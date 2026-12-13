@@ -7,6 +7,15 @@ interface TransferProofUploadProps {
   onChangeFile: (file: File | null) => void;
 }
 
+const ALLOWED_PROOF_TYPES = [
+  "image/jpeg",
+  "image/png",
+  "image/jpg",
+  "image/webp",
+  "application/pdf",
+];
+const MAX_PROOF_SIZE_BYTES = 2 * 1024 * 1024;
+
 export function TransferProofUpload({ proofFile, onChangeFile }: TransferProofUploadProps) {
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [isDragOver, setIsDragOver] = useState(false);
@@ -21,8 +30,14 @@ export function TransferProofUpload({ proofFile, onChangeFile }: TransferProofUp
 
   const validateAndSetFile = (file: File) => {
     setFileError(null);
-    if (file.size > 5 * 1024 * 1024) {
-      setFileError("Ukuran file bukti pembayaran melebihi batas 5MB.");
+    if (!ALLOWED_PROOF_TYPES.includes(file.type)) {
+      setFileError("Format file harus berupa JPG, PNG, WEBP, atau PDF.");
+      onChangeFile(null);
+      setPreviewUrl(null);
+      return;
+    }
+    if (file.size > MAX_PROOF_SIZE_BYTES) {
+      setFileError("Ukuran foto bukti maksimal 2MB.");
       onChangeFile(null);
       setPreviewUrl(null);
       return;
@@ -40,7 +55,7 @@ export function TransferProofUpload({ proofFile, onChangeFile }: TransferProofUp
       <input
         ref={fileInputRef}
         type="file"
-        accept="image/png, image/jpeg, image/jpg, application/pdf"
+        accept="image/jpeg,image/png,image/jpg,image/webp,application/pdf"
         onChange={(e) => {
           const file = e.target.files?.[0];
           if (file) validateAndSetFile(file);
@@ -169,7 +184,7 @@ export function TransferProofUpload({ proofFile, onChangeFile }: TransferProofUp
               </p>
             </div>
             <p className="text-[10.5px] text-slate-400 font-normal">
-              Format JPG, PNG, atau PDF (Maks. 5 MB)
+              Format JPG, PNG, WEBP, atau PDF (Maks. 2 MB)
             </p>
           </div>
         </div>
