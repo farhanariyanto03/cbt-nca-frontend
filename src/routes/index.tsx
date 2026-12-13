@@ -3,7 +3,7 @@ import DashboardLayout from "@/layouts/DashboardLayout";
 import AuthLayout from "@/layouts/AuthLayout";
 import StudentLayout from "@/layouts/StudentLayout";
 import ParentLayout from "@/layouts/ParentLayout";
-import LoginPage from "@/features/Login";
+import LoginPage from "@/features/auth/pages/LoginPage";
 import NotFound from "@/features/NotFound";
 import NotAuthorized from "@/features/NotAuthorized";
 

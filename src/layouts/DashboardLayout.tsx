@@ -9,15 +9,15 @@ import { useIsParent } from "@/hooks/useIsParent";
 
 export function DashboardLayout() {
   const { isCollapsed } = useSidebarStore();
-  const { isAuthenticated, token, logout } = useAuthStore();
+  const { isAuthenticated, logout } = useAuthStore();
   const isStudent = useIsStudent();
   const isParent = useIsParent();
   const navigate = useNavigate();
 
-  // Listen to storage changes (e.g. if token is deleted from DevTools or another tab)
+  // Listen to storage changes (e.g. if user is cleared from another tab)
   useEffect(() => {
     const handleStorageChange = (e: StorageEvent) => {
-      if (e.key === "token" && !e.newValue) {
+      if (e.key === "user" && !e.newValue) {
         logout();
         navigate("/login", { replace: true });
       }
@@ -27,12 +27,7 @@ export function DashboardLayout() {
     return () => window.removeEventListener("storage", handleStorageChange);
   }, [logout, navigate]);
 
-  // If token is absent in state or storage, ensure complete logout and redirect
-  const storedToken = typeof window !== "undefined" ? localStorage.getItem("token") : null;
-  if (!isAuthenticated || !token || !storedToken) {
-    if (isAuthenticated || token) {
-      logout();
-    }
+  if (!isAuthenticated) {
     return <Navigate to="/login" replace />;
   }
 

@@ -70,6 +70,7 @@ export interface CashFlowDashboardSummary {
 }
 
 export interface OwnerDashboardData {
+  selected_year?: number;
   summary: OwnerSummary;
   monthly_growth: MonthlyGrowthItem[];
   program_distribution: ProgramDistributionItem[];
@@ -97,6 +98,7 @@ export interface AdminSummary {
 }
 
 export interface AdminDashboardData {
+  selected_year?: number;
   summary: AdminSummary;
   monthly_growth: MonthlyGrowthItem[];
   cash_flow_trend?: CashFlowTrendItem[];

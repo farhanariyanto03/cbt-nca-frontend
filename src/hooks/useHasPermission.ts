@@ -9,7 +9,7 @@ import { useAuthStore } from "@/store/auth.store";
 export function checkHasPermission(permission: string | string[], checkAll = false): boolean {
   const user = useAuthStore.getState().user;
   const userRole = (typeof user?.role === "string" ? user.role : user?.role?.name || "").toLowerCase();
-  if (userRole === "superadmin" || userRole === "admin") {
+  if (userRole === "owner") {
     return true;
   }
 
@@ -30,14 +30,14 @@ export function useHasPermission() {
 
   /**
    * Checks if the logged-in user has the required permission(s).
-   * Superadmin bypasses all checks.
+   * Owner bypasses all checks.
    * 
    * @param permission - Permission name (string) or array of permission names.
    * @param checkAll - If true, user must have ALL permissions. If false (default), user needs ANY of the permissions.
    */
   const hasPermission = (permission: string | string[], checkAll = false): boolean => {
     const userRole = (typeof user?.role === "string" ? user.role : user?.role?.name || "").toLowerCase();
-    if (userRole === "superadmin" || userRole === "admin") {
+    if (userRole === "owner") {
       return true;
     }
 

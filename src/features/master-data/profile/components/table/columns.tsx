@@ -72,11 +72,15 @@ export const getProfileColumns = (
     {
       accessorKey: "user_type",
       header: ({ column }) =>
-        renderSortableHeader("Tipe User", () =>
+        renderSortableHeader("Role", () =>
           column.toggleSorting(column.getIsSorted() === "asc")
         ),
-      cell: ({ getValue }) => {
-        const type = (getValue<string>() || "").toLowerCase();
+      cell: ({ row }) => {
+        const type = (
+          row.original.role?.name ||
+          row.original.user_type ||
+          ""
+        ).toLowerCase();
         let badgeClass = "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300";
 
         if (type === "student") {
@@ -91,9 +95,6 @@ export const getProfileColumns = (
         } else if (type === "owner") {
           badgeClass =
             "bg-amber-50 text-amber-800 border-amber-300 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800";
-        } else if (type === "admin") {
-          badgeClass =
-            "bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-950/60 dark:text-purple-400 dark:border-purple-800";
         }
 
         const label =

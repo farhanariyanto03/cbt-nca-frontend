@@ -57,18 +57,10 @@ export function useLogin() {
           : "/dashboard";
 
       queryClient.clear();
-
-      if (token) {
-        setAuth(token, user);
-        showSuccessToast("Login berhasil! Selamat datang kembali.");
-        queryClient.invalidateQueries({ queryKey: AUTH_QUERY_KEY });
-        navigate(redirectPath, { replace: true });
-      } else {
-        // In case token is embedded in user or custom payload
-        setAuth("authenticated-token", user);
-        showSuccessToast("Login berhasil! Selamat datang kembali.");
-        navigate(redirectPath, { replace: true });
-      }
+      setAuth(token || "", user);
+      showSuccessToast("Login berhasil! Selamat datang kembali.");
+      queryClient.invalidateQueries({ queryKey: AUTH_QUERY_KEY });
+      navigate(redirectPath, { replace: true });
     },
     onError: (error: any) => {
       const message =

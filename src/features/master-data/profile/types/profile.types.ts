@@ -2,7 +2,7 @@ import type { PaginatedMeta, PaginatedResponse, PaginationParams } from "@/types
 import type { Program } from "@/features/master-data/programs/types/program.type";
 import type { User } from "@/features/master-data/user/types/user.types";
 
-export type UserType = "student" | "parent" | "tentor" | "owner" | "admin";
+export type UserType = "student" | "parent" | "tentor" | "owner";
 export type Gender = "male" | "female";
 export type ProfileStatus = "active" | "inactive";
 
@@ -15,7 +15,9 @@ export interface ProfileRelationItem {
 
 export interface Profile {
   id: string;
-  user_type: UserType | string;
+  role_id?: string;
+  role?: { id: string; name: string } | null;
+  user_type?: UserType | string;
   name: string;
   phone: string;
   gender: Gender | string;
@@ -45,7 +47,8 @@ export interface ProfileApiResponse<T = Profile> {
 }
 
 export interface CreateProfilePayload {
-  user_type: string;
+  role_id?: string;
+  user_type?: string;
   name: string;
   phone: string;
   gender: string;
@@ -72,6 +75,7 @@ export type ProfileQueryParams = {
   search?: string;
   sort_by?: string;
   sort_dir?: "asc" | "desc";
+  role_id?: string;
   user_type?: string;
 };
 

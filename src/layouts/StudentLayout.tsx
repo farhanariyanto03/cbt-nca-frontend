@@ -8,26 +8,20 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { UserDropdown } from "@/layouts/components/Header/UserDropdown";
 
 export function StudentLayout() {
-  const { isAuthenticated, token, user, logout } = useAuthStore();
+  const { isAuthenticated, user } = useAuthStore();
   const isStudent = useIsStudent();
   const isParent = useIsParent();
   const location = useLocation();
-
-  const storedToken =
-    typeof window !== "undefined" ? localStorage.getItem("token") : null;
 
   const hasOverdueInvoice = Boolean(user?.has_overdue_invoice);
 
   // Hanya hit /me jika siswa sedang diblokir karena tagihan overdue agar bisa otomatis terbuka setelah lunas
   useCurrentUser({
-    enabled: Boolean(
-      isAuthenticated && token && storedToken && isStudent && hasOverdueInvoice
-    ),
+    enabled: Boolean(isAuthenticated && isStudent && hasOverdueInvoice),
   });
 
   // Tidak login → ke halaman login
-  if (!isAuthenticated || !token || !storedToken) {
-    if (isAuthenticated || token) logout();
+  if (!isAuthenticated) {
     return <Navigate to="/login" replace />;
   }
 

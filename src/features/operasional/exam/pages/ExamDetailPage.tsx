@@ -49,7 +49,7 @@ export default function ExamDetailPage() {
   const { hasPermission } = useHasPermission();
   const canShow = hasPermission("exams.show");
   const canUpdate = hasPermission("exams.update");
-  const canPickQuestions = hasPermission("exam-questions.create");
+  const canPickQuestions = hasPermission("exams.update");
 
   // Fetch Exam Data
   const { data: examResponse, isLoading: isExamLoading } = useExam(examId || undefined);

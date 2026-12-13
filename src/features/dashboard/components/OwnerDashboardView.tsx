@@ -37,10 +37,15 @@ import { PendingPaymentsAlertCard } from "./PendingPaymentsAlertCard";
 
 interface OwnerDashboardViewProps {
   data: OwnerDashboardData;
+  selectedYear?: number;
 }
 
-export const OwnerDashboardView: React.FC<OwnerDashboardViewProps> = ({ data }) => {
+export const OwnerDashboardView: React.FC<OwnerDashboardViewProps> = ({
+  data,
+  selectedYear = new Date().getFullYear(),
+}) => {
   const { summary, monthly_growth, program_distribution, live_exams, question_capacity } = data;
+  const displayYear = data.selected_year ?? selectedYear;
 
   return (
     <div className="space-y-6">
@@ -143,6 +148,7 @@ export const OwnerDashboardView: React.FC<OwnerDashboardViewProps> = ({ data }) 
       <CashFlowTrendChart
         trend={data.cash_flow_trend}
         summary={data.cash_flow_summary}
+        selectedYear={displayYear}
       />
 
       {/* Charts Section */}
@@ -155,11 +161,11 @@ export const OwnerDashboardView: React.FC<OwnerDashboardViewProps> = ({ data }) 
                 Tren Pendaftaran Siswa Bimbel
               </CardTitle>
               <CardDescription className="text-xs text-slate-500 dark:text-slate-400">
-                Grafik siswa baru yang bergabung di bimbel Anda selama 6 bulan terakhir
+                Grafik siswa baru yang bergabung di bimbel Anda tahun {displayYear} (Jan – Des)
               </CardDescription>
             </div>
             <Badge variant="outline" className="text-xs font-normal border-blue-200 bg-blue-50 text-blue-700 dark:border-blue-900/50 dark:bg-blue-950/40 dark:text-blue-300">
-              6 Bulan Terakhir
+              Tahun {displayYear}
             </Badge>
           </CardHeader>
           <CardContent>

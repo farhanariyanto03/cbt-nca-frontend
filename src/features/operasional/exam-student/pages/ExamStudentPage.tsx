@@ -30,7 +30,7 @@ import NotAuthorized from "@/features/NotAuthorized";
 export default function ExamStudentPage() {
   const navigate = useNavigate();
   const { hasPermission } = useHasPermission();
-  const canManageStudents = hasPermission("exam-students.create");
+  const canManageStudents = hasPermission("exams.update");
 
   const params = useParams<{
     programId?: string;

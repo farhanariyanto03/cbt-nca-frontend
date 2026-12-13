@@ -210,8 +210,8 @@ export const getExamColumns = (
         const canEdit = checkHasPermission("exams.update");
         const canDelete = checkHasPermission("exams.delete");
         const canViewDetail = checkHasPermission("exams.show");
-        const canSelectQuestionBank = checkHasPermission("exam-questions.create");
-        const canManageStudents = checkHasPermission("exam-students.create");
+        const canSelectQuestionBank = checkHasPermission("exams.update");
+        const canManageStudents = checkHasPermission("exams.update");
         const canViewToken = checkHasPermission("exams.show") || checkHasPermission("exams.list");
 
         return (

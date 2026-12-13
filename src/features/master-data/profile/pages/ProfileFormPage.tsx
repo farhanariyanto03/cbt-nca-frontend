@@ -10,6 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { DatePickerInput } from "@/components/ui/date-picker";
 import { useProfile, useProfiles, useCreateProfile, useUpdateProfile } from "../hooks/useProfiles";
+import { useRoles } from "@/features/master-data/role/hooks/useRoles";
 import { profileSchema, type ProfileFormValues } from "../schemas/profile.schema";
 import { FormSkeleton } from "@/components/ui/form-skeleton";
 import {
@@ -88,26 +89,32 @@ export default function ProfileFormPage() {
 
   const isPending = isCreating || isUpdating;
 
-  const ALL_USER_TYPES = useMemo(
-    () =>
-      [
-        { value: "student", label: "Student" },
-        { value: "parent", label: "Orang Tua / Wali" },
-        { value: "tentor", label: "Tentor" },
-        { value: "owner", label: "Owner" },
-        { value: "admin", label: "Admin" },
-      ] as const,
-    []
-  );
+  const { data: rolesData } = useRoles({ all: true });
 
-  const userTypeOptions = useMemo(() => {
+  const ALL_ROLES = useMemo(() => {
+    const ROLE_LABELS: Record<string, string> = {
+      student: "Student",
+      parent: "Orang Tua / Wali",
+      tentor: "Tentor",
+      owner: "Owner",
+    };
+
+    const dynamicRoles = rolesData?.data ?? [];
+    return dynamicRoles.map((r) => ({
+      id: r.id,
+      value: r.name.toLowerCase(),
+      label:
+        ROLE_LABELS[r.name.toLowerCase()] ??
+        r.name.replace(/[-_]/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()),
+    }));
+  }, [rolesData]);
+
+  const roleOptions = useMemo(() => {
     if (isOwner) {
-      return ALL_USER_TYPES.filter(
-        (t) => t.value === "student" || t.value === "parent" || t.value === "tentor"
-      );
+      return ALL_ROLES;
     }
-    return ALL_USER_TYPES;
-  }, [isOwner, ALL_USER_TYPES]);
+    return ALL_ROLES.filter((r) => r.value !== "owner");
+  }, [isOwner, ALL_ROLES]);
 
   const {
     register,
@@ -119,6 +126,7 @@ export default function ProfileFormPage() {
   } = useForm<ProfileFormValues>({
     resolver: zodResolver(profileSchema),
     defaultValues: {
+      role_id: "",
       user_type: "student",
       name: "",
       phone: "",
@@ -138,15 +146,14 @@ export default function ProfileFormPage() {
     },
   });
 
-  const userType = watch("user_type");
+  const selectedRoleId = watch("role_id");
+  const userType = (
+    ALL_ROLES.find((r) => r.id === selectedRoleId)?.value ||
+    watch("user_type") ||
+    "student"
+  ).toLowerCase();
   const selectedProgramIds = watch("program_ids") ?? [];
   const selectedStudentIds = watch("student_ids") ?? [];
-
-  useEffect(() => {
-    if (isOwner && userType !== "student" && userType !== "parent" && userType !== "tentor") {
-      setValue("user_type", "student", { shouldValidate: true });
-    }
-  }, [isOwner, userType, setValue]);
 
   // Fetch all programs for the combobox
   const { data: programsData, isLoading: loadingPrograms } = usePrograms({ all: true });
@@ -173,9 +180,30 @@ export default function ProfileFormPage() {
   const studentAnchor = useComboboxAnchor();
 
   useEffect(() => {
+    if (!isEditMode && !selectedRoleId && roleOptions.length > 0) {
+      const defaultRole = roleOptions.find((r) => r.value === "student") ?? roleOptions[0];
+      if (defaultRole) {
+        setValue("role_id", defaultRole.id);
+        setValue("user_type", defaultRole.value);
+      }
+    }
+  }, [isEditMode, selectedRoleId, roleOptions, setValue]);
+
+  useEffect(() => {
     if (profileData) {
+      const resolvedRoleName = (
+        profileData.role?.name ||
+        profileData.user_type ||
+        "student"
+      ).toLowerCase();
+      const matchedRoleId =
+        profileData.role_id ||
+        profileData.role?.id ||
+        ALL_ROLES.find((r) => r.value === resolvedRoleName)?.id ||
+        "";
       reset({
-        user_type: (profileData.user_type as "student" | "parent" | "tentor" | "owner" | "admin") || "student",
+        role_id: matchedRoleId,
+        user_type: resolvedRoleName,
         name: profileData.name || "",
         phone: profileData.phone || "",
         gender: (profileData.gender as "male" | "female") || "male",
@@ -193,18 +221,26 @@ export default function ProfileFormPage() {
         password: "",
       });
     }
-  }, [profileData, reset]);
+  }, [profileData, ALL_ROLES, reset]);
 
   const onSubmit = (formData: ProfileFormValues) => {
-    const payload: ProfileFormValues = {
+    const resolvedType = (
+      ALL_ROLES.find((r) => r.id === formData.role_id)?.value ||
+      formData.user_type ||
+      ""
+    ).toLowerCase();
+
+    const payload = {
       ...formData,
-      program_ids: formData.user_type === "student" ? (formData.program_ids ?? []) : [],
-      student_ids: formData.user_type === "parent" ? (formData.student_ids ?? []) : [],
-      hourly_rate: formData.user_type === "tentor" && formData.hourly_rate ? Number(formData.hourly_rate) : 0,
-      bank_name: formData.user_type === "tentor" ? formData.bank_name || null : null,
-      bank_account_number: formData.user_type === "tentor" ? formData.bank_account_number || null : null,
-      bank_account_holder: formData.user_type === "tentor" ? formData.bank_account_holder || null : null,
+      role_id: formData.role_id,
+      program_ids: resolvedType === "student" ? (formData.program_ids ?? []) : [],
+      student_ids: resolvedType === "parent" ? (formData.student_ids ?? []) : [],
+      hourly_rate: resolvedType === "tentor" && formData.hourly_rate ? Number(formData.hourly_rate) : 0,
+      bank_name: resolvedType === "tentor" ? formData.bank_name || null : null,
+      bank_account_number: resolvedType === "tentor" ? formData.bank_account_number || null : null,
+      bank_account_holder: resolvedType === "tentor" ? formData.bank_account_holder || null : null,
     };
+    delete (payload as Partial<ProfileFormValues>).user_type;
 
     if (!payload.password) {
       delete payload.password;
@@ -340,23 +376,26 @@ export default function ProfileFormPage() {
               />
             </FormField>
 
-            {/* Tipe User */}
-            <FormField label="Tipe User" required error={errors.user_type?.message}>
+            {/* Role / Tipe User */}
+            <FormField label="Role Pengguna" required error={errors.role_id?.message}>
               <div className="flex flex-wrap gap-2">
-                {userTypeOptions.map((t) => {
-                  const isSelected = watch("user_type") === t.value;
+                {roleOptions.map((r) => {
+                  const isSelected = selectedRoleId === r.id;
                   return (
                     <button
-                      key={t.value}
+                      key={r.id}
                       type="button"
-                      onClick={() => setValue("user_type", t.value, { shouldValidate: true })}
+                      onClick={() => {
+                        setValue("role_id", r.id, { shouldValidate: true });
+                        setValue("user_type", r.value, { shouldValidate: true });
+                      }}
                       className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2 text-[12.5px] font-semibold transition-all cursor-pointer ${
                         isSelected
                           ? "border-2 border-blue-500 bg-blue-50 text-blue-700 dark:border-blue-500 dark:bg-blue-950/60 dark:text-blue-300"
                           : "border border-slate-200 bg-white text-slate-500 hover:border-slate-300 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400"
                       }`}
                     >
-                      {t.label}
+                      {r.label}
                     </button>
                   );
                 })}

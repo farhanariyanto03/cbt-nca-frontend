@@ -49,7 +49,7 @@ const extractProfileInfo = (user: AuthUser) => {
   return { name, phone };
 };
 
-const persistAuthData = (token: string | null, user: AuthUser) => {
+const persistAuthData = (_token: string | null, user: AuthUser) => {
   const email = user.email || "";
   const { name, phone } = extractProfileInfo(user);
   const role = extractRoleName(user.role);
@@ -62,12 +62,13 @@ const persistAuthData = (token: string | null, user: AuthUser) => {
     permissions,
   };
 
+  // Token sesi disimpan di HttpOnly cookie oleh server, email & phone cukup di dalam objek user
   try {
     localStorage.removeItem("employee_name");
-    if (token) localStorage.setItem("token", token);
-    localStorage.setItem("email", email);
+    localStorage.removeItem("token");
+    localStorage.removeItem("email");
+    localStorage.removeItem("phone");
     localStorage.setItem("name", name);
-    localStorage.setItem("phone", phone);
     localStorage.setItem("role", role);
     localStorage.setItem("permissions", JSON.stringify(permissions));
     localStorage.setItem("user", JSON.stringify(updatedUser));
@@ -91,10 +92,14 @@ const getStoredAuth = () => {
     };
   }
 
+  // Token sesi disimpan di HttpOnly cookie oleh server, tidak lagi disimpan di localStorage
   try {
     localStorage.removeItem("employee_name");
-    const token = localStorage.getItem("token");
-    if (!token) {
+    localStorage.removeItem("token");
+    localStorage.removeItem("email");
+    localStorage.removeItem("phone");
+    const storedUser = localStorage.getItem("user");
+    if (!storedUser) {
       clearStorageAuth();
       return {
         token: null,
@@ -107,37 +112,38 @@ const getStoredAuth = () => {
       };
     }
 
-    const email = localStorage.getItem("email");
     const name = localStorage.getItem("name");
-    const phone = localStorage.getItem("phone");
     const role = localStorage.getItem("role");
     const storedPermissions = localStorage.getItem("permissions");
-    const permissions: string[] = storedPermissions
+    const parsedPermissions: string[] = storedPermissions
       ? JSON.parse(storedPermissions)
       : [];
 
-    const storedUser = localStorage.getItem("user");
     let user: AuthUser | null = null;
-    if (storedUser) {
-      try {
-        user = JSON.parse(storedUser);
-      } catch (e) {
-        console.error("Failed to parse user from localStorage:", e);
-      }
+    try {
+      user = JSON.parse(storedUser);
+    } catch (e) {
+      console.error("Failed to parse user from localStorage:", e);
     }
 
     if (!user) {
-      user = {
-        email: email || "",
-        name: name || "",
-        role: role || "",
-        permissions,
+      clearStorageAuth();
+      return {
+        token: null,
+        email: null,
+        name: null,
+        phone: null,
+        role: null,
+        permissions: [] as string[],
+        user: null as AuthUser | null,
       };
     }
 
-    // Sync localStorage with user.profile if available
     const resolvedName = user.profile?.name || name || user.name || "";
-    const resolvedPhone = user.profile?.phone || phone || "";
+    const resolvedEmail = user.email || "";
+    const resolvedPhone = user.profile?.phone || "";
+    const permissions = parsedPermissions.length > 0 ? parsedPermissions : (user.permissions || []);
+
     if (resolvedName && !name) {
       try {
         localStorage.setItem("name", resolvedName);
@@ -145,17 +151,10 @@ const getStoredAuth = () => {
         console.error(e);
       }
     }
-    if (resolvedPhone && !phone) {
-      try {
-        localStorage.setItem("phone", resolvedPhone);
-      } catch (e) {
-        console.error(e);
-      }
-    }
 
     return {
-      token,
-      email: email || null,
+      token: null,
+      email: resolvedEmail || null,
       name: resolvedName || null,
       phone: resolvedPhone || null,
       role: role || null,
@@ -186,7 +185,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   phone: initialAuth.phone,
   role: initialAuth.role,
   permissions: initialAuth.permissions,
-  isAuthenticated: Boolean(initialAuth.token),
+  // Status login ditentukan dari data user yang tersimpan (cookie HttpOnly dikelola otomatis oleh browser)
+  isAuthenticated: Boolean(initialAuth.user && (initialAuth.user.email || initialAuth.user.id)),
 
   hasPermission: (permission: string) => {
     return get().hasAnyPermission([permission]);
@@ -194,7 +194,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
   hasAnyPermission: (requiredPermissions: string[]) => {
     const currentRole = get().role?.toLowerCase();
-    if (currentRole === "admin" || currentRole === "superadmin") {
+    if (currentRole === "owner") {
       return true;
     }
     const currentPerms = get().permissions;
@@ -223,15 +223,15 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       const { email, name, phone, role, permissions, updatedUser } =
         persistAuthData(currentToken, user);
 
-      set((state) => ({
+      set({
         user: updatedUser,
         email,
         name,
         phone,
         role,
         permissions,
-        isAuthenticated: Boolean(state.token),
-      }));
+        isAuthenticated: true,
+      });
     } else {
       clearStorageAuth();
       set({
@@ -247,15 +247,6 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   },
 
   setToken: (token: string | null) => {
-    try {
-      if (token) {
-        localStorage.setItem("token", token);
-      } else {
-        localStorage.removeItem("token");
-      }
-    } catch (e) {
-      console.error("Failed to update token in localStorage:", e);
-    }
     set({ token, isAuthenticated: Boolean(token) });
   },
 

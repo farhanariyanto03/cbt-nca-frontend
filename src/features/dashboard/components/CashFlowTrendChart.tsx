@@ -28,6 +28,7 @@ import type {
 interface CashFlowTrendChartProps {
   trend?: CashFlowTrendItem[];
   summary?: CashFlowDashboardSummary;
+  selectedYear?: number;
 }
 
 const formatAxisRupiah = (val: number) => {
@@ -42,6 +43,7 @@ const formatAxisRupiah = (val: number) => {
 export const CashFlowTrendChart: React.FC<CashFlowTrendChartProps> = ({
   trend = [],
   summary,
+  selectedYear = new Date().getFullYear(),
 }) => {
   const { hasPermission } = useHasPermission();
 
@@ -60,10 +62,10 @@ export const CashFlowTrendChart: React.FC<CashFlowTrendChartProps> = ({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <CardTitle className="text-base font-semibold text-slate-900 dark:text-slate-100">
-              Laporan Arus Kas (Uang Masuk &amp; Keluar)
+              Laporan Arus Kas
             </CardTitle>
             <CardDescription className="text-xs text-slate-500 dark:text-slate-400">
-              Perbandingan pemasukan dan pengeluaran keuangan bimbel selama 6 bulan terakhir
+              Perbandingan pemasukan dan pengeluaran keuangan bimbel tahun {selectedYear} (Jan – Des)
             </CardDescription>
           </div>
 

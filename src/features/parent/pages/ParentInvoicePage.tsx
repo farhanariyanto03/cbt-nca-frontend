@@ -57,7 +57,6 @@ export default function ParentInvoicePage() {
   const [page, setPage] = useState(1);
   const perPage = 10;
   const [selectedInvoice, setSelectedInvoice] = useState<Invoice | null>(null);
-  const [selectedInvoiceMap, setSelectedInvoiceMap] = useState<Record<string, Invoice>>({});
   const [isBatchModalOpen, setIsBatchModalOpen] = useState(false);
 
   const { data: invoicesResponse, isLoading, refetch } = useInvoices({
@@ -69,9 +68,27 @@ export default function ParentInvoicePage() {
   });
   const { data: statsData, refetch: refetchStats } = useInvoiceStats();
 
-  const allInvoices: Invoice[] = invoicesResponse?.data ?? [];
+  const allInvoices: Invoice[] = useMemo(() => invoicesResponse?.data ?? [], [invoicesResponse?.data]);
   const meta = invoicesResponse?.meta;
   const filteredInvoices = allInvoices;
+
+  const unpaidOnPage = useMemo(
+    () =>
+      filteredInvoices.filter(
+        (inv: Invoice) =>
+          inv.status === "unpaid" ||
+          inv.status === "partial" ||
+          inv.status === "overdue"
+      ),
+    [filteredInvoices]
+  );
+
+  const autoSelectAll = unpaidOnPage.length >= 2;
+  const selectedBatchInvoices = autoSelectAll ? unpaidOnPage : [];
+  const selectedBatchTotal = selectedBatchInvoices.reduce(
+    (sum, inv) => sum + Number(inv.remaining_amount ?? inv.total_amount ?? 0),
+    0
+  );
 
   // Compute child-specific KPIs when filtering by a child, otherwise use backend stats
   const kpi = useMemo(() => {
@@ -287,84 +304,34 @@ export default function ParentInvoicePage() {
         </div>
       </div>
 
-      {/* Invoice List */}
-      {!isLoading && filteredInvoices.length > 0 && (() => {
-        const unpaidOnPage = filteredInvoices.filter(
-          (inv: Invoice) =>
-            inv.status === "unpaid" ||
-            inv.status === "partial" ||
-            inv.status === "overdue"
-        );
-        const selectedBatchInvoices = Object.values(selectedInvoiceMap);
-        const selectedBatchTotal = selectedBatchInvoices.reduce(
-          (sum, inv) => sum + Number(inv.remaining_amount ?? inv.total_amount ?? 0),
-          0
-        );
-        const allPageUnpaidSelected =
-          unpaidOnPage.length > 0 &&
-          unpaidOnPage.every((inv: Invoice) => Boolean(selectedInvoiceMap[inv.id]));
-
-        if (unpaidOnPage.length === 0 && selectedBatchInvoices.length === 0) {
-          return null;
-        }
-
-        return (
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-blue-200/80 dark:border-blue-900/60 bg-blue-50/70 dark:bg-blue-950/30 p-3.5 sm:px-4 sm:py-3">
-            <div className="flex flex-wrap items-center justify-between sm:justify-start gap-2.5">
-              {unpaidOnPage.length > 0 && (
-                <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-200 cursor-pointer select-none">
-                  <input
-                    type="checkbox"
-                    checked={allPageUnpaidSelected}
-                    onChange={() => {
-                      setSelectedInvoiceMap((prev) => {
-                        const next = { ...prev };
-                        if (allPageUnpaidSelected) {
-                          unpaidOnPage.forEach((inv: Invoice) => {
-                            delete next[inv.id];
-                          });
-                        } else {
-                          unpaidOnPage.forEach((inv: Invoice) => {
-                            next[inv.id] = inv;
-                          });
-                        }
-                        return next;
-                      });
-                    }}
-                    className="h-4 w-4 shrink-0 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
-                  />
-                  <span>Pilih semua ({unpaidOnPage.length})</span>
-                </label>
-              )}
-              {selectedBatchInvoices.length > 0 && (
-                <span className="inline-flex items-center whitespace-nowrap shrink-0 rounded-lg bg-blue-600/10 text-blue-700 dark:bg-blue-500/20 dark:text-blue-300 px-2.5 py-1 text-xs font-bold">
-                  {selectedBatchInvoices.length} dipilih • {formatRupiah(selectedBatchTotal)}
-                </span>
-              )}
-            </div>
-
-            {selectedBatchInvoices.length > 0 && (
-              <div className="flex items-center gap-2 w-full sm:w-auto">
-                <button
-                  type="button"
-                  onClick={() => setSelectedInvoiceMap({})}
-                  className="flex-1 sm:flex-none rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 sm:py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors cursor-pointer text-center"
-                >
-                  Batal Pilih
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setIsBatchModalOpen(true)}
-                  className="flex-2 sm:flex-none inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-blue-600 px-4 py-2 sm:py-1.5 text-xs font-semibold text-white shadow-xs hover:bg-blue-700 transition-colors cursor-pointer"
-                >
-                  <CreditCard className="h-3.5 w-3.5 shrink-0" />
-                  Bayar {selectedBatchInvoices.length} Tagihan Sekaligus
-                </button>
-              </div>
-            )}
+      {/* Batch Payment Bar (auto-selected when >= 2 unpaid invoices) */}
+      {!isLoading && autoSelectAll && (
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-blue-200/80 dark:border-blue-900/60 bg-blue-50/70 dark:bg-blue-950/30 p-3.5 sm:px-4 sm:py-3">
+          <div className="flex flex-wrap items-center justify-between sm:justify-start gap-2.5">
+            <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-200 select-none">
+              <input
+                type="checkbox"
+                checked
+                disabled
+                className="h-4 w-4 shrink-0 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-not-allowed"
+              />
+              <span>Semua tagihan terpilih ({unpaidOnPage.length})</span>
+            </label>
+            <span className="inline-flex items-center whitespace-nowrap shrink-0 rounded-lg bg-blue-600/10 text-blue-700 dark:bg-blue-500/20 dark:text-blue-300 px-2.5 py-1 text-xs font-bold">
+              {selectedBatchInvoices.length} dipilih • {formatRupiah(selectedBatchTotal)}
+            </span>
           </div>
-        );
-      })()}
+
+          <button
+            type="button"
+            onClick={() => setIsBatchModalOpen(true)}
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-blue-600 px-4 py-2 sm:py-1.5 text-xs font-semibold text-white shadow-xs hover:bg-blue-700 transition-colors cursor-pointer"
+          >
+            <CreditCard className="h-3.5 w-3.5 shrink-0" />
+            Bayar {selectedBatchInvoices.length} Tagihan
+          </button>
+        </div>
+      )}
 
       {isLoading ? (
         <div className="space-y-4">
@@ -396,7 +363,7 @@ export default function ParentInvoicePage() {
               inv.status === "overdue";
             const isPending = inv.status === "pending";
             const isPaid = inv.status === "paid";
-            const isSelected = Boolean(selectedInvoiceMap[inv.id]);
+            const isSelected = isUnpaid && autoSelectAll;
 
             const rejectedPayment =
               (inv.latest_payment?.status === "rejected" ? inv.latest_payment : undefined) ??
@@ -414,24 +381,14 @@ export default function ParentInvoicePage() {
                 <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
                   {/* Left Column: Details */}
                   <div className="flex items-start gap-4">
-                    {isUnpaid && (
+                    {isUnpaid && autoSelectAll && (
                       <div className="pt-3.5 shrink-0">
                         <input
                           type="checkbox"
-                          checked={isSelected}
-                          aria-label={`Pilih tagihan ${inv.invoice_number}`}
-                          onChange={() => {
-                            setSelectedInvoiceMap((prev) => {
-                              const next = { ...prev };
-                              if (next[inv.id]) {
-                                delete next[inv.id];
-                              } else {
-                                next[inv.id] = inv;
-                              }
-                              return next;
-                            });
-                          }}
-                          className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                          checked
+                          disabled
+                          aria-label={`Tagihan ${inv.invoice_number} terpilih`}
+                          className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-not-allowed"
                         />
                       </div>
                     )}
@@ -535,7 +492,7 @@ export default function ParentInvoicePage() {
                         <ArrowUpRight className="h-3.5 w-3.5" />
                       </button>
 
-                      {isUnpaid && (
+                      {isUnpaid && !autoSelectAll && (
                         <button
                           type="button"
                           onClick={() => setSelectedInvoice(inv)}
@@ -549,7 +506,7 @@ export default function ParentInvoicePage() {
                       {isPending && (
                         <span className="inline-flex items-center gap-1 rounded-xl bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-900 px-3 py-2 text-xs font-semibold text-amber-700 dark:text-amber-400">
                           <Clock className="h-3.5 w-3.5" />
-                          Verifikasi Admin
+                          Menunggu Verifikasi
                         </span>
                       )}
 
@@ -616,10 +573,10 @@ export default function ParentInvoicePage() {
       )}
 
       {/* Payment Modal (Single or Batch) */}
-      {(selectedInvoice || (isBatchModalOpen && Object.keys(selectedInvoiceMap).length > 0)) && (
+      {(selectedInvoice || (isBatchModalOpen && selectedBatchInvoices.length > 0)) && (
         <StudentPaymentModal
           invoice={selectedInvoice}
-          invoices={isBatchModalOpen ? Object.values(selectedInvoiceMap) : undefined}
+          invoices={isBatchModalOpen ? selectedBatchInvoices : undefined}
           isOpen={Boolean(selectedInvoice) || isBatchModalOpen}
           onClose={() => {
             setSelectedInvoice(null);
@@ -628,7 +585,6 @@ export default function ParentInvoicePage() {
           onSuccess={() => {
             setSelectedInvoice(null);
             setIsBatchModalOpen(false);
-            setSelectedInvoiceMap({});
             handleSuccess();
           }}
         />

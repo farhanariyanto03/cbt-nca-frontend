@@ -36,7 +36,7 @@ import type { Question } from "@/features/operasional/question-bank/types/questi
 export default function ExamQuestionPage() {
   const navigate = useNavigate();
   const { hasPermission } = useHasPermission();
-  const canManageQuestions = hasPermission("exam-questions.create");
+  const canManageQuestions = hasPermission("exams.update");
 
   const params = useParams<{
     programId?: string;

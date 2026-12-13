@@ -12,18 +12,24 @@ interface ApiResponse<T> {
   data: T;
 }
 
-export const getDashboardStats = async (): Promise<DashboardStatsResponse> => {
-  const response = await api.get<ApiResponse<DashboardStatsResponse>>("/dashboard/stats");
+export const getDashboardStats = async (year?: number): Promise<DashboardStatsResponse> => {
+  const response = await api.get<ApiResponse<DashboardStatsResponse>>("/dashboard/stats", {
+    params: year ? { year } : undefined,
+  });
   return response.data.data;
 };
 
-export const getAdminDashboardStats = async (): Promise<AdminDashboardData> => {
-  const response = await api.get<ApiResponse<AdminDashboardData>>("/dashboard/admin-stats");
+export const getAdminDashboardStats = async (year?: number): Promise<AdminDashboardData> => {
+  const response = await api.get<ApiResponse<AdminDashboardData>>("/dashboard/admin-stats", {
+    params: year ? { year } : undefined,
+  });
   return response.data.data;
 };
 
-export const getOwnerDashboardStats = async (): Promise<OwnerDashboardData> => {
-  const response = await api.get<ApiResponse<OwnerDashboardData>>("/dashboard/owner-stats");
+export const getOwnerDashboardStats = async (year?: number): Promise<OwnerDashboardData> => {
+  const response = await api.get<ApiResponse<OwnerDashboardData>>("/dashboard/owner-stats", {
+    params: year ? { year } : undefined,
+  });
   return response.data.data;
 };
 

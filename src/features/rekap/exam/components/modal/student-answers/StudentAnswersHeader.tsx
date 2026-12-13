@@ -3,11 +3,11 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog";
-import { Award, Clock, FileText, User, Calendar, RotateCcw } from "lucide-react";
+import { Award, Clock, FileText, User, Calendar } from "lucide-react";
+import { ButtonRefresh } from "@/components/ui/button-refresh";
 import type { ExamStudentDetail } from "../../../types/rekap-student-answer.types";
 import { formatDateTime } from "./studentAnswersUtils";
 import { getExamStatusBadge, STUDENT_ANSWERS_THEME } from "./studentAnswersStyles";
-import { cn } from "@/lib/utils";
 
 interface StudentAnswersHeaderProps {
   displayName: string;
@@ -63,40 +63,12 @@ export function StudentAnswersHeader({
                 Diperbarui {lastUpdated}
               </span>
             )}
-            <button
-              type="button"
+            <ButtonRefresh
               onClick={onRefresh}
-              title={
-                cooldownSeconds > 0
-                  ? `Batas refresh tercapai. Harap tunggu ${cooldownSeconds} detik`
-                  : isRefreshing
-                  ? "Sedang menyegarkan data..."
-                  : "Segarkan untuk mengambil data jawaban terbaru"
-              }
-              className={cn(
-                "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-150 cursor-pointer shadow-2xs select-none active:scale-95",
-                cooldownSeconds > 0
-                  ? "border border-amber-300 dark:border-amber-800/80 bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 hover:bg-amber-100 dark:hover:bg-amber-900/50"
-                  : isRefreshing
-                  ? "border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500 cursor-wait"
-                  : "border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 hover:text-blue-600 dark:hover:text-blue-400"
-              )}
-            >
-              <RotateCcw
-                className={cn(
-                  "h-3.5 w-3.5 transition-transform",
-                  isRefreshing && "animate-spin text-blue-600 dark:text-blue-400",
-                  cooldownSeconds > 0 && "text-amber-500"
-                )}
-              />
-              <span>
-                {cooldownSeconds > 0
-                  ? `Tunggu (${cooldownSeconds}s)`
-                  : isRefreshing
-                  ? "Memperbarui..."
-                  : "Segarkan"}
-              </span>
-            </button>
+              isRefreshing={isRefreshing}
+              externalCooldownSeconds={cooldownSeconds}
+              className="h-8 px-2.5 sm:px-3"
+            />
           </div>
         )}
       </div>

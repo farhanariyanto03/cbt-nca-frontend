@@ -44,6 +44,39 @@ export const menuSections: MenuSection[] = [
     ],
   },
   {
+    label: "MASTER DATA",
+    items: [
+      {
+        title: "Jenis Program",
+        icon: Layers3,
+        href: "/master-data/learning-categories",
+        permission: "learning-categories.menu",
+      },
+      {
+        title: "Program",
+        icon: FolderKanban,
+        href: "/master-data/program",
+        permission: "programs.menu",
+      },
+      {
+        title: "Modul",
+        icon: BookOpen,
+        href: "/master-data/modul",
+        permission: "moduls.menu",
+      },
+      {
+        title: "Settings",
+        icon: Settings,
+        permissions: ["profiles.menu", "roles.menu", "users.menu"],
+        subItems: [
+          { title: "Role", href: "/master-data/roles", permission: "roles.menu" },
+          { title: "Profile", href: "/master-data/profiles", permission: "profiles.menu" },
+          { title: "User", href: "/master-data/users", permission: "users.menu" },
+        ],
+      },
+    ],
+  },
+  {
     label: "ADMINISTRASI",
     permissions: [
       "bank-accounts.menu",
@@ -76,39 +109,6 @@ export const menuSections: MenuSection[] = [
         icon: Banknote,
         href: "/administrasi/payrolls",
         permission: "payrolls.menu",
-      },
-    ],
-  },
-  {
-    label: "MASTER DATA",
-    items: [
-      {
-        title: "Jenis Program",
-        icon: Layers3,
-        href: "/master-data/learning-categories",
-        permission: "learning-categories.menu",
-      },
-      {
-        title: "Program",
-        icon: FolderKanban,
-        href: "/master-data/program",
-        permission: "programs.menu",
-      },
-      {
-        title: "Modul",
-        icon: BookOpen,
-        href: "/master-data/modul",
-        permission: "moduls.menu",
-      },
-      {
-        title: "Settings",
-        icon: Settings,
-        permissions: ["profiles.menu", "roles.menu", "users.menu"],
-        subItems: [
-          { title: "Profile", href: "/master-data/profiles", permission: "profiles.menu" },
-          { title: "Role", href: "/master-data/roles", permission: "roles.menu" },
-          { title: "User", href: "/master-data/users", permission: "users.menu" },
-        ],
       },
     ],
   },

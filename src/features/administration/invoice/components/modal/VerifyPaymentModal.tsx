@@ -18,7 +18,6 @@ import {
   Image as ImageIcon,
   Loader2,
   AlertTriangle,
-  Building2,
   Clock,
   User,
   Eye,
@@ -349,7 +348,6 @@ export function VerifyPaymentModal({
                 {/* Left Column (7 cols): Data Transfer */}
                 <div className="lg:col-span-7 flex flex-col gap-3">
                   <span className="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-                    <Building2 className="h-3.5 w-3.5 text-blue-500" />
                     1. Rincian Konfirmasi Transfer Siswa
                   </span>
 

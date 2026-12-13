@@ -188,54 +188,76 @@ export const getInvoiceColumns = (
     cell: ({ row }) => getStatusBadge(row.original.status),
   },
   {
-    id: "actions",
-    header: () => null,
+    id: "payment",
+    header: () => (
+      <span className="text-[11.5px] font-semibold uppercase tracking-wide text-slate-400">
+        Pembayaran
+      </span>
+    ),
     cell: ({ row }) => {
       const inv = row.original;
       const canVerify = checkHasPermission("payments.verify");
       const canPayCash = checkHasPermission("payments.create");
-      const canUpdate = checkHasPermission("invoices.update");
-      const canDelete = checkHasPermission("invoices.delete");
-      const isLocked = ["paid", "approved", "pending"].includes(inv.status);
+      const canPay = inv.status === "unpaid" || inv.status === "partial" || inv.status === "overdue";
+
+      if (inv.status === "pending" && canVerify) {
+        return (
+          <button
+            onClick={() => onVerify(inv)}
+            title="Verifikasi Bukti Pembayaran"
+            className="inline-flex items-center gap-1 whitespace-nowrap rounded-lg bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800 px-2.5 py-1 text-xs font-semibold hover:bg-amber-100 transition cursor-pointer shadow-2xs"
+          >
+            <FileCheck2 className="h-3.5 w-3.5" />
+            <span>Verifikasi</span>
+          </button>
+        );
+      }
+
+      if (!canPay || !canPayCash) {
+        return <span className="text-xs text-slate-300 dark:text-slate-600">-</span>;
+      }
 
       return (
-        <div className="flex items-center justify-end gap-1">
-          {/* Tombol Verifikasi Bukti Transfer jika status Pending */}
-          {inv.status === "pending" && canVerify && (
-            <button
-              onClick={() => onVerify(inv)}
-              title="Verifikasi Bukti Pembayaran"
-              className="inline-flex items-center gap-1 rounded-lg bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800 px-2.5 py-1 text-xs font-semibold hover:bg-amber-100 transition cursor-pointer shadow-2xs"
-            >
-              <FileCheck2 className="h-3.5 w-3.5" />
-              <span>Verifikasi</span>
-            </button>
-          )}
+        <div className="flex items-center gap-1.5">
+          <button
+            onClick={() => onRecordCash(inv)}
+            title="Catat Pembayaran Tunai (Cash)"
+            className="inline-flex items-center gap-1 whitespace-nowrap rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800 px-2 py-1 text-xs font-semibold hover:bg-emerald-100 dark:hover:bg-emerald-900/50 transition cursor-pointer"
+          >
+            <Banknote className="h-3.5 w-3.5" />
+            <span>Bayar Cash</span>
+          </button>
 
-          {/* Tombol Bayar Tunai jika status Unpaid / Partial / Overdue */}
-          {(inv.status === "unpaid" || inv.status === "partial" || inv.status === "overdue") && canPayCash && (
-            <button
-              onClick={() => onRecordCash(inv)}
-              title="Catat Pembayaran Tunai (Cash)"
-              className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800 px-2 py-1 text-xs font-semibold hover:bg-emerald-100 dark:hover:bg-emerald-900/50 transition cursor-pointer"
-            >
-              <Banknote className="h-3.5 w-3.5" />
-              <span>Bayar Cash</span>
-            </button>
-          )}
-
-          {/* Tombol Bayar Transfer jika status Unpaid / Partial / Overdue */}
-          {(inv.status === "unpaid" || inv.status === "partial" || inv.status === "overdue") && canPayCash && onRecordTransfer && (
+          {onRecordTransfer && (
             <button
               onClick={() => onRecordTransfer(inv)}
               title="Catat Pembayaran Transfer Bank"
-              className="inline-flex items-center gap-1 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-400 border border-blue-200 dark:border-blue-800 px-2 py-1 text-xs font-semibold hover:bg-blue-100 dark:hover:bg-blue-900/50 transition cursor-pointer"
+              className="inline-flex items-center gap-1 whitespace-nowrap rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-400 border border-blue-200 dark:border-blue-800 px-2 py-1 text-xs font-semibold hover:bg-blue-100 dark:hover:bg-blue-900/50 transition cursor-pointer"
             >
               <CreditCard className="h-3.5 w-3.5" />
               <span>Bayar Transfer</span>
             </button>
           )}
+        </div>
+      );
+    },
+    enableSorting: false,
+  },
+  {
+    id: "actions",
+    header: () => (
+      <div className="text-right text-[11.5px] font-semibold uppercase tracking-wide text-slate-400">
+        Aksi
+      </div>
+    ),
+    cell: ({ row }) => {
+      const inv = row.original;
+      const canUpdate = checkHasPermission("invoices.update");
+      const canDelete = checkHasPermission("invoices.delete");
+      const isLocked = ["paid", "approved", "partial", "pending"].includes(inv.status);
 
+      return (
+        <div className="flex items-center justify-end gap-1">
           {/* Detail Invoice */}
           <button
             onClick={() => onView(inv)}

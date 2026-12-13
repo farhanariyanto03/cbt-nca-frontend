@@ -299,12 +299,17 @@ export default function UserFormPage() {
                     const rawProfile = profilesResponse?.data?.find(
                       (p) => String(p.id) === String(item.value)
                     );
-                    if (rawProfile?.user_type) {
-                      const matchedRole = roleItems.find(
-                        (r) => r.label.toLowerCase() === rawProfile.user_type.toLowerCase()
-                      );
-                      if (matchedRole) {
-                        setValue("role_id", String(matchedRole.value), { shouldValidate: true });
+                    if (rawProfile?.role_id) {
+                      setValue("role_id", String(rawProfile.role_id), { shouldValidate: true });
+                    } else {
+                      const roleName = (rawProfile?.role?.name || rawProfile?.user_type || "").toLowerCase();
+                      if (roleName) {
+                        const matchedRole = roleItems.find(
+                          (r) => r.label.toLowerCase() === roleName
+                        );
+                        if (matchedRole) {
+                          setValue("role_id", String(matchedRole.value), { shouldValidate: true });
+                        }
                       }
                     }
                   }

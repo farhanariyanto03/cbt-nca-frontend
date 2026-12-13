@@ -16,6 +16,7 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { PRACTICE_DIFFICULTY_META } from "@/features/student/types/practice.types";
+import { ButtonRefresh } from "@/components/ui/button-refresh";
 import { useRekapPracticeDetail } from "../hooks/useRekapPractice";
 import { formatDateTime as formatDate } from "@/lib/format-date";
 
@@ -28,7 +29,7 @@ export function RekapPracticeDetailModal({
   practiceId,
   onClose,
 }: RekapPracticeDetailModalProps) {
-  const { data: response, isLoading } = useRekapPracticeDetail(practiceId);
+  const { data: response, isLoading, refetch, isFetching } = useRekapPracticeDetail(practiceId);
   const detail = response?.data;
   const practice = detail?.practice;
   const answers = detail?.answers ?? [];
@@ -41,23 +42,37 @@ export function RekapPracticeDetailModal({
     <Dialog open={Boolean(practiceId)} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="sm:max-w-3xl max-h-[90vh] flex flex-col p-4 sm:p-6 rounded-3xl">
         <DialogHeader className="pb-3 border-b border-slate-100 dark:border-slate-800">
-          <div className="flex items-start gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-blue-50 text-blue-600 dark:bg-blue-950/60 dark:text-blue-400 shrink-0">
-              <BookOpen className="h-5 w-5" />
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pr-8">
+            <div className="flex items-start gap-3 min-w-0">
+              <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-blue-50 text-blue-600 dark:bg-blue-950/60 dark:text-blue-400 shrink-0">
+                <BookOpen className="h-5 w-5" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <DialogTitle className="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100 truncate">
+                  Detail Jawaban Latihan Soal
+                </DialogTitle>
+                <DialogDescription className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-1 font-semibold text-slate-700 dark:text-slate-300">
+                    <User className="h-3.5 w-3.5" />
+                    {practice?.student?.name || "Siswa"}
+                  </span>
+                  <span>•</span>
+                  <span>{practice?.modul_name || practice?.question_bank_name || "-"}</span>
+                </DialogDescription>
+              </div>
             </div>
-            <div className="min-w-0 flex-1 pr-6">
-              <DialogTitle className="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100 truncate">
-                Detail Jawaban Latihan Soal
-              </DialogTitle>
-              <DialogDescription className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1 font-semibold text-slate-700 dark:text-slate-300">
-                  <User className="h-3.5 w-3.5" />
-                  {practice?.student?.name || "Siswa"}
-                </span>
-                <span>•</span>
-                <span>{practice?.modul_name || practice?.question_bank_name || "-"}</span>
-              </DialogDescription>
-            </div>
+
+            {practiceId && (
+              <div className="self-start sm:self-center shrink-0">
+                <ButtonRefresh
+                  onRefresh={() => refetch()}
+                  isRefreshing={isFetching}
+                  storageKey={`rekap_practice_detail_refresh_${practiceId}`}
+                  successMessage="Detail latihan soal berhasil diperbarui."
+                  className="h-8 px-2.5 sm:px-3"
+                />
+              </div>
+            )}
           </div>
         </DialogHeader>
 

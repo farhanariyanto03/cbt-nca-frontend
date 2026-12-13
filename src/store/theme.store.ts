@@ -30,6 +30,7 @@ export const useThemeStore = create<ThemeState>((set) => {
   // Load initial theme from localStorage
   const getInitialTheme = (): Theme => {
     if (typeof window === "undefined") return "system";
+    localStorage.removeItem("vite-ui-theme");
     const stored = localStorage.getItem("theme");
     if (stored === "dark" || stored === "light" || stored === "system") {
       return stored as Theme;

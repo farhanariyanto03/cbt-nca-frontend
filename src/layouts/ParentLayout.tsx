@@ -7,16 +7,12 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { UserDropdown } from "@/layouts/components/Header/UserDropdown";
 
 export function ParentLayout() {
-  const { isAuthenticated, token, logout } = useAuthStore();
+  const { isAuthenticated } = useAuthStore();
   const isParent = useIsParent();
   const isStudent = useIsStudent();
 
-  const storedToken =
-    typeof window !== "undefined" ? localStorage.getItem("token") : null;
-
   // Tidak login → ke halaman login
-  if (!isAuthenticated || !token || !storedToken) {
-    if (isAuthenticated || token) logout();
+  if (!isAuthenticated) {
     return <Navigate to="/login" replace />;
   }
 

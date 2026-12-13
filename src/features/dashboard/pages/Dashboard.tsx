@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { useAuthStore } from "@/store/auth.store";
@@ -7,12 +7,23 @@ import { OwnerDashboardView } from "../components/OwnerDashboardView";
 import { TentorDashboardView } from "../components/TentorDashboardView";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { ButtonRefresh } from "@/components/ui/button-refresh";
 import { Badge } from "@/components/ui/badge";
 import {
-  RotateCw,
-  Calendar,
-  GraduationCap,
-} from "lucide-react";
+  Combobox,
+  ComboboxInput,
+  ComboboxContent,
+  ComboboxList,
+  ComboboxEmpty,
+  ComboboxItem,
+  ComboboxCollection,
+} from "@/components/ui/combobox";
+import { GraduationCap } from "lucide-react";
+
+type YearOption = {
+  value: number;
+  label: string;
+};
 
 export default function DashboardPage() {
   usePageTitle("Dashboard");
@@ -25,16 +36,32 @@ export default function DashboardPage() {
       : user?.role?.name || user?.profile?.user_type || ""
   ).toLowerCase();
 
-  const isAdmin =
-    ["admin", "superadmin"].includes(roleName) ||
-    user?.profile?.user_type === "admin";
   const isOwner =
-    ["owner"].includes(roleName) ||
-    user?.profile?.user_type === "owner";
+    roleName === "owner" || user?.profile?.user_type === "owner";
 
   // Active perspective switcher
   const [activePerspective, setActivePerspective] = useState<"owner" | "tentor">(
-    isAdmin || isOwner ? "owner" : "tentor"
+    isOwner ? "owner" : "tentor"
+  );
+
+  const currentYear = new Date().getFullYear();
+  const [selectedYear, setSelectedYear] = useState<number>(currentYear);
+
+  const yearOptions: YearOption[] = useMemo(
+    () =>
+      [0, 1, 2, 3].map((offset) => {
+        const y = currentYear - offset;
+        return {
+          value: y,
+          label: offset === 0 ? `${y} (Sekarang)` : `Tahun ${y}`,
+        };
+      }),
+    [currentYear]
+  );
+
+  const selectedYearOption = useMemo(
+    () => yearOptions.find((opt) => opt.value === selectedYear) ?? yearOptions[0],
+    [yearOptions, selectedYear]
   );
 
   const {
@@ -44,8 +71,8 @@ export default function DashboardPage() {
     refetch,
     isFetching,
   } = useQuery({
-    queryKey: ["dashboard", "stats"],
-    queryFn: getDashboardStats,
+    queryKey: ["dashboard", "stats", selectedYear],
+    queryFn: () => getDashboardStats(selectedYear),
     staleTime: 60 * 1000,
   });
 
@@ -62,49 +89,63 @@ export default function DashboardPage() {
     user?.username || user?.name || user?.email?.split("@")[0] || "Pengguna";
   const displayName = user?.profile?.name || user?.name || username;
 
-  const formattedToday = new Intl.DateTimeFormat("id-ID", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  }).format(new Date());
-
   return (
     <div className="space-y-6">
       {/* Top Header Bar & Action Controls */}
       <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
-        <div>
+        <div className="min-w-0">
           <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
             Dashboard
           </h1>
           <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
-            {isAdmin || isOwner
+            {isOwner
               ? "Dashboard operasional bimbingan belajar, keaktifan siswa, dan pelaksanaan ujian CBT bimbel Anda."
               : "Dashboard modul asuhan, antrean koreksi esai siswa, dan evaluasi hasil belajar."}
           </p>
         </div>
 
         {/* Action Controls */}
-        <div className="flex items-center gap-2 sm:gap-2.5">
-          {/* Calendar Date Badge */}
-          <div className="hidden sm:flex h-9 items-center gap-2 px-3 rounded-lg border border-slate-200/80 bg-white text-xs font-medium text-slate-600 shadow-2xs dark:border-slate-800 dark:bg-slate-900/90 dark:text-slate-300">
-            <Calendar className="h-3.5 w-3.5 text-slate-400" />
-            <span>{formattedToday}</span>
-          </div>
+        <div className="flex w-full md:w-auto items-center justify-end gap-2 sm:gap-2.5 shrink-0">
+          {/* Year Filter (Owner Dashboard) */}
+          {isOwner && activePerspective === "owner" && (
+            <div className="flex-1 sm:flex-none sm:w-44">
+              <Combobox
+                items={yearOptions}
+                value={selectedYearOption}
+                onValueChange={(item: YearOption | null) => {
+                  if (item) {
+                    setSelectedYear(item.value);
+                  }
+                }}
+                itemToStringLabel={(item) => item?.label ?? ""}
+                itemToStringValue={(item) => String(item?.value ?? "")}
+              >
+                <ComboboxInput
+                  placeholder="Pilih tahun..."
+                  showTrigger
+                  className="h-9 text-xs rounded-lg border-slate-200/80 shadow-2xs dark:border-slate-800"
+                />
+                <ComboboxContent>
+                  <ComboboxList>
+                    <ComboboxEmpty>Tahun tidak ditemukan</ComboboxEmpty>
+                    <ComboboxCollection>
+                      {(item: YearOption) => (
+                        <ComboboxItem key={item.value} value={item}>
+                          {item.label}
+                        </ComboboxItem>
+                      )}
+                    </ComboboxCollection>
+                  </ComboboxList>
+                </ComboboxContent>
+              </Combobox>
+            </div>
+          )}
 
           {/* Refresh Button */}
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => refetch()}
-            disabled={isFetching}
-            className="h-9 gap-1.5 px-3 rounded-lg border-slate-200/80 bg-white text-xs font-medium text-slate-700 shadow-2xs hover:bg-slate-50 hover:text-blue-600 dark:border-slate-800 dark:bg-slate-900/90 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-blue-400 cursor-pointer transition-colors"
-          >
-            <RotateCw
-              className={`h-3.5 w-3.5 ${isFetching ? "animate-spin text-blue-600" : "text-slate-500"}`}
-            />
-            <span>Segarkan</span>
-          </Button>
+          <ButtonRefresh
+            onRefresh={() => refetch()}
+            isRefreshing={isFetching}
+          />
         </div>
       </div>
 
@@ -140,8 +181,8 @@ export default function DashboardPage() {
         </CardContent>
       </Card>
 
-      {/* Admin Perspective Switcher Toolbar */}
-      {isAdmin && (
+      {/* Owner Perspective Switcher Toolbar */}
+      {isOwner && (
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-0.5">
           <div className="inline-flex items-center p-1 rounded-xl bg-slate-100/90 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/60 shadow-2xs gap-1 overflow-x-auto max-w-full">
             <button
@@ -227,11 +268,11 @@ export default function DashboardPage() {
         <>
           {/* Render based on active perspective */}
           {activePerspective === "owner" && statsData?.owner ? (
-            <OwnerDashboardView data={statsData.owner} />
+            <OwnerDashboardView data={statsData.owner} selectedYear={selectedYear} />
           ) : activePerspective === "tentor" && statsData?.tentor ? (
             <TentorDashboardView data={statsData.tentor!} />
           ) : statsData?.owner ? (
-            <OwnerDashboardView data={statsData.owner} />
+            <OwnerDashboardView data={statsData.owner} selectedYear={selectedYear} />
           ) : statsData?.tentor ? (
             <TentorDashboardView data={statsData.tentor!} />
           ) : (

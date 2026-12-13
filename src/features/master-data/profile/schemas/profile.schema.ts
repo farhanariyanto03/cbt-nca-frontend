@@ -2,9 +2,8 @@ import { z } from "zod";
 
 export const profileSchema = z
   .object({
-    user_type: z.enum(["student", "parent", "tentor", "owner", "admin"], {
-      message: "Tipe User wajib dipilih",
-    }),
+    role_id: z.string().min(1, "Role / Tipe User wajib dipilih"),
+    user_type: z.string().optional(),
     name: z
       .string()
       .min(1, "Nama wajib diisi")

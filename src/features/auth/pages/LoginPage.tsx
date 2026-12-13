@@ -62,24 +62,24 @@ export default function LoginPage() {
           {/* Brand Logo & Subtitle */}
           <div className="flex flex-col items-center text-center">
             <img
-              src="/icons/logo1.png"
+              src="/icons/logo3.png"
               alt="NCA Logo"
-              className="h-14 sm:h-16 w-auto object-contain dark:hidden"
+              className="h-20 sm:h-24 w-auto object-contain dark:hidden"
               onError={(e) => {
                 e.currentTarget.style.display = "none";
               }}
             />
             <img
-              src="/icons/logo4.png"
+              src="/icons/logo2.png"
               alt="NCA Logo"
-              className="hidden h-14 sm:h-16 w-auto object-contain dark:block"
+              className="hidden h-20 sm:h-24 w-auto object-contain dark:block"
               onError={(e) => {
                 e.currentTarget.style.display = "none";
               }}
             />
-            <p className="mt-1 text-xs font-medium text-slate-500 dark:text-slate-400">
+            {/* <p className="mt-1 text-xs font-medium text-slate-500 dark:text-slate-400">
               Portal Ujian &amp; Akademik
-            </p>
+            </p> */}
           </div>
 
           {/* Welcome Heading */}
