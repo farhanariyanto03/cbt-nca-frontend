@@ -1,46 +1,50 @@
+# Nama workflow yang akan muncul di tab "Actions" repository GitHub Frontend
 name: Deploy Frontend React to Sharedhosting
 
+# Pemicu (trigger) kapan proses CI/CD dijalankan otomatis
 on:
   push:
     branches:
-      - master # Ganti ke 'main' jika branch utama repo Frontend kamu bernama main
+      - master # Ganti ke 'main' jika branch utama repository Frontend kamu bernama main
 
 jobs:
   build-and-deploy:
+    # Menjalankan proses build di server virtual Ubuntu milik GitHub
     runs-on: ubuntu-latest
+    # Batas waktu maksimal workflow berjalan (10 menit) agar tidak menggantung jika koneksi bermasalah
     timeout-minutes: 10
 
     steps:
-      # 1. Mengambil source code terbaru dari repository
+      # 1. Mengunduh source code terbaru dari repository GitHub ke runner
       - name: Checkout Source Code
         uses: actions/checkout@v4
 
-      # 2. Menyiapkan Node.js
+      # 2. Menyiapkan lingkungan Node.js beserta cache npm agar instalasi package berikutnya lebih cepat
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '22'
           cache: 'npm'
 
-      # 3. Menginstal library frontend
+      # 3. Menginstal seluruh dependencies yang terdaftar di package.json
       - name: Install Dependencies
         run: npm install
 
-      # 4. Build aplikasi React (Vite) menjadi file statis produksi di folder dist/
+      # 4. Mengompilasi aplikasi React (Vite) menjadi file statis produksi di dalam folder dist/
       - name: Build Production Bundle
         run: npm run build
         env:
+          # Menyuntikkan URL API Backend dari GitHub Secrets ke dalam hasil build Vite
           VITE_API_URL: ${{ secrets.VITE_API_URL }}
 
-      # 5. Mengunggah isi folder dist/ ke /home/bimj5897/public_html/cbt.bimbelnca.com via FTPS
+      # 5. Mengunggah isi folder dist/ ke direktori subdomain Frontend di cPanel Rumahweb via FTPS
       - name: Sync Build Files via FTPS
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          protocol: ftps
-          security: loose
-          max-connections: 1
-          local-dir: ./dist/
-          server-dir: ./
+          server: ${{ secrets.FTP_SERVER }}     # Hostname FTP (misal: ftp.bimbelnca.com)
+          username: ${{ secrets.FTP_USERNAME }} # Akun FTP khusus subdomain (misal: deploy@cbt.bimbelnca.com)
+          password: ${{ secrets.FTP_PASSWORD }} # Password akun FTP dari GitHub Secrets
+          protocol: ftps                        # Menggunakan koneksi FTP terenkripsi (TLS/SSL)
+          security: loose                       # Menghindari error verifikasi sertifikat TLS pada shared hosting
+          local-dir: ./dist/                    # Folder hasil build lokal di runner GitHub yang akan diunggah
+          server-dir: ./                        # Langsung mengarah ke root folder akun FTP (/home/bimj5897/public_html/cbt.bimbelnca.com)
