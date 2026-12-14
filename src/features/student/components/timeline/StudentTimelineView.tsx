@@ -305,12 +305,12 @@ export function StudentTimelineView({ exams = [] }: StudentTimelineViewProps) {
                   )}
 
                   {/* Action Button Row */}
-                  <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-4 dark:border-slate-800">
-                    <div className="text-xs text-slate-400 dark:text-slate-500">
+                  <div className="mt-4 sm:mt-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-slate-100 pt-3.5 sm:pt-4 dark:border-slate-800">
+                    <div className="text-[11.5px] sm:text-xs text-slate-400 dark:text-slate-500">
                       Jadwal: {formatDateShort(exam.startDate)} s.d {formatDateShort(exam.endDate)}
                     </div>
 
-                    <div>
+                    <div className="w-full sm:w-auto shrink-0">
                       <button
                         type="button"
                         onClick={(e) => {
@@ -318,7 +318,7 @@ export function StudentTimelineView({ exams = [] }: StudentTimelineViewProps) {
                           handleNavigateExam(exam);
                         }}
                         disabled={isLocked}
-                        className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-all cursor-pointer ${
+                        className={`w-full sm:w-auto flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 sm:py-2 text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
                           isOngoing
                             ? "bg-amber-500 text-white shadow-xs hover:bg-amber-600"
                             : isCompleted

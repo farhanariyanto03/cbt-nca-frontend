@@ -13,13 +13,12 @@ import { DataTable } from "@/components/ui/data-table";
 import { Card, CardContent } from "@/components/ui/card";
 import { TableSkeleton } from "@/components/ui/table-skeleton";
 import {
-  Combobox,
-  ComboboxInput,
-  ComboboxContent,
-  ComboboxList,
-  ComboboxEmpty,
-  ComboboxItem,
-} from "@/components/ui/combobox";
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { useModul } from "@/features/master-data/modul/hooks/useModuls";
 import { useProgram } from "@/features/master-data/programs/hooks/usePrograms";
 import { useRekapPracticeList } from "../hooks/useRekapPractice";
@@ -173,54 +172,41 @@ export default function RekapPracticeStudentHistoryPage() {
       {/* Filters Toolbar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="w-full sm:w-56">
-          <Combobox<{ value: string; label: string }>
-            items={[
-              { value: "", label: "Semua Tahap Kesulitan" },
-              { value: "easy", label: "Tahap 1 • Mudah" },
-              { value: "medium", label: "Tahap 2 • Sedang" },
-              { value: "hard", label: "Tahap 3 • Sulit" },
-              { value: "mixed", label: "Tantangan Campuran" },
-            ]}
-            value={
-              [
-                { value: "", label: "Semua Tahap Kesulitan" },
+          <Select
+            value={difficultyFilter || "all"}
+            onValueChange={(val) => {
+              setDifficultyFilter(val === "all" || !val ? "" : val);
+              setPageIndex(0);
+            }}
+          >
+            <SelectTrigger className="h-10 w-full rounded-xl border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs font-medium text-slate-800 dark:text-slate-100">
+              <SelectValue>
+                {(
+                  [
+                    { value: "", label: "Semua Tahap Kesulitan" },
+                    { value: "easy", label: "Tahap 1 • Mudah" },
+                    { value: "medium", label: "Tahap 2 • Sedang" },
+                    { value: "hard", label: "Tahap 3 • Sulit" },
+                    { value: "mixed", label: "Tantangan Campuran" },
+                  ].find((o) => o.value === difficultyFilter)?.label ??
+                  "Semua Tahap Kesulitan"
+                )}
+              </SelectValue>
+            </SelectTrigger>
+            <SelectContent>
+              {[
+                { value: "all", label: "Semua Tahap Kesulitan" },
                 { value: "easy", label: "Tahap 1 • Mudah" },
                 { value: "medium", label: "Tahap 2 • Sedang" },
                 { value: "hard", label: "Tahap 3 • Sulit" },
                 { value: "mixed", label: "Tantangan Campuran" },
-              ].find((o) => o.value === difficultyFilter) ?? {
-                value: "",
-                label: "Semua Tahap Kesulitan",
-              }
-            }
-            onValueChange={(item) => {
-              setDifficultyFilter(item?.value ?? "");
-              setPageIndex(0);
-            }}
-            itemToStringLabel={(item) => item?.label ?? ""}
-            itemToStringValue={(item) => item?.value ?? ""}
-          >
-            <ComboboxInput
-              placeholder="Semua Tahap Kesulitan"
-              showClear={Boolean(difficultyFilter)}
-            />
-            <ComboboxContent>
-              <ComboboxList>
-                <ComboboxEmpty>Tahap tidak ditemukan.</ComboboxEmpty>
-                {[
-                  { value: "", label: "Semua Tahap Kesulitan" },
-                  { value: "easy", label: "Tahap 1 • Mudah" },
-                  { value: "medium", label: "Tahap 2 • Sedang" },
-                  { value: "hard", label: "Tahap 3 • Sulit" },
-                  { value: "mixed", label: "Tantangan Campuran" },
-                ].map((opt) => (
-                  <ComboboxItem key={opt.value || "all"} value={opt}>
-                    {opt.label}
-                  </ComboboxItem>
-                ))}
-              </ComboboxList>
-            </ComboboxContent>
-          </Combobox>
+              ].map((opt) => (
+                <SelectItem key={opt.value} value={opt.value}>
+                  {opt.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
 
         <div className="flex w-full sm:w-auto overflow-x-auto no-scrollbar rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-1 gap-1">

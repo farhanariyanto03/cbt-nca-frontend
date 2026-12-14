@@ -23,13 +23,12 @@ import { InvoiceStatusBadge } from "@/components/ui/status-badge";
 import { formatRupiah } from "@/lib/format-price";
 import { formatDate, formatDateTime } from "@/lib/format-date";
 import {
-  Combobox,
-  ComboboxInput,
-  ComboboxContent,
-  ComboboxList,
-  ComboboxEmpty,
-  ComboboxItem,
-} from "@/components/ui/combobox";
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 const INVOICE_STATUS_OPTIONS: { value: InvoiceStatus | "all"; label: string }[] = [
   { value: "all", label: "Semua Status" },
@@ -205,39 +204,30 @@ export default function StudentInvoicePage() {
           />
         </div>
 
-        {/* Status Combobox (Right) */}
-        <div className="flex items-center gap-2 w-full sm:w-60 shrink-0">
+        {/* Status Select (Right) */}
+        <div className="flex items-center gap-2 w-full sm:w-56 shrink-0">
           <Filter className="h-4 w-4 text-slate-400 shrink-0 hidden sm:block" />
-          <div className="w-full">
-            <Combobox<{ value: InvoiceStatus | "all"; label: string }>
-              items={INVOICE_STATUS_OPTIONS}
-              value={
-                INVOICE_STATUS_OPTIONS.find((o) => o.value === activeTab) ??
-                INVOICE_STATUS_OPTIONS[0]
-              }
-              onValueChange={(item) => {
-                setActiveTab(item?.value ?? "all");
-                setPage(1);
-              }}
-              itemToStringLabel={(item) => item?.label ?? ""}
-              itemToStringValue={(item) => item?.value ?? ""}
-            >
-              <ComboboxInput
-                placeholder="Semua Status"
-                showClear={activeTab !== "all"}
-              />
-              <ComboboxContent>
-                <ComboboxList>
-                  <ComboboxEmpty>Status tidak ditemukan.</ComboboxEmpty>
-                  {INVOICE_STATUS_OPTIONS.map((opt) => (
-                    <ComboboxItem key={opt.value} value={opt}>
-                      {opt.label}
-                    </ComboboxItem>
-                  ))}
-                </ComboboxList>
-              </ComboboxContent>
-            </Combobox>
-          </div>
+          <Select
+            value={activeTab}
+            onValueChange={(val) => {
+              setActiveTab((val as InvoiceStatus | "all") ?? "all");
+              setPage(1);
+            }}
+          >
+            <SelectTrigger className="h-10 w-full rounded-xl border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs font-medium text-slate-800 dark:text-slate-100">
+              <SelectValue>
+                {INVOICE_STATUS_OPTIONS.find((o) => o.value === activeTab)?.label ??
+                  "Semua Status"}
+              </SelectValue>
+            </SelectTrigger>
+            <SelectContent>
+              {INVOICE_STATUS_OPTIONS.map((opt) => (
+                <SelectItem key={opt.value} value={opt.value}>
+                  {opt.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
       </div>
 

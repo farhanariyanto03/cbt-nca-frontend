@@ -5,15 +5,15 @@
 export const STUDENT_ANSWERS_THEME = {
   // Modal container & dialog
   modalContainer:
-    "w-[96vw] sm:max-w-5xl md:max-w-6xl lg:max-w-7xl h-[92vh] max-h-[95vh] flex flex-col p-0 gap-0 overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl",
+    "w-[96vw] sm:max-w-5xl md:max-w-6xl lg:max-w-7xl h-[92dvh] max-h-[95dvh] flex flex-col p-0 gap-0 overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl",
   header:
-    "p-6 border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30",
+    "p-3.5 sm:p-6 border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30",
   headerIconBox:
-    "flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 shrink-0 border border-blue-100 dark:border-blue-900/50 mt-0.5",
+    "flex h-9 w-9 sm:h-11 sm:w-11 items-center justify-center rounded-xl bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 shrink-0 border border-blue-100 dark:border-blue-900/50 mt-0.5",
   footer:
-    "p-4 border-t border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30 flex items-center justify-end",
+    "p-3 sm:p-4 border-t border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30 flex items-center justify-end",
   closeButton:
-    "rounded-xl bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 px-5 py-2.5 text-xs font-semibold text-slate-700 dark:text-slate-200 transition cursor-pointer",
+    "rounded-xl bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 px-5 py-2 sm:py-2.5 text-xs font-semibold text-slate-700 dark:text-slate-200 transition cursor-pointer",
 } as const;
 
 /**

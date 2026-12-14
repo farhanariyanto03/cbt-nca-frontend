@@ -38,13 +38,13 @@ export function StudentAnswersHeader({
 
   return (
     <DialogHeader className={STUDENT_ANSWERS_THEME.header}>
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pr-10 sm:pr-12">
-        <div className="flex items-start gap-3">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4 pr-8 sm:pr-12">
+        <div className="flex items-start gap-2.5 sm:gap-3">
           <div className={STUDENT_ANSWERS_THEME.headerIconBox}>
-            <FileText className="h-6 w-6" />
+            <FileText className="h-5 w-5 sm:h-6 sm:w-6" />
           </div>
-          <div className="space-y-1">
-            <DialogTitle className="text-lg font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
+          <div className="space-y-0.5 sm:space-y-1 min-w-0">
+            <DialogTitle className="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2 leading-snug">
               <span>Lembar Hasil Ujian: {displayName}</span>
             </DialogTitle>
             <DialogDescription className="text-xs text-slate-500 dark:text-slate-400">
@@ -75,7 +75,7 @@ export function StudentAnswersHeader({
 
       {/* Student & Score Summary Banner */}
       {examStudent && (
-        <div className="mt-4 pt-4 border-t border-slate-200/60 dark:border-slate-700/60 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+        <div className="mt-2.5 pt-2.5 sm:mt-4 sm:pt-4 border-t border-slate-200/60 dark:border-slate-700/60 grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 text-xs">
           <div className="flex items-center gap-2 text-slate-600 dark:text-slate-300">
             <User className="h-4 w-4 text-slate-400 shrink-0" />
             <div className="truncate">

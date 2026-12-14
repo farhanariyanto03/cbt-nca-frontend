@@ -44,34 +44,38 @@ export function MultipleChoiceOptions({
         return (
           <div
             key={opt.key}
-            className={`flex items-start gap-3 rounded-xl border p-3 text-xs transition ${styles.container}`}
+            className={`flex items-start gap-2.5 sm:gap-3 rounded-xl border p-2.5 sm:p-3 text-xs transition ${styles.container}`}
           >
             <span
               className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg font-bold text-xs ${styles.badge}`}
             >
               {opt.label}
             </span>
-            <div className="flex-1 pt-0.5 prose prose-xs dark:prose-invert max-w-none text-xs leading-relaxed [&_p]:m-0">
-              <span dangerouslySetInnerHTML={{ __html: opt.text }} />
-            </div>
+            <div className="flex-1 min-w-0 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
+              <div className="pt-0.5 prose prose-xs dark:prose-invert max-w-none text-xs leading-relaxed break-words [&_p]:m-0">
+                <span dangerouslySetInnerHTML={{ __html: opt.text }} />
+              </div>
 
-            <div className="flex items-center gap-1.5 shrink-0 pt-0.5">
-              {isStudentPick && (
-                <span
-                  className={
-                    isActualCorrect
-                      ? ANSWER_BADGE_STYLES.studentPickCorrect
-                      : ANSWER_BADGE_STYLES.studentPickIncorrect
-                  }
-                >
-                  Jawaban Siswa
-                </span>
-              )}
-              {isActualCorrect && (
-                <span className={ANSWER_BADGE_STYLES.answerKey}>
-                  <CheckCircle2 className="h-3 w-3" />
-                  Kunci Jawaban
-                </span>
+              {(isStudentPick || isActualCorrect) && (
+                <div className="flex flex-wrap items-center gap-1.5 shrink-0 pt-0.5">
+                  {isStudentPick && (
+                    <span
+                      className={
+                        isActualCorrect
+                          ? ANSWER_BADGE_STYLES.studentPickCorrect
+                          : ANSWER_BADGE_STYLES.studentPickIncorrect
+                      }
+                    >
+                      Jawaban Siswa
+                    </span>
+                  )}
+                  {isActualCorrect && (
+                    <span className={ANSWER_BADGE_STYLES.answerKey}>
+                      <CheckCircle2 className="h-3 w-3" />
+                      Kunci Jawaban
+                    </span>
+                  )}
+                </div>
               )}
             </div>
           </div>

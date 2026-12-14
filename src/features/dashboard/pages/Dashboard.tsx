@@ -10,14 +10,12 @@ import { Button } from "@/components/ui/button";
 import { ButtonRefresh } from "@/components/ui/button-refresh";
 import { Badge } from "@/components/ui/badge";
 import {
-  Combobox,
-  ComboboxInput,
-  ComboboxContent,
-  ComboboxList,
-  ComboboxEmpty,
-  ComboboxItem,
-  ComboboxCollection,
-} from "@/components/ui/combobox";
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { GraduationCap } from "lucide-react";
 
 type YearOption = {
@@ -109,35 +107,27 @@ export default function DashboardPage() {
           {/* Year Filter (Owner Dashboard) */}
           {isOwner && activePerspective === "owner" && (
             <div className="flex-1 sm:flex-none sm:w-44">
-              <Combobox
-                items={yearOptions}
-                value={selectedYearOption}
-                onValueChange={(item: YearOption | null) => {
-                  if (item) {
-                    setSelectedYear(item.value);
+              <Select
+                value={String(selectedYear)}
+                onValueChange={(val) => {
+                  if (val) {
+                    setSelectedYear(Number(val));
                   }
                 }}
-                itemToStringLabel={(item) => item?.label ?? ""}
-                itemToStringValue={(item) => String(item?.value ?? "")}
               >
-                <ComboboxInput
-                  placeholder="Pilih tahun..."
-                  showTrigger
-                  className="h-9 text-xs rounded-lg border-slate-200/80 shadow-2xs dark:border-slate-800"
-                />
-                <ComboboxContent>
-                  <ComboboxList>
-                    <ComboboxEmpty>Tahun tidak ditemukan</ComboboxEmpty>
-                    <ComboboxCollection>
-                      {(item: YearOption) => (
-                        <ComboboxItem key={item.value} value={item}>
-                          {item.label}
-                        </ComboboxItem>
-                      )}
-                    </ComboboxCollection>
-                  </ComboboxList>
-                </ComboboxContent>
-              </Combobox>
+                <SelectTrigger className="h-9 w-full rounded-lg border-slate-200/80 bg-white text-xs font-medium text-slate-700 shadow-2xs dark:border-slate-800 dark:bg-slate-900/90 dark:text-slate-200">
+                  <SelectValue>
+                    {selectedYearOption?.label ?? `Tahun ${selectedYear}`}
+                  </SelectValue>
+                </SelectTrigger>
+                <SelectContent>
+                  {yearOptions.map((item) => (
+                    <SelectItem key={item.value} value={String(item.value)}>
+                      {item.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
           )}
 

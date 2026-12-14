@@ -14,13 +14,12 @@ import { DataTable } from "@/components/ui/data-table";
 import { Card, CardContent } from "@/components/ui/card";
 import { TableSkeleton } from "@/components/ui/table-skeleton";
 import {
-  Combobox,
-  ComboboxInput,
-  ComboboxContent,
-  ComboboxList,
-  ComboboxEmpty,
-  ComboboxItem,
-} from "@/components/ui/combobox";
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { RekapPracticeDetailModal } from "@/features/rekap/practice/components/RekapPracticeDetailModal";
 import { useParentPracticeRecap } from "../hooks/useParent";
 import { getParentPracticeColumns } from "../components/table/parent-practice-columns";
@@ -228,53 +227,49 @@ export function ParentPracticeRecapPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2.5">
           <div className="w-full sm:w-56">
-            <Combobox<FilterOption>
-              items={difficultyOptions}
-              value={selectedDifficultyOption}
-              onValueChange={(item) => {
-                setDifficultyFilter(item?.value ?? "");
+            <Select
+              value={difficultyFilter || "all"}
+              onValueChange={(val) => {
+                setDifficultyFilter(val === "all" || !val ? "" : val);
                 setPageIndex(0);
               }}
-              itemToStringLabel={(item) => item?.label ?? ""}
-              itemToStringValue={(item) => item?.value ?? ""}
             >
-              <ComboboxInput placeholder="Semua Tahap Kesulitan" showClear={Boolean(difficultyFilter)} />
-              <ComboboxContent>
-                <ComboboxList>
-                  <ComboboxEmpty>Tahap tidak ditemukan.</ComboboxEmpty>
-                  {difficultyOptions.map((opt) => (
-                    <ComboboxItem key={opt.value || "all"} value={opt}>
-                      {opt.label}
-                    </ComboboxItem>
-                  ))}
-                </ComboboxList>
-              </ComboboxContent>
-            </Combobox>
+              <SelectTrigger className="h-10 w-full rounded-xl border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs font-medium text-slate-800 dark:text-slate-100">
+                <SelectValue>
+                  {selectedDifficultyOption?.label ?? "Semua Tahap Kesulitan"}
+                </SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                {difficultyOptions.map((opt) => (
+                  <SelectItem key={opt.value || "all"} value={opt.value || "all"}>
+                    {opt.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
 
           <div className="w-full sm:w-48">
-            <Combobox<FilterOption>
-              items={statusOptions}
-              value={selectedStatusOption}
-              onValueChange={(item) => {
-                setStatusFilter(item?.value ?? "");
+            <Select
+              value={statusFilter || "all"}
+              onValueChange={(val) => {
+                setStatusFilter(val === "all" || !val ? "" : val);
                 setPageIndex(0);
               }}
-              itemToStringLabel={(item) => item?.label ?? ""}
-              itemToStringValue={(item) => item?.value ?? ""}
             >
-              <ComboboxInput placeholder="Semua Status" showClear={Boolean(statusFilter)} />
-              <ComboboxContent>
-                <ComboboxList>
-                  <ComboboxEmpty>Status tidak ditemukan.</ComboboxEmpty>
-                  {statusOptions.map((opt) => (
-                    <ComboboxItem key={opt.value || "all"} value={opt}>
-                      {opt.label}
-                    </ComboboxItem>
-                  ))}
-                </ComboboxList>
-              </ComboboxContent>
-            </Combobox>
+              <SelectTrigger className="h-10 w-full rounded-xl border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs font-medium text-slate-800 dark:text-slate-100">
+                <SelectValue>
+                  {selectedStatusOption?.label ?? "Semua Status"}
+                </SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                {statusOptions.map((opt) => (
+                  <SelectItem key={opt.value || "all"} value={opt.value || "all"}>
+                    {opt.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
         </div>
 

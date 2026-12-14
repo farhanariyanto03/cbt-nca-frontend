@@ -251,29 +251,30 @@ export function StudentAnswersModal({
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className={STUDENT_ANSWERS_THEME.modalContainer}>
-        {/* Modal Header & Student Summary Banner */}
-        <StudentAnswersHeader
-          displayName={displayName}
-          examTitle={examStudent?.exam?.title}
-          examStudent={examStudent}
-          totalScore={stats.totalScore}
-          onRefresh={handleRefresh}
-          isRefreshing={isRefreshing}
-          cooldownSeconds={cooldownSeconds}
-          lastUpdated={lastUpdated}
-        />
+        <div className="flex-1 overflow-y-auto sm:overflow-hidden sm:flex sm:flex-col">
+          {/* Modal Header & Student Summary Banner */}
+          <StudentAnswersHeader
+            displayName={displayName}
+            examTitle={examStudent?.exam?.title}
+            examStudent={examStudent}
+            totalScore={stats.totalScore}
+            onRefresh={handleRefresh}
+            isRefreshing={isRefreshing}
+            cooldownSeconds={cooldownSeconds}
+            lastUpdated={lastUpdated}
+          />
 
-        {/* Filter Toolbar */}
-        <StudentAnswersFilterToolbar
-          filterType={filterType}
-          onFilterChange={setFilterType}
-          stats={stats}
-          filteredCount={filteredAnswers.length}
-          totalCount={answers.length}
-        />
+          {/* Filter Toolbar */}
+          <StudentAnswersFilterToolbar
+            filterType={filterType}
+            onFilterChange={setFilterType}
+            stats={stats}
+            filteredCount={filteredAnswers.length}
+            totalCount={answers.length}
+          />
 
-        {/* Scrollable Answers List */}
-        <div className="flex-1 overflow-y-auto p-6 space-y-5">
+          {/* Scrollable Answers List */}
+          <div className="p-3.5 sm:p-6 space-y-4 sm:space-y-5 sm:flex-1 sm:overflow-y-auto">
           {isLoading ? (
             <StudentAnswersLoadingSkeleton />
           ) : isError ? (
@@ -310,6 +311,7 @@ export function StudentAnswersModal({
               );
             })
           )}
+          </div>
         </div>
 
         {/* Modal Footer */}

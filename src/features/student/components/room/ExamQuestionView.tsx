@@ -131,10 +131,10 @@ export function ExamQuestionView({
         className="rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900 overflow-hidden select-none"
       >
         {/* Card Header: number + badges + ragu-ragu */}
-        <div className="border-b border-slate-100 dark:border-slate-800/80 px-6 py-4 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
+        <div className="border-b border-slate-100 dark:border-slate-800/80 px-4 sm:px-6 py-3 sm:py-4 flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
             {/* Number badge */}
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 text-sm font-bold shrink-0 border border-blue-100 dark:border-blue-900/50">
+            <div className="flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-xl bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 text-xs sm:text-sm font-bold shrink-0 border border-blue-100 dark:border-blue-900/50">
               {activeQuestion.number}
             </div>
 
@@ -187,10 +187,10 @@ export function ExamQuestionView({
         </div>
 
         {/* Card Body: Question text & Options */}
-        <div className="p-6 sm:p-7 space-y-6">
+        <div className="p-4 sm:p-7 space-y-5 sm:space-y-6">
           {/* Question text / Stimulus */}
           <div
-            className="text-base sm:text-lg font-medium text-slate-900 dark:text-slate-100 leading-relaxed prose prose-base dark:prose-invert max-w-none [&_p]:m-0 [&_strong]:font-bold select-none cursor-default"
+            className="text-sm sm:text-lg font-medium text-slate-900 dark:text-slate-100 leading-relaxed prose prose-sm sm:prose-base dark:prose-invert max-w-none [&_p]:m-0 [&_strong]:font-bold select-none cursor-default break-words"
             dangerouslySetInnerHTML={{ __html: activeQuestion.questionHtml }}
           />
 
@@ -407,26 +407,26 @@ export function ExamQuestionView({
       </div>
 
       {/* Navigation Actions */}
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-2">
         <button
           type="button"
           onClick={onPrev}
           disabled={activeIndex === 0}
-          className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+          className="flex items-center gap-1 sm:gap-1.5 rounded-xl border border-slate-200 bg-white px-3 sm:px-4 py-2 sm:py-2.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 transition-colors cursor-pointer shrink-0"
         >
           <ChevronLeft className="h-4 w-4" />
           <span>Sebelumnya</span>
         </button>
 
-        <span className="text-xs font-semibold text-slate-400 tabular-nums">
-          {activeIndex + 1} dari {totalQuestions}
+        <span className="text-[11px] sm:text-xs font-semibold text-slate-400 tabular-nums whitespace-nowrap">
+          {activeIndex + 1} / {totalQuestions}
         </span>
 
         {activeIndex === totalQuestions - 1 ? (
           <button
             type="button"
             onClick={onFinish}
-            className="flex items-center gap-1.5 rounded-xl bg-emerald-600 px-5 py-2.5 text-xs font-bold text-white hover:bg-emerald-700 shadow-sm transition-colors cursor-pointer"
+            className="flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 sm:px-5 py-2 sm:py-2.5 text-xs font-bold text-white hover:bg-emerald-700 shadow-sm transition-colors cursor-pointer shrink-0 whitespace-nowrap"
           >
             <Send className="h-3.5 w-3.5" />
             <span>Selesai Ujian</span>
@@ -435,7 +435,7 @@ export function ExamQuestionView({
           <button
             type="button"
             onClick={onNext}
-            className="flex items-center gap-1.5 rounded-xl bg-blue-600 px-5 py-2.5 text-xs font-bold text-white hover:bg-blue-700 shadow-sm transition-colors cursor-pointer"
+            className="flex items-center gap-1 sm:gap-1.5 rounded-xl bg-blue-600 px-3.5 sm:px-5 py-2 sm:py-2.5 text-xs font-bold text-white hover:bg-blue-700 shadow-sm transition-colors cursor-pointer shrink-0 whitespace-nowrap"
           >
             <span>Selanjutnya</span>
             <ChevronRight className="h-4 w-4" />

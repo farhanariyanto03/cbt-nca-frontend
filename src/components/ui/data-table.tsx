@@ -384,10 +384,10 @@ export function DataTable<TData, TValue>({
       </div>
 
       {/*  Pagination  */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 px-6 py-4 border-t border-slate-100 dark:border-slate-800">
-        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
-          <div className="flex items-center gap-2">
-            <span className="text-sm text-slate-700 dark:text-slate-300 font-medium">Tampilkan</span>
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 sm:gap-4 px-4 sm:px-6 py-3.5 sm:py-4 border-t border-slate-100 dark:border-slate-800">
+        <div className="flex w-full sm:w-auto flex-wrap items-center justify-between sm:justify-start gap-2.5 sm:gap-4">
+          <div className="flex items-center gap-2 shrink-0">
+            <span className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 font-medium">Tampilkan</span>
             <Select
               value={activePageSize.toString()}
               onValueChange={(value) => {
@@ -413,7 +413,7 @@ export function DataTable<TData, TValue>({
             </Select>
           </div>
 
-          <div className="text-sm text-slate-600 dark:text-slate-400 w-60">
+          <div className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 sm:w-60">
             Menampilkan{" "}
             <span className="font-semibold text-slate-900 dark:text-slate-100">
               {totalCount === 0 || activePageIndex * activePageSize >= totalCount
@@ -437,7 +437,7 @@ export function DataTable<TData, TValue>({
           </div>
         </div>
 
-        <Pagination className="flex justify-end">
+        <Pagination className="flex w-full sm:w-auto justify-center sm:justify-end overflow-x-auto max-w-full">
           <PaginationContent>
             <PaginationItem>
               <PaginationPrevious

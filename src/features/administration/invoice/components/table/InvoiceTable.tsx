@@ -24,13 +24,12 @@ import { useHasPermission } from "@/hooks/useHasPermission";
 import { MonthPicker } from "@/components/ui/month-picker";
 import { formatRupiah } from "@/lib/format-price";
 import {
-  Combobox,
-  ComboboxInput,
-  ComboboxContent,
-  ComboboxList,
-  ComboboxEmpty,
-  ComboboxItem,
-} from "@/components/ui/combobox";
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 interface InvoiceTableProps {
   data: Invoice[];
@@ -191,7 +190,7 @@ export function InvoiceTable({
         id="invoice-table-card"
         className="gap-0 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 py-0 shadow-sm ring-0"
       >
-        <CardHeader className="border-b border-slate-100 dark:border-slate-800 p-6">
+        <CardHeader className="border-b border-slate-100 dark:border-slate-800 p-4 sm:p-6">
           <div className="flex flex-col gap-6">
             <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
               <div className="flex items-start gap-3">
@@ -208,14 +207,14 @@ export function InvoiceTable({
                 </div>
               </div>
 
-              <div className="flex items-center gap-2 shrink-0">
+              <div className="flex flex-col sm:flex-row sm:items-center gap-2 w-full sm:w-auto shrink-0">
                 {canGenerate && onGenerateMonthly && (
                   <button
                     type="button"
                     onClick={onGenerateMonthly}
-                    className="inline-flex items-center gap-2 rounded-xl border border-indigo-200 dark:border-indigo-800 bg-indigo-50 dark:bg-indigo-950/50 px-3.5 py-2.5 text-[13px] font-semibold text-indigo-700 dark:text-indigo-300 shadow-2xs transition-all hover:bg-indigo-100 active:scale-[0.98] cursor-pointer"
+                    className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl border border-indigo-200 dark:border-indigo-800 bg-indigo-50 dark:bg-indigo-950/50 px-3.5 py-2.5 text-xs sm:text-[13px] font-semibold text-indigo-700 dark:text-indigo-300 shadow-2xs transition-all hover:bg-indigo-100 active:scale-[0.98] cursor-pointer whitespace-nowrap"
                   >
-                    <Wallet className="h-4 w-4" />
+                    <Wallet className="h-4 w-4 shrink-0" />
                     <span>Generate Tagihan Bulanan</span>
                   </button>
                 )}
@@ -224,9 +223,9 @@ export function InvoiceTable({
                   <button
                     type="button"
                     onClick={onCreate}
-                    className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-[13px] font-semibold text-white shadow-xs transition-all hover:bg-blue-500 active:scale-[0.98] cursor-pointer"
+                    className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-xs sm:text-[13px] font-semibold text-white shadow-xs transition-all hover:bg-blue-500 active:scale-[0.98] cursor-pointer whitespace-nowrap"
                   >
-                    <Plus className="h-4 w-4" />
+                    <Plus className="h-4 w-4 shrink-0" />
                     <span>Tagihan</span>
                   </button>
                 )}
@@ -245,36 +244,29 @@ export function InvoiceTable({
               </div>
 
               {/* Status Filter */}
-              <div className="flex items-center gap-2">
-                <Filter className="h-4 w-4 text-slate-400 shrink-0" />
-                <div className="w-48">
-                  <Combobox<{ value: InvoiceStatus | "all"; label: string }>
-                    items={INVOICE_STATUS_OPTIONS}
-                    value={
-                      INVOICE_STATUS_OPTIONS.find((o) => o.value === statusFilter) ??
-                      INVOICE_STATUS_OPTIONS[0]
+              <div className="flex flex-wrap items-center gap-2">
+                <Filter className="h-4 w-4 text-slate-400 shrink-0 hidden sm:block" />
+                <div className="w-full sm:w-48">
+                  <Select
+                    value={statusFilter}
+                    onValueChange={(val) =>
+                      onStatusFilterChange?.((val as InvoiceStatus | "all") ?? "all")
                     }
-                    onValueChange={(item) =>
-                      onStatusFilterChange?.(item?.value ?? "all")
-                    }
-                    itemToStringLabel={(item) => item?.label ?? ""}
-                    itemToStringValue={(item) => item?.value ?? ""}
                   >
-                    <ComboboxInput
-                      placeholder="Semua Status"
-                      showClear={statusFilter !== "all"}
-                    />
-                    <ComboboxContent>
-                      <ComboboxList>
-                        <ComboboxEmpty>Status tidak ditemukan.</ComboboxEmpty>
-                        {INVOICE_STATUS_OPTIONS.map((opt) => (
-                          <ComboboxItem key={opt.value} value={opt}>
-                            {opt.label}
-                          </ComboboxItem>
-                        ))}
-                      </ComboboxList>
-                    </ComboboxContent>
-                  </Combobox>
+                    <SelectTrigger className="h-10 w-full rounded-xl border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs font-medium text-slate-800 dark:text-slate-100">
+                      <SelectValue>
+                        {INVOICE_STATUS_OPTIONS.find((o) => o.value === statusFilter)?.label ??
+                          "Semua Status"}
+                      </SelectValue>
+                    </SelectTrigger>
+                    <SelectContent>
+                      {INVOICE_STATUS_OPTIONS.map((opt) => (
+                        <SelectItem key={opt.value} value={opt.value}>
+                          {opt.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
 
                 {/* Billing Period Filter */}
@@ -283,7 +275,7 @@ export function InvoiceTable({
                   onChange={(val) => onBillingPeriodFilterChange?.(val)}
                   placeholder="Semua Periode"
                   clearable
-                  className="w-44"
+                  className="w-full sm:w-44"
                 />
               </div>
             </div>

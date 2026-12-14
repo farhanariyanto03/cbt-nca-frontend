@@ -179,13 +179,13 @@ export function StudentDashboardPage() {
       {/*  Main Navigation Tabs (Modul & Timeline) using Tabs UI Component  */}
       <Tabs defaultValue="modul" className="w-full space-y-6">
         <div className="w-full border-b border-slate-200/80 pb-4 dark:border-slate-800">
-          <TabsList className="grid grid-cols-2 gap-2 h-auto p-1.5 rounded-lg bg-slate-100/90 dark:bg-slate-800/80 w-full">
+          <TabsList className="grid grid-cols-2 gap-1.5 sm:gap-2 h-auto p-1 sm:p-1.5 rounded-lg bg-slate-100/90 dark:bg-slate-800/80 w-full">
             <TabsTrigger
               value="modul"
-              className="flex items-center justify-center gap-2 rounded-lg py-2.5 px-4 text-xs sm:text-sm font-bold transition-all cursor-pointer"
+              className="flex items-center justify-center gap-1.5 sm:gap-2 rounded-lg py-2 sm:py-2.5 px-2 sm:px-4 text-[11px] sm:text-sm font-bold transition-all cursor-pointer min-w-0"
             >
-              <Layers className="h-4 w-4 shrink-0" />
-              <span>Modul Mata Pelajaran</span>
+              <Layers className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
+              <span className="truncate">Modul Mata Pelajaran</span>
               <span className="rounded-md px-1.5 py-0.2 text-[10px] font-bold bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-400 shrink-0">
                 {isLoadingModuls ? "..." : moduls.length}
               </span>
@@ -193,10 +193,10 @@ export function StudentDashboardPage() {
 
             <TabsTrigger
               value="timeline"
-              className="flex items-center justify-center gap-2 rounded-lg py-2.5 px-4 text-xs sm:text-sm font-bold transition-all cursor-pointer"
+              className="flex items-center justify-center gap-1.5 sm:gap-2 rounded-lg py-2 sm:py-2.5 px-2 sm:px-4 text-[11px] sm:text-sm font-bold transition-all cursor-pointer min-w-0"
             >
-              <CalendarClock className="h-4 w-4 shrink-0" />
-              <span>Timeline</span>
+              <CalendarClock className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
+              <span className="truncate">Timeline</span>
               {pendingTasksCount > 0 && (
                 <span className="rounded-md bg-amber-500 px-1.5 py-0.2 text-[10px] font-bold text-white shadow-2xs shrink-0">
                   {pendingTasksCount}

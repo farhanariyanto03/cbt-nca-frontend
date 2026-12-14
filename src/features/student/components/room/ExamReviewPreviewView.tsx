@@ -55,10 +55,10 @@ export function ExamReviewPreviewView({
   return (
     <div className="space-y-6 pb-14 animate-in fade-in-50 duration-200">
       {/* Top Banner */}
-      <div className="relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-          <div className="space-y-1.5">
-            <div className="flex items-center gap-2">
+      <div className="relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-4 sm:p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 sm:gap-5">
+          <div className="space-y-1.5 min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-lg bg-blue-50 px-2.5 py-0.5 text-xs font-semibold text-blue-700 dark:bg-blue-500/10 dark:text-blue-300">
                 {modulTitle || "Modul Pelajaran"}
               </span>
@@ -66,7 +66,7 @@ export function ExamReviewPreviewView({
                 Pratinjau Lembar Jawaban
               </span>
             </div>
-            <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-slate-100 tracking-tight">
+            <h1 className="text-lg sm:text-2xl font-black text-slate-900 dark:text-slate-100 tracking-tight break-words">
               Pratinjau Hasil Pengerjaan: {examTitle}
             </h1>
             <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -303,7 +303,7 @@ export function ExamReviewPreviewView({
       </div>
 
       {/* Bottom Sticky Action Bar */}
-      <div className="sticky bottom-4 z-20 rounded-2xl border border-slate-200/90 bg-white/95 p-4 shadow-xl backdrop-blur-md dark:border-slate-800/90 dark:bg-slate-900/95 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div className="sticky bottom-3 sm:bottom-4 z-20 rounded-2xl border border-slate-200/90 bg-white/95 p-3 sm:p-4 shadow-xl backdrop-blur-md dark:border-slate-800/90 dark:bg-slate-900/95 flex flex-col sm:flex-row items-center justify-between gap-2.5 sm:gap-3">
         <button
           type="button"
           onClick={onBackToRoom}

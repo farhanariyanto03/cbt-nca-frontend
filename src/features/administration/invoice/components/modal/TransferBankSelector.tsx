@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { AlertCircle, Building2, Check, Copy } from "lucide-react";
+import { AlertCircle, Check, Copy } from "lucide-react";
 import type { BankAccount } from "@/features/administration/bank-account/types/bank-account.types";
 
 interface TransferBankSelectorProps {
@@ -28,7 +28,6 @@ export function TransferBankSelector({
     <div className="flex flex-col gap-2.5">
       <div className="flex flex-col sm:flex-row items-center justify-between gap-1 text-center sm:text-left">
         <span className="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center justify-center sm:justify-start gap-1.5">
-          <Building2 className="h-3.5 w-3.5 text-blue-500 shrink-0" />
           1. Pilih Rekening Tujuan Bimbel
         </span>
         <span className="text-[11px] text-slate-400">Klik rekening tujuan</span>

@@ -332,6 +332,20 @@ function StudentExamRoomContent({
 
   // Ref untuk memastikan API finish hanya di-hit 1 kali saat auto-submit
   const hasFinishedMutatedRef = useRef(false);
+  const questionSectionRef = useRef<HTMLDivElement>(null);
+
+  const scrollToQuestionCard = useCallback(() => {
+    if (typeof window === "undefined") return;
+    if (document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
+    }
+    requestAnimationFrame(() => {
+      questionSectionRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    });
+  }, []);
 
   const executeFinishExam = useCallback(() => {
     if (hasFinishedMutatedRef.current) return;
@@ -486,16 +500,19 @@ function StudentExamRoomContent({
   const goPrev = () => {
     saveCurrentEssayIfAny();
     setActiveIndex((prev) => Math.max(0, prev - 1));
+    scrollToQuestionCard();
   };
 
   const goNext = () => {
     saveCurrentEssayIfAny();
     setActiveIndex((prev) => Math.min(questions.length - 1, prev + 1));
+    scrollToQuestionCard();
   };
 
   const handleSelectIndex = (idx: number) => {
     saveCurrentEssayIfAny();
     setActiveIndex(idx);
+    scrollToQuestionCard();
   };
 
   const handleGoToPreview = () => {
@@ -648,7 +665,11 @@ function StudentExamRoomContent({
       {/* Main Workspace */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
         {/* Left Column: Question Area (8 cols) */}
-        <div className="lg:col-span-8 min-w-0 space-y-4">
+        <div
+          ref={questionSectionRef}
+          style={{ overflowAnchor: "none" }}
+          className="lg:col-span-8 min-w-0 space-y-4 scroll-mt-4"
+        >
           {activeQuestion && (
             <ExamQuestionView
               activeQuestion={activeQuestion}

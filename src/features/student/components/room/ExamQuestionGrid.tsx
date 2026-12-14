@@ -22,7 +22,7 @@ export function ExamQuestionGrid({
   onSelectIndex,
 }: ExamQuestionGridProps) {
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 space-y-4">
+    <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 space-y-3.5 sm:space-y-4">
       <div className="flex items-center justify-between border-b border-slate-100 pb-3 dark:border-slate-800">
         <h3 className="text-xs font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider">
           Daftar Nomor Soal
@@ -33,7 +33,7 @@ export function ExamQuestionGrid({
       </div>
 
       {/* Number Buttons Grid */}
-      <div className="grid grid-cols-5 gap-2 max-h-[380px] overflow-y-auto pr-1">
+      <div className="grid grid-cols-5 sm:grid-cols-6 lg:grid-cols-5 gap-2 max-h-[380px] overflow-y-auto pr-1">
         {questions.map((q, idx) => {
           const isCurrent = idx === activeIndex;
           const answerVal = userAnswers[q.id];
