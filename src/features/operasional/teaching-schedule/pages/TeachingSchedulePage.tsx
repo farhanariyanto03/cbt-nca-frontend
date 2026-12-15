@@ -343,6 +343,7 @@ export default function TeachingSchedulePage() {
           setIsDetailJournalOpen(false);
           setIsSubmitJournalOpen(true);
         }}
+        onSuccess={handleRefetch}
       />
     </div>
   );

@@ -19,7 +19,7 @@ export interface PayrollItem {
   duration_minutes: number;
   duration_hours: number;
   rate_type?: PayrollRateType;
-  hourly_rate: number;
+  session_rate: number;
   amount: number;
   created_at?: string | null;
 }
@@ -33,7 +33,7 @@ export interface Payroll {
   total_sessions: number;
   total_hours: number;
   rate_type?: PayrollRateType;
-  hourly_rate: number;
+  session_rate: number;
   teaching_honor: number;
   bonus_amount: number;
   bonus_notes?: string | null;
@@ -68,7 +68,7 @@ export interface PreviewPayrollParams {
   tentor_id: string;
   period_start: string;
   period_end: string;
-  hourly_rate?: number;
+  session_rate?: number;
   rate_type?: PayrollRateType;
 }
 
@@ -84,7 +84,7 @@ export interface PreviewPayrollItem {
   duration_minutes: number;
   duration_hours: number;
   rate_type?: PayrollRateType;
-  hourly_rate: number;
+  session_rate: number;
   amount: number;
 }
 
@@ -96,14 +96,14 @@ export interface PreviewPayrollResult {
     bank_name?: string | null;
     bank_account_number?: string | null;
     bank_account_holder?: string | null;
-    hourly_rate: number;
+    session_rate: number;
   };
   period_start: string;
   period_end: string;
   rate_type?: PayrollRateType;
   total_sessions: number;
   total_hours: number;
-  hourly_rate: number;
+  session_rate: number;
   teaching_honor: number;
   items: PreviewPayrollItem[];
 }
@@ -113,7 +113,7 @@ export interface GeneratePayrollPayload {
   period_start: string;
   period_end: string;
   rate_type?: PayrollRateType;
-  hourly_rate?: number;
+  session_rate?: number;
   bonus_amount?: number;
   bonus_notes?: string | null;
   deduction_amount?: number;
@@ -123,7 +123,7 @@ export interface GeneratePayrollPayload {
 
 export interface UpdatePayrollPayload {
   rate_type?: PayrollRateType;
-  hourly_rate?: number;
+  session_rate?: number;
   bonus_amount?: number;
   bonus_notes?: string | null;
   deduction_amount?: number;

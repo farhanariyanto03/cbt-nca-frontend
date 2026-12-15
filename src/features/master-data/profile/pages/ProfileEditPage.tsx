@@ -82,9 +82,6 @@ export default function ProfileEditPage() {
               </p>
             </div>
           </div>
-          <div className="text-xs text-slate-500 dark:text-slate-400 font-mono bg-white/70 dark:bg-slate-900/60 px-3 py-1.5 rounded-lg border border-slate-200/60 dark:border-slate-800">
-            ID: {profileData.user.id}
-          </div>
         </div>
       )}
 

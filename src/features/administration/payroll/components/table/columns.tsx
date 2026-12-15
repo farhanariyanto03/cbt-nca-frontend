@@ -99,8 +99,8 @@ export const getPayrollColumns = ({
           </span>
           <span className="text-[11px] text-slate-400 block">
             {p.rate_type === "per_session"
-              ? `(${p.total_hours} Jam • @ ${formatCurrency(p.hourly_rate)}/sesi)`
-              : `(${p.total_hours} Jam • @ ${formatCurrency(p.hourly_rate)}/jam)`}
+              ? `(${p.total_hours} Jam • @ ${formatCurrency(p.session_rate)}/sesi)`
+              : `(${p.total_hours} Jam • @ ${formatCurrency(p.session_rate)}/sesi)`}
           </span>
         </div>
       );

@@ -258,12 +258,12 @@ export function ProfileHeaderForm({
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <ProfileFormField label="Tarif Dasar per Jam (Rp)" error={errors.hourly_rate?.message}>
+              <ProfileFormField label="Tarif Dasar per Sesi (Rp)" error={errors.session_rate?.message}>
                 <Input
                   type="number"
                   min="0"
                   step="1000"
-                  {...register("hourly_rate", { valueAsNumber: true })}
+                  {...register("session_rate", { valueAsNumber: true })}
                   placeholder="Contoh: 50000"
                   className="h-10 text-slate-900 dark:text-slate-100 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-[13px]"
                 />

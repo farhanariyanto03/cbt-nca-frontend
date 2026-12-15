@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import {
   Dialog,
   DialogClose,
@@ -45,12 +45,13 @@ export function VerifyJournalModal({
 
   const verifyMutation = useVerifyTeachingJournal();
 
-  useEffect(() => {
-    if (open) {
+  const handleOpenChange = (nextOpen: boolean) => {
+    if (!nextOpen) {
       setStatus("approved");
       setRejectionReason("");
     }
-  }, [open, journal]);
+    onOpenChange(nextOpen);
+  };
 
   if (!journal) return null;
 
@@ -96,6 +97,8 @@ export function VerifyJournalModal({
               : "Jurnal mengajar berhasil dibatalkan/ditolak (Cancelled)."
           );
           onOpenChange(false);
+          setStatus("approved");
+          setRejectionReason("");
           onSuccess?.();
         },
         onError: (err: unknown) => {
@@ -110,7 +113,7 @@ export function VerifyJournalModal({
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="sm:max-w-xl">
         <form onSubmit={handleVerify} className="flex flex-col gap-4">
           {/* Header */}

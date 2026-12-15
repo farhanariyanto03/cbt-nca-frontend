@@ -154,7 +154,7 @@ export default function PayrollDetailPage() {
   const items = payroll.items || [];
 
   return (
-    <div className="space-y-6 max-w-4xl mx-auto print:max-w-none print:m-0 print:p-0">
+    <div className="w-full space-y-6 print:max-w-none print:m-0 print:p-0">
       {/* Top Bar (Hidden on Print) */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 print:hidden">
         <div className="flex items-center gap-3">
@@ -299,7 +299,7 @@ export default function PayrollDetailPage() {
                   {payroll.rate_type === "per_session" ? "Tarif per Sesi:" : "Tarif per Jam:"}
                 </span>
                 <span className="font-bold text-slate-900 dark:text-slate-100">
-                  {formatCurrency(payroll.hourly_rate)} {payroll.rate_type === "per_session" ? "/ Sesi" : "/ Jam"}
+                  {formatCurrency(payroll.session_rate)} {payroll.rate_type === "per_session" ? "/ Sesi" : "/ Jam"}
                 </span>
               </div>
               <div className="flex justify-between">
@@ -333,7 +333,7 @@ export default function PayrollDetailPage() {
                   <th className="px-4 py-3">Materi / Kelas</th>
                   <th className="px-4 py-3 text-center">Durasi</th>
                   <th className="px-4 py-3 text-right">
-                    {payroll.rate_type === "per_session" ? "Tarif/Sesi" : "Tarif/Jam"}
+                    {payroll.rate_type === "per_session" ? "Tarif/Sesi" : "Tarif/Sesi"}
                   </th>
                   <th className="px-4 py-3 text-right">Subtotal</th>
                 </tr>
@@ -369,7 +369,7 @@ export default function PayrollDetailPage() {
                       </span>
                     </td>
                     <td className="px-4 py-3 text-right whitespace-nowrap text-slate-600 dark:text-slate-300">
-                      {formatCurrency(item.hourly_rate)}
+                      {formatCurrency(item.session_rate)}
                       <span className="text-[10px] text-slate-400 block">
                         {(item.rate_type || payroll.rate_type) === "per_session" ? "/sesi" : "/jam"}
                       </span>

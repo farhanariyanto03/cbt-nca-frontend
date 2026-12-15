@@ -25,7 +25,7 @@ export interface Profile {
   address: string;
   education?: string | null;
   status: ProfileStatus | string;
-  hourly_rate?: number | string | null;
+  session_rate?: number | string | null;
   bank_name?: string | null;
   bank_account_number?: string | null;
   bank_account_holder?: string | null;
@@ -55,7 +55,7 @@ export interface CreateProfilePayload {
   birthdate: string;
   address: string;
   education?: string;
-  hourly_rate?: number | string | null;
+  session_rate?: number | string | null;
   bank_name?: string | null;
   bank_account_number?: string | null;
   bank_account_holder?: string | null;

@@ -13,6 +13,7 @@ import type {
   VerifyTeachingJournalPayload,
 } from "../types/teaching-journal.types";
 import { TEACHING_SCHEDULE_QUERY_KEY } from "@/features/operasional/teaching-schedule/hooks/useTeachingSchedules";
+import { showConfirmation, showErrorAlert, showSuccessToast } from "@/components/ui/sweet-alert";
 
 export const TEACHING_JOURNALS_QUERY_KEY = ["teaching-journals"];
 
@@ -102,5 +103,43 @@ export function useCancelTeachingJournal() {
       queryClient.invalidateQueries({ queryKey: TEACHING_SCHEDULE_QUERY_KEY });
     },
   });
+}
+
+export function useApproveJournalWithConfirmation(onSuccess?: () => void) {
+  const approveMutation = useApproveTeachingJournal();
+
+  const handleApproveWithConfirmation = async (journalId: string) => {
+    const result = await showConfirmation(
+      "Verifikasi Jurnal Mengajar",
+      "Apakah Anda yakin ingin memverifikasi dan menyetujui jurnal mengajar ini?",
+      "Ya, Verifikasi",
+      "Batal",
+      "question"
+    );
+
+    if (!result.isConfirmed) return;
+
+    approveMutation.mutate(journalId, {
+      onSuccess: () => {
+        showSuccessToast("Jurnal mengajar berhasil diverifikasi.");
+        onSuccess?.();
+      },
+      onError: (err: unknown) => {
+        const apiMessage =
+          err && typeof err === "object" && "response" in err
+            ? (err as { response?: { data?: { message?: string } } }).response?.data?.message
+            : undefined;
+        showErrorAlert(
+          "Gagal Verifikasi",
+          apiMessage || "Terjadi kesalahan saat memverifikasi jurnal."
+        );
+      },
+    });
+  };
+
+  return {
+    handleApproveWithConfirmation,
+    isApproving: approveMutation.isPending,
+  };
 }
 

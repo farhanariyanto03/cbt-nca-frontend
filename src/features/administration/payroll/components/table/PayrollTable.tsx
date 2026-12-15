@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Banknote, Plus } from "lucide-react";
 import { DataTable } from "@/components/ui/data-table";
 import { SearchInput } from "@/components/ui/search-input";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Card,
   CardContent,
@@ -29,6 +30,7 @@ export interface PayrollTableProps {
   onPay?: (payroll: Payroll) => void;
   onEditAdjustment?: (payroll: Payroll) => void;
   onDelete?: (payroll: Payroll) => void;
+  onRowClick?: (payroll: Payroll) => void;
 }
 
 export function PayrollTable({
@@ -45,6 +47,7 @@ export function PayrollTable({
   onPay,
   onEditAdjustment,
   onDelete,
+  onRowClick,
 }: PayrollTableProps) {
   const { hasPermission } = useHasPermission();
   const canCreate = hasPermission("payrolls.create");
@@ -109,24 +112,24 @@ export function PayrollTable({
             </div>
 
             {onStatusFilterChange && (
-              <div className="flex items-center gap-2">
-                <div className="inline-flex rounded-xl border border-slate-200 dark:border-slate-800 p-1 bg-slate-50 dark:bg-slate-900/60 text-xs">
-                  {(["all", "draft", "paid"] as const).map((st) => (
-                    <button
-                      key={st}
-                      type="button"
-                      onClick={() => onStatusFilterChange(st)}
-                      className={`px-3 py-1.5 rounded-lg font-semibold transition cursor-pointer text-xs ${
-                        statusFilter === st
-                          ? "bg-white dark:bg-slate-800 text-blue-600 dark:text-blue-400 shadow-xs font-bold"
-                          : "text-slate-500 hover:text-slate-900 dark:hover:text-slate-200"
-                      }`}
-                    >
-                      {st === "all" ? "Semua" : st === "paid" ? "Lunas" : "Draft"}
-                    </button>
-                  ))}
-                </div>
-              </div>
+              <Tabs
+                defaultValue="all"
+                value={statusFilter}
+                onValueChange={(val) => onStatusFilterChange(val as "all" | "draft" | "paid")}
+                className="space-y-0"
+              >
+                <TabsList className="w-full justify-start overflow-x-auto">
+                  <TabsTrigger value="all" className="flex-1 text-xs">
+                    Semua
+                  </TabsTrigger>
+                  <TabsTrigger value="draft" className="flex-1 text-xs">
+                    Draft
+                  </TabsTrigger>
+                  <TabsTrigger value="paid" className="flex-1 text-xs">
+                    Lunas
+                  </TabsTrigger>
+                </TabsList>
+              </Tabs>
             )}
           </div>
         </div>
@@ -143,6 +146,7 @@ export function PayrollTable({
           pageCount={meta?.last_page ?? 1}
           onPageChange={onPageChange}
           onPageSizeChange={onPageSizeChange}
+          onRowClick={onRowClick}
         />
       </CardContent>
     </Card>

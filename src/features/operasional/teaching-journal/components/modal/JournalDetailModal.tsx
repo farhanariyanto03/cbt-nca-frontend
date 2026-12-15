@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import type { TeachingJournal } from "../../types/teaching-journal.types";
 import { openTeachingJournalProof } from "../../services/teaching-journal.service";
+import { useApproveJournalWithConfirmation } from "../../hooks/useTeachingJournals";
 import { useHasPermission } from "@/hooks/useHasPermission";
 
 export interface JournalDetailModalProps {
@@ -32,7 +33,7 @@ export interface JournalDetailModalProps {
   onOpenChange: (open: boolean) => void;
   journal: TeachingJournal | null;
   onEdit?: (journal: TeachingJournal) => void;
-  onVerify?: (journal: TeachingJournal) => void;
+  onSuccess?: () => void;
 }
 
 const formatDateTime = (dateStr?: string | null): string => {
@@ -60,13 +61,15 @@ export function JournalDetailModal({
   onOpenChange,
   journal,
   onEdit,
-  onVerify,
+  onSuccess,
 }: JournalDetailModalProps) {
   const [isOpeningProof, setIsOpeningProof] = useState(false);
   const { hasPermission } = useHasPermission();
-  const canVerify =
-    hasPermission("teaching-journals.approved") ||
-    hasPermission("teaching-journals.cancelled");
+  const canVerify = hasPermission("teaching-journals.approved");
+  const { handleApproveWithConfirmation, isApproving } = useApproveJournalWithConfirmation(() => {
+    onOpenChange(false);
+    onSuccess?.();
+  });
 
   if (!journal) return null;
 
@@ -91,33 +94,35 @@ export function JournalDetailModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-xl">
+      <DialogContent className="w-[calc(100%-1.5rem)] sm:max-w-xl p-4 sm:p-6 gap-4">
         {/* Header */}
-        <DialogHeader className="pr-6">
-          <div className="flex items-center justify-between gap-4">
-            <div className="flex items-center gap-2.5">
+        <DialogHeader className="pr-7 space-y-0">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-start sm:items-center gap-2.5 min-w-0">
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 shrink-0 border border-blue-100 dark:border-blue-900/50">
                 <FileCheck2 className="h-5 w-5" />
               </div>
-              <div>
-                <DialogTitle className="text-base font-bold text-slate-900 dark:text-slate-100">
+              <div className="min-w-0 text-left">
+                <DialogTitle className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100">
                   Detail Jurnal Mengajar
                 </DialogTitle>
-                <DialogDescription className="text-xs text-slate-500 dark:text-slate-400">
+                <DialogDescription className="text-xs text-slate-500 dark:text-slate-400 leading-snug">
                   Dokumentasi materi dan foto bukti pelaksanaan sesi mengajar
                 </DialogDescription>
               </div>
             </div>
 
-            <JournalStatusBadge status={journal.status} size="md" />
+            <div className="self-start sm:self-auto shrink-0">
+              <JournalStatusBadge status={journal.status} size="md" />
+            </div>
           </div>
 
           {/* Schedule Info */}
           <div className="mt-3 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 p-3 text-xs space-y-1.5 text-left">
-            <p className="font-bold text-slate-800 dark:text-slate-200">
+            <p className="font-bold text-slate-800 dark:text-slate-200 break-words">
               {journal.schedule?.title || "Sesi Mengajar"}
             </p>
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-slate-500 dark:text-slate-400 text-[11px]">
+            <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-1.5 text-slate-500 dark:text-slate-400 text-[11px]">
               {journal.tentor?.name && (
                 <span className="flex items-center gap-1 font-medium text-slate-700 dark:text-slate-300">
                   <User className="h-3.5 w-3.5 text-blue-500" />
@@ -147,7 +152,7 @@ export function JournalDetailModal({
         </DialogHeader>
 
         {/* Sticky Scrollable Body */}
-        <div className="-mx-4 no-scrollbar max-h-[50vh] overflow-y-auto px-4 space-y-4 text-xs">
+        <div className="-mx-4 px-4 sm:-mx-6 sm:px-6 no-scrollbar max-h-[55vh] sm:max-h-[60vh] overflow-y-auto space-y-3.5 sm:space-y-4 text-xs">
           {/* Rejection Alert */}
           {isRejected && journal.rejection_reason && (
             <div className="rounded-xl border border-rose-200 bg-rose-50/70 dark:border-rose-900/60 dark:bg-rose-950/40 p-4 text-rose-700 dark:text-rose-300 space-y-1">
@@ -214,7 +219,7 @@ export function JournalDetailModal({
                   className="h-full w-full object-contain"
                 />
               </div>
-              <div className="mt-2 flex items-center justify-between px-1">
+              <div className="mt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 px-1">
                 <span className="text-[11px] text-slate-400">
                   Dikirim pada: {formatDateTime(journal.submitted_at || journal.created_at)}
                 </span>
@@ -222,7 +227,7 @@ export function JournalDetailModal({
                   type="button"
                   onClick={handleOpenProof}
                   disabled={isOpeningProof}
-                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-blue-400 hover:text-blue-300 transition cursor-pointer"
+                  className="inline-flex items-center gap-1 self-start sm:self-auto text-[11px] font-semibold text-blue-400 hover:text-blue-300 transition cursor-pointer"
                 >
                   {isOpeningProof ? (
                     <Loader2 className="h-3 w-3 animate-spin" />
@@ -237,46 +242,50 @@ export function JournalDetailModal({
         </div>
 
         {/* Sticky Footer */}
-        <DialogFooter className="flex flex-wrap items-center justify-between gap-2">
+        <DialogFooter className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
           <DialogClose
             render={
               <Button
                 type="button"
                 variant="outline"
-                className="rounded-xl text-xs"
+                disabled={isApproving}
+                className="w-full sm:w-auto justify-center rounded-xl text-xs"
               >
                 Tutup
               </Button>
             }
           />
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto">
             {!isApproved && onEdit && (
               <Button
                 type="button"
                 variant="outline"
+                disabled={isApproving}
                 onClick={() => {
                   onOpenChange(false);
                   onEdit(journal);
                 }}
-                className="rounded-xl text-xs inline-flex items-center gap-1.5 cursor-pointer"
+                className="w-full sm:w-auto justify-center rounded-xl text-xs inline-flex items-center gap-1.5 cursor-pointer"
               >
-                <Edit2 className="h-3.5 w-3.5 text-amber-500" />
+                <Edit2 className="h-3.5 w-3.5 text-amber-500 shrink-0" />
                 <span>Revisi Jurnal</span>
               </Button>
             )}
 
-            {isPendingVerification && canVerify && onVerify && (
+            {isPendingVerification && canVerify && (
               <Button
                 type="button"
-                onClick={() => {
-                  onOpenChange(false);
-                  onVerify(journal);
-                }}
-                className="rounded-xl text-xs bg-emerald-600 hover:bg-emerald-500 text-white inline-flex items-center gap-1.5 shadow-xs cursor-pointer"
+                disabled={isApproving}
+                onClick={() => handleApproveWithConfirmation(journal.id)}
+                className="w-full sm:w-auto justify-center rounded-xl text-xs bg-emerald-600 hover:bg-emerald-500 text-white inline-flex items-center gap-1.5 shadow-xs cursor-pointer"
               >
-                <ShieldCheck className="h-3.5 w-3.5" />
-                <span>Verifikasi Jurnal</span>
+                {isApproving ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin shrink-0" />
+                ) : (
+                  <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
+                )}
+                <span>{isApproving ? "Memverifikasi..." : "Verifikasi Jurnal"}</span>
               </Button>
             )}
           </div>

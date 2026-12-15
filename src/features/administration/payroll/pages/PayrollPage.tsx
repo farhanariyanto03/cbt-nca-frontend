@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { useHasPermission } from "@/hooks/useHasPermission";
 import NotAuthorized from "@/features/NotAuthorized";
@@ -12,6 +13,7 @@ import type { Payroll, PayrollStatus } from "../types/payroll.types";
 
 export default function PayrollPage() {
   usePageTitle("Honor & Slip Gaji Tentor");
+  const navigate = useNavigate();
 
   const { hasPermission } = useHasPermission();
   const canList = hasPermission("payrolls.list");
@@ -99,6 +101,7 @@ export default function PayrollPage() {
           onPay={handleOpenPay}
           onEditAdjustment={handleOpenEdit}
           onDelete={handleDelete}
+          onRowClick={(payroll) => navigate(`/administrasi/payrolls/${payroll.id}`)}
         />
       )}
 

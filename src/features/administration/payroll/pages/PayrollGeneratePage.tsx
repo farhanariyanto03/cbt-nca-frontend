@@ -2,7 +2,6 @@ import { useState, useMemo } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import {
   ArrowLeft,
-  Calculator,
   Loader2,
   CheckCircle2,
 } from "lucide-react";
@@ -61,7 +60,7 @@ export default function PayrollGeneratePage() {
   const [periodEnd, setPeriodEnd] = useState<string>(lastDay);
 
   // Tipe perhitungan tarif: per jam atau per sesi
-  const [rateType, setRateType] = useState<PayrollRateType>("hourly");
+  const [rateType, setRateType] = useState<PayrollRateType>("per_session");
 
   // Form inputan uang (Rupiah)
   const [customHourlyRate, setCustomHourlyRate] = useState<string>("");
@@ -95,7 +94,7 @@ export default function PayrollGeneratePage() {
   const tentorOptions: TentorOption[] = useMemo(() => {
     return tentors.map((t) => ({
       value: t.id,
-      label: `${t.name}${t.hourly_rate ? ` (${formatRupiah(Number(t.hourly_rate))}/jam)` : ""}`,
+      label: `${t.name}${t.session_rate ? ` (${formatRupiah(Number(t.session_rate))}/sesi)` : ""}`,
       tentor: t,
     }));
   }, [tentors]);
@@ -109,30 +108,49 @@ export default function PayrollGeneratePage() {
     if (customHourlyRate !== "") {
       return Number(customHourlyRate);
     }
-    return selectedTentor?.hourly_rate ? Number(selectedTentor.hourly_rate) : 0;
+    return selectedTentor?.session_rate ? Number(selectedTentor.session_rate) : 0;
   }, [customHourlyRate, selectedTentor]);
 
-  // Preview query
+  // Preview query (hanya fetch ulang jika tentor atau periode berubah, tarif dihitung live di frontend)
   const previewParams = useMemo(() => {
     if (!selectedTentorId || !periodStart || !periodEnd) return null;
     return {
       tentor_id: selectedTentorId,
       period_start: periodStart,
       period_end: periodEnd,
-      hourly_rate: effectiveHourlyRate > 0 ? effectiveHourlyRate : undefined,
-      rate_type: rateType,
     };
-  }, [selectedTentorId, periodStart, periodEnd, effectiveHourlyRate, rateType]);
+  }, [selectedTentorId, periodStart, periodEnd]);
 
   const { data: previewResponse, isLoading: isLoadingPreview } =
     usePayrollPreview(previewParams);
 
   const preview = previewResponse?.data;
-  const items = preview?.items || [];
+  const rawItems = preview?.items || [];
+
+  const computedItems = useMemo(() => {
+    return rawItems.map((item) => {
+      const amount =
+        rateType === "per_session"
+          ? effectiveHourlyRate
+          : Math.round(Number(item.duration_hours || 0) * effectiveHourlyRate);
+      return {
+        ...item,
+        session_rate: effectiveHourlyRate,
+        amount,
+      };
+    });
+  }, [rawItems, rateType, effectiveHourlyRate]);
+
+  const computedTeachingHonor = useMemo(() => {
+    if (computedItems.length === 0) return 0;
+    return computedItems.reduce((sum, item) => sum + Number(item.amount || 0), 0);
+  }, [computedItems]);
+
+  const items = computedItems;
 
   const calculatedNet = Math.max(
     0,
-    (preview?.teaching_honor || 0) + Number(bonusAmount || 0) - Number(deductionAmount || 0)
+    computedTeachingHonor + Number(bonusAmount || 0) - Number(deductionAmount || 0)
   );
 
   const generateMutation = useGeneratePayroll();
@@ -169,7 +187,7 @@ export default function PayrollGeneratePage() {
             period_start: periodStart,
             period_end: periodEnd,
             rate_type: rateType,
-            hourly_rate: effectiveHourlyRate,
+            session_rate: effectiveHourlyRate,
             bonus_amount: Number(bonusAmount || 0),
             bonus_notes: bonusNotes.trim() || null,
             deduction_amount: Number(deductionAmount || 0),
@@ -210,9 +228,8 @@ export default function PayrollGeneratePage() {
           <ArrowLeft className="h-4 w-4" />
         </Link>
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100 flex items-center gap-2">
-            <Calculator className="h-5 w-5 text-blue-600 dark:text-blue-400" />
-            <span>Slip Gaji Tentor</span>
+          <h1 className="text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+            Slip Gaji Tentor
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
             Kalkulasi otomatis honor mengajar berdasarkan sesi yang telah diverifikasi (Approved).
@@ -244,6 +261,16 @@ export default function PayrollGeneratePage() {
                   value={selectedTentorOption}
                   onValueChange={(item) => {
                     setSelectedTentorId(item?.value || "");
+                    const rate = item?.tentor?.session_rate
+                      ? Number(item.tentor.session_rate)
+                      : 0;
+                    if (rate > 0) {
+                      setCustomHourlyRate(String(rate));
+                      setDisplayCustomHourlyRate(formatRupiahInput(rate));
+                    } else {
+                      setCustomHourlyRate("");
+                      setDisplayCustomHourlyRate("");
+                    }
                   }}
                   itemToStringLabel={(item) => item?.label ?? ""}
                   itemToStringValue={(item) => String(item?.value ?? "")}
@@ -279,7 +306,7 @@ export default function PayrollGeneratePage() {
                   <div className="flex items-center justify-between">
                     <span className="text-slate-500 text-[11px]">Tarif Dasar Profil:</span>
                     <span className="font-bold text-blue-700 dark:text-blue-300">
-                      {formatRupiah(Number(selectedTentor.hourly_rate || 0))}/Jam
+                      {formatRupiah(Number(selectedTentor.session_rate || 0))}/Sesi
                     </span>
                   </div>
                   {selectedTentor.bank_account_number && (
@@ -365,8 +392,8 @@ export default function PayrollGeneratePage() {
                   <Input
                     type="text"
                     placeholder={
-                      selectedTentor?.hourly_rate
-                        ? formatRupiahInput(Number(selectedTentor.hourly_rate))
+                      selectedTentor?.session_rate
+                        ? formatRupiahInput(Number(selectedTentor.session_rate))
                         : "0"
                     }
                     value={displayCustomHourlyRate}
@@ -483,6 +510,7 @@ export default function PayrollGeneratePage() {
             isLoadingPreview={isLoadingPreview}
             preview={preview}
             items={items}
+            teachingHonor={computedTeachingHonor}
             effectiveHourlyRate={effectiveHourlyRate}
             rateType={rateType}
             bonusAmount={bonusAmount}

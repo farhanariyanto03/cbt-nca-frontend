@@ -15,7 +15,7 @@ export interface ProfileSubmitPayload extends Omit<ProfileFormValues, "user_type
   role_id: string;
   program_ids: string[];
   student_ids: string[];
-  hourly_rate: number;
+  session_rate: number;
   bank_name: string | null;
   bank_account_number: string | null;
   bank_account_holder: string | null;
@@ -90,7 +90,7 @@ export function ProfileForm({
       address: "",
       education: "",
       status: "active",
-      hourly_rate: undefined,
+      session_rate: undefined,
       bank_name: "",
       bank_account_number: "",
       bank_account_holder: "",
@@ -140,7 +140,7 @@ export function ProfileForm({
         address: initialData.address || "",
         education: initialData.education || "",
         status: (initialData.status as "active" | "inactive") || "active",
-        hourly_rate: initialData.hourly_rate ? Number(initialData.hourly_rate) : undefined,
+        session_rate: initialData.session_rate ? Number(initialData.session_rate) : undefined,
         bank_name: initialData.bank_name || "",
         bank_account_number: initialData.bank_account_number || "",
         bank_account_holder: initialData.bank_account_holder || "",
@@ -164,7 +164,7 @@ export function ProfileForm({
       role_id: formData.role_id,
       program_ids: resolvedType === "student" ? (formData.program_ids ?? []) : [],
       student_ids: resolvedType === "parent" ? (formData.student_ids ?? []) : [],
-      hourly_rate: resolvedType === "tentor" && formData.hourly_rate ? Number(formData.hourly_rate) : 0,
+      session_rate: resolvedType === "tentor" && formData.session_rate ? Number(formData.session_rate) : 0,
       bank_name: resolvedType === "tentor" ? formData.bank_name || null : null,
       bank_account_number: resolvedType === "tentor" ? formData.bank_account_number || null : null,
       bank_account_holder: resolvedType === "tentor" ? formData.bank_account_holder || null : null,

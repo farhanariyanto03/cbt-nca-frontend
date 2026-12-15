@@ -18,6 +18,7 @@ export interface PayrollGenerateSessionsPreviewProps {
   isLoadingPreview: boolean;
   preview?: PreviewPayrollResult | null;
   items: PreviewPayrollItem[];
+  teachingHonor?: number;
   effectiveHourlyRate: number;
   rateType?: PayrollRateType;
   bonusAmount: number;
@@ -34,8 +35,9 @@ export function PayrollGenerateSessionsPreview({
   isLoadingPreview,
   preview,
   items,
+  teachingHonor,
   effectiveHourlyRate,
-  rateType = "hourly",
+  rateType = "per_session",
   bonusAmount,
   bonusNotes,
   deductionAmount,
@@ -137,7 +139,7 @@ export function PayrollGenerateSessionsPreview({
                       </span>
                     </td>
                     <td className="px-5 py-3.5 text-right whitespace-nowrap text-slate-600 dark:text-slate-300">
-                      {formatRupiah(item.hourly_rate)}
+                      {formatRupiah(item.session_rate)}
                       <span className="text-[10px] text-slate-400 block">
                         {isPerSession ? "/sesi" : "/jam"}
                       </span>
@@ -165,7 +167,7 @@ export function PayrollGenerateSessionsPreview({
               ):
             </span>
             <span className="font-bold text-slate-900 dark:text-slate-100">
-              {formatRupiah(preview?.teaching_honor)}
+              {formatRupiah(teachingHonor ?? preview?.teaching_honor)}
             </span>
           </div>
 

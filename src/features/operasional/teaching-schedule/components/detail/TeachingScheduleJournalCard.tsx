@@ -14,8 +14,8 @@ import {
 } from "lucide-react";
 import type { TeachingSchedule } from "../../types/teaching-schedule.types";
 import { SubmitJournalModal } from "@/features/operasional/teaching-journal/components/modal/SubmitJournalModal";
-import { VerifyJournalModal } from "@/features/operasional/teaching-journal/components/modal/VerifyJournalModal";
 import { openTeachingJournalProof } from "@/features/operasional/teaching-journal/services/teaching-journal.service";
+import { useApproveJournalWithConfirmation } from "@/features/operasional/teaching-journal/hooks/useTeachingJournals";
 import { useHasPermission } from "@/hooks/useHasPermission";
 import { isTeachingDatePassedOrToday } from "../table/columns";
 
@@ -49,15 +49,14 @@ export function TeachingScheduleJournalCard({
   onRefresh,
 }: TeachingScheduleJournalCardProps) {
   const [isSubmitOpen, setIsSubmitOpen] = useState(false);
-  const [isVerifyOpen, setIsVerifyOpen] = useState(false);
   const [isOpeningProof, setIsOpeningProof] = useState(false);
 
   const { hasPermission } = useHasPermission();
 
   const canSubmitJournal = hasPermission("teaching-journals.submit");
-  const canApproveJournal = hasPermission("teaching-journals.approved");
-  const canCancelJournal = hasPermission("teaching-journals.cancelled");
-  const canVerifyJournal = canApproveJournal || canCancelJournal;
+  const canVerifyJournal = hasPermission("teaching-journals.approved");
+  const { handleApproveWithConfirmation, isApproving } =
+    useApproveJournalWithConfirmation(onRefresh);
 
   const canSubmitOrEdit = canSubmitJournal;
 
@@ -87,20 +86,20 @@ export function TeachingScheduleJournalCard({
   return (
     <>
       <Card className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs overflow-hidden">
-        <CardHeader className="border-b border-slate-100 dark:border-slate-800 px-6 py-4 flex flex-row items-center justify-between gap-4">
+        <CardHeader className="border-b border-slate-100 dark:border-slate-800 px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4">
           <CardTitle className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-2">
-            <FileCheck2 className="h-4 w-4 text-blue-500" />
+            <FileCheck2 className="h-4 w-4 text-blue-500 shrink-0" />
             <span>Jurnal Mengajar & Bukti Dokumentasi</span>
           </CardTitle>
 
           {hasJournal && journal && (
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 self-start sm:self-auto">
               <JournalStatusBadge status={journal.status} size="sm" />
             </div>
           )}
         </CardHeader>
 
-        <CardContent className="p-6">
+        <CardContent className="p-4 sm:p-6">
           {!journal ? (
             /* Empty State: Belum Ada Jurnal */
             <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 dark:border-slate-800 p-8 text-center bg-slate-50/50 dark:bg-slate-900/40">
@@ -228,16 +227,17 @@ export function TeachingScheduleJournalCard({
               </div>
 
               {/* Action Buttons Row */}
-              <div className="flex flex-wrap items-center justify-end gap-2 pt-4 border-t border-slate-100 dark:border-slate-800">
+              <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2 pt-4 border-t border-slate-100 dark:border-slate-800">
                 {!isApproved && canSubmitOrEdit && (
                   <Button
                     type="button"
                     variant="outline"
                     size="sm"
+                    disabled={isApproving}
                     onClick={() => setIsSubmitOpen(true)}
-                    className="rounded-xl text-xs inline-flex items-center gap-1.5 border-amber-300 dark:border-amber-800 text-amber-700 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/40"
+                    className="w-full sm:w-auto justify-center rounded-xl text-xs inline-flex items-center gap-1.5 border-amber-300 dark:border-amber-800 text-amber-700 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/40 cursor-pointer"
                   >
-                    <Edit2 className="h-3.5 w-3.5" />
+                    <Edit2 className="h-3.5 w-3.5 shrink-0" />
                     Revisi Jurnal
                   </Button>
                 )}
@@ -246,11 +246,16 @@ export function TeachingScheduleJournalCard({
                   <Button
                     type="button"
                     size="sm"
-                    onClick={() => setIsVerifyOpen(true)}
-                    className="rounded-xl text-xs bg-emerald-600 hover:bg-emerald-500 text-white inline-flex items-center gap-1.5 shadow-xs"
+                    disabled={isApproving}
+                    onClick={() => handleApproveWithConfirmation(journal.id)}
+                    className="w-full sm:w-auto justify-center rounded-xl text-xs bg-emerald-600 hover:bg-emerald-500 text-white inline-flex items-center gap-1.5 shadow-xs cursor-pointer"
                   >
-                    <ShieldCheck className="h-3.5 w-3.5" />
-                    Verifikasi Jurnal
+                    {isApproving ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin shrink-0" />
+                    ) : (
+                      <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
+                    )}
+                    {isApproving ? "Memverifikasi..." : "Verifikasi Jurnal"}
                   </Button>
                 )}
               </div>
@@ -265,13 +270,6 @@ export function TeachingScheduleJournalCard({
         onOpenChange={setIsSubmitOpen}
         schedule={schedule}
         journal={journal}
-        onSuccess={onRefresh}
-      />
-
-      <VerifyJournalModal
-        open={isVerifyOpen}
-        onOpenChange={setIsVerifyOpen}
-        journal={journal || null}
         onSuccess={onRefresh}
       />
     </>

@@ -18,7 +18,7 @@ export const profileSchema = z
     birthdate: z.string().min(1, "Tanggal Lahir wajib diisi"),
     address: z.string().min(1, "Alamat wajib diisi"),
     education: z.string().optional().or(z.literal("")),
-    hourly_rate: z.number().min(0).optional().nullable(),
+    session_rate: z.number().min(0).optional().nullable(),
     bank_name: z.string().optional().nullable().or(z.literal("")),
     bank_account_number: z.string().optional().nullable().or(z.literal("")),
     bank_account_holder: z.string().optional().nullable().or(z.literal("")),

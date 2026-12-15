@@ -2,7 +2,6 @@ import { useState, useMemo, useEffect } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import {
   ArrowLeft,
-  Edit2,
   Loader2,
   CheckCircle2,
   User,
@@ -44,7 +43,7 @@ export default function PayrollUpdatePage() {
   const payroll = payrollResponse?.data;
 
   // Form states
-  const [rateType, setRateType] = useState<PayrollRateType>("hourly");
+  const [rateType, setRateType] = useState<PayrollRateType>("per_session");
   const [customHourlyRate, setCustomHourlyRate] = useState<string>("");
   const [displayCustomHourlyRate, setDisplayCustomHourlyRate] = useState<string>("");
 
@@ -61,8 +60,8 @@ export default function PayrollUpdatePage() {
   // Sync initial data from existing payroll
   useEffect(() => {
     if (payroll) {
-      setRateType((payroll.rate_type as PayrollRateType) || "hourly");
-      const rateVal = payroll.hourly_rate || 0;
+      setRateType((payroll.rate_type as PayrollRateType) || "per_session");
+      const rateVal = payroll.session_rate || 0;
       setCustomHourlyRate(String(rateVal));
       setDisplayCustomHourlyRate(rateVal > 0 ? formatRupiahInput(rateVal) : "");
 
@@ -85,7 +84,7 @@ export default function PayrollUpdatePage() {
     if (customHourlyRate !== "") {
       return Number(customHourlyRate);
     }
-    return payroll?.hourly_rate ? Number(payroll.hourly_rate) : 0;
+    return payroll?.session_rate ? Number(payroll.session_rate) : 0;
   }, [customHourlyRate, payroll]);
 
   // Hitung ulang items berdasarkan perubahan tarif/tipe secara interaktif di client
@@ -109,7 +108,7 @@ export default function PayrollUpdatePage() {
         duration_minutes: item.duration_minutes,
         duration_hours: Number(item.duration_hours),
         rate_type: rateType,
-        hourly_rate: effectiveHourlyRate,
+        session_rate: effectiveHourlyRate,
         amount,
       };
     });
@@ -132,14 +131,14 @@ export default function PayrollUpdatePage() {
         bank_name: payroll?.tentor?.bank_name,
         bank_account_number: payroll?.tentor?.bank_account_number,
         bank_account_holder: payroll?.tentor?.bank_account_holder,
-        hourly_rate: effectiveHourlyRate,
+        session_rate: effectiveHourlyRate,
       },
       period_start: payroll?.period_start || "",
       period_end: payroll?.period_end || "",
       rate_type: rateType,
       total_sessions: computedItems.length,
       total_hours: totalHours,
-      hourly_rate: effectiveHourlyRate,
+      session_rate: effectiveHourlyRate,
       teaching_honor: totalTeachingHonor,
       items: computedItems,
     }),
@@ -170,7 +169,7 @@ export default function PayrollUpdatePage() {
             id: payroll.id,
             payload: {
               rate_type: rateType,
-              hourly_rate: effectiveHourlyRate,
+              session_rate: effectiveHourlyRate,
               bonus_amount: Number(bonusAmount || 0),
               bonus_notes: bonusNotes.trim() || null,
               deduction_amount: Number(deductionAmount || 0),
@@ -239,9 +238,8 @@ export default function PayrollUpdatePage() {
           <ArrowLeft className="h-4 w-4" />
         </Link>
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100 flex items-center gap-2">
-            <Edit2 className="h-5 w-5 text-blue-600 dark:text-blue-400" />
-            <span>Edit Slip Gaji Tentor: {payroll.payroll_number}</span>
+          <h1 className="text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+            Edit Slip Gaji Tentor: {payroll.payroll_number}
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
             Sesuaikan tarif, sistem perhitungan, bonus tambahan, atau potongan kasbon.
