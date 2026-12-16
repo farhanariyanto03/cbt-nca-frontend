@@ -5,6 +5,16 @@ import type { User } from "@/features/master-data/user/types/user.types";
 export type UserType = "student" | "parent" | "tentor" | "owner";
 export type Gender = "male" | "female";
 export type ProfileStatus = "active" | "inactive";
+export type BillingCycle = "daily" | "weekly" | "monthly" | "custom";
+
+export interface ProgramEnrollment {
+  program_id: string;
+  program_name?: string | null;
+  billing_cycle: BillingCycle;
+  custom_price?: number | null;
+  effective_price?: number | null;
+  status?: string;
+}
 
 export interface ProfileRelationItem {
   id: string;
@@ -31,6 +41,7 @@ export interface Profile {
   bank_account_holder?: string | null;
   user?: User | null;
   programs?: Program[];
+  program_enrollments?: ProgramEnrollment[];
   students?: ProfileRelationItem[];
   parents?: ProfileRelationItem[];
   created_at?: string;
@@ -61,6 +72,11 @@ export interface CreateProfilePayload {
   bank_account_holder?: string | null;
   status: string;
   program_ids?: string[];
+  program_enrollments?: Array<{
+    program_id: string;
+    billing_cycle?: BillingCycle;
+    custom_price?: number | null;
+  }>;
   student_ids?: string[];
   email?: string;
   password?: string;

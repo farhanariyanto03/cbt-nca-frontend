@@ -14,6 +14,11 @@ import { ProfileAccountForm } from "./ProfileAccountForm";
 export interface ProfileSubmitPayload extends Omit<ProfileFormValues, "user_type"> {
   role_id: string;
   program_ids: string[];
+  program_enrollments: Array<{
+    program_id: string;
+    billing_cycle: "daily" | "weekly" | "monthly" | "custom";
+    custom_price: number | null;
+  }>;
   student_ids: string[];
   session_rate: number;
   bank_name: string | null;
@@ -95,6 +100,7 @@ export function ProfileForm({
       bank_account_number: "",
       bank_account_holder: "",
       program_ids: [],
+      program_enrollments: [],
       student_ids: [],
       email: "",
       password: "",
@@ -145,6 +151,18 @@ export function ProfileForm({
         bank_account_number: initialData.bank_account_number || "",
         bank_account_holder: initialData.bank_account_holder || "",
         program_ids: initialData.programs?.map((p) => p.id) ?? [],
+        program_enrollments:
+          initialData.program_enrollments && initialData.program_enrollments.length > 0
+            ? initialData.program_enrollments.map((pe) => ({
+                program_id: pe.program_id,
+                billing_cycle: pe.billing_cycle || "monthly",
+                custom_price: pe.custom_price ?? null,
+              }))
+            : (initialData.programs?.map((p) => ({
+                program_id: p.id,
+                billing_cycle: "monthly" as const,
+                custom_price: null,
+              })) ?? []),
         student_ids: initialData.students?.map((s) => s.id) ?? [],
         email: initialData.user?.email || "",
         password: "",
@@ -163,6 +181,17 @@ export function ProfileForm({
       ...formData,
       role_id: formData.role_id,
       program_ids: resolvedType === "student" ? (formData.program_ids ?? []) : [],
+      program_enrollments:
+        resolvedType === "student"
+          ? (formData.program_enrollments ?? []).map((pe) => ({
+              program_id: pe.program_id,
+              billing_cycle: pe.billing_cycle || "monthly",
+              custom_price:
+                pe.custom_price !== undefined && pe.custom_price !== null
+                  ? Number(pe.custom_price)
+                  : null,
+            }))
+          : [],
       student_ids: resolvedType === "parent" ? (formData.student_ids ?? []) : [],
       session_rate: resolvedType === "tentor" && formData.session_rate ? Number(formData.session_rate) : 0,
       bank_name: resolvedType === "tentor" ? formData.bank_name || null : null,

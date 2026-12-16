@@ -17,8 +17,18 @@ export const createProgramSchema = z.object({
     .optional()
     .or(z.literal("")),
   price: z
-  .number()
-  .min(0, "Harga harus berupa angka positif atau 0"),
+    .number()
+    .min(0, "Harga bulanan harus berupa angka positif atau 0"),
+  daily_price: z
+    .number()
+    .min(0, "Harga harian harus berupa angka positif atau 0")
+    .nullable()
+    .optional(),
+  weekly_price: z
+    .number()
+    .min(0, "Harga mingguan harus berupa angka positif atau 0")
+    .nullable()
+    .optional(),
   status: z
     .string()
     .optional(),

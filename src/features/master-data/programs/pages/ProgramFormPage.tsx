@@ -106,6 +106,8 @@ export default function ProgramFormPage() {
       thumbnail: "",
       description: "",
       price: 0,
+      daily_price: null,
+      weekly_price: null,
       status: "active",
     },
   });
@@ -132,6 +134,8 @@ export default function ProgramFormPage() {
         thumbnail: programData.thumbnail || "",
         description: programData.description || "",
         price: programData.price || 0,
+        daily_price: programData.daily_price ?? null,
+        weekly_price: programData.weekly_price ?? null,
         status: programData.status || "active",
       });
     }
@@ -242,8 +246,8 @@ export default function ProgramFormPage() {
               />
             </FormField>
 
-            {/* Harga */}
-            <FormField label="Harga (Rp)" required error={errors.price?.message}>
+            {/* Harga Bulanan */}
+            <FormField label="Harga Bulanan (Rp)" required error={errors.price?.message}>
               <Controller
                 name="price"
                 control={control}
@@ -260,6 +264,48 @@ export default function ProgramFormPage() {
                     className={`h-10 text-slate-900 dark:text-slate-100 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-[13px] placeholder:text-slate-400 focus-visible:border-blue-400 focus-visible:ring-1 focus-visible:ring-blue-100 ${
                       errors.price ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-100" : ""
                     }`}
+                  />
+                )}
+              />
+            </FormField>
+
+            {/* Harga Harian */}
+            <FormField label="Harga Harian (Rp) (Opsional)" error={errors.daily_price?.message}>
+              <Controller
+                name="daily_price"
+                control={control}
+                render={({ field }) => (
+                  <Input
+                    id="daily_price"
+                    type="text"
+                    value={field.value !== undefined && field.value !== null ? formatRupiahInput(field.value) : ""}
+                    onChange={(e) => {
+                      const raw = e.target.value.trim();
+                      field.onChange(raw === "" ? null : parseRupiah(raw));
+                    }}
+                    placeholder="Kosongkan jika tidak tersedia"
+                    className="h-10 text-slate-900 dark:text-slate-100 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-[13px] placeholder:text-slate-400 focus-visible:border-blue-400 focus-visible:ring-1 focus-visible:ring-blue-100"
+                  />
+                )}
+              />
+            </FormField>
+
+            {/* Harga Mingguan */}
+            <FormField label="Harga Mingguan (Rp) (Opsional)" error={errors.weekly_price?.message}>
+              <Controller
+                name="weekly_price"
+                control={control}
+                render={({ field }) => (
+                  <Input
+                    id="weekly_price"
+                    type="text"
+                    value={field.value !== undefined && field.value !== null ? formatRupiahInput(field.value) : ""}
+                    onChange={(e) => {
+                      const raw = e.target.value.trim();
+                      field.onChange(raw === "" ? null : parseRupiah(raw));
+                    }}
+                    placeholder="Kosongkan jika tidak tersedia"
+                    className="h-10 text-slate-900 dark:text-slate-100 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-[13px] placeholder:text-slate-400 focus-visible:border-blue-400 focus-visible:ring-1 focus-visible:ring-blue-100"
                   />
                 )}
               />

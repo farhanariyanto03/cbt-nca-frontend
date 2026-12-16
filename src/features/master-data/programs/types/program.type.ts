@@ -18,6 +18,8 @@ export interface Program {
   thumbnail?: string | null;
   description?: string | null;
   price: number;
+  daily_price?: number | null;
+  weekly_price?: number | null;
   status: string;
   learning_category?: LearningCategorie | null;
   moduls?: ProgramModule[];
@@ -42,6 +44,8 @@ export interface CreateProgramPayload {
   thumbnail?: string;
   description?: string;
   price: number;
+  daily_price?: number | null;
+  weekly_price?: number | null;
   status?: string;
 }
 
@@ -52,6 +56,7 @@ export type ProgramQueryParams = {
   per_page?: number;
   all?: boolean;
   search?: string;
+  learning_category_ids?: string | string[];
   status?: string;
   sort_by?: string;
   sort_dir?: "asc" | "desc";

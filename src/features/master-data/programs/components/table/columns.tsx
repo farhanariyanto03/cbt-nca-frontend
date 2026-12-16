@@ -77,12 +77,28 @@ export const getProgramColumns = (
       ),
     cell: ({ row }) => {
       const price = row.getValue("price") as number;
-      const formatted = formatRupiah(price);
+      const dailyPrice = row.original.daily_price;
+      const weeklyPrice = row.original.weekly_price;
 
       return (
-        <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 font-mono">
-          {formatted}
-        </span>
+        <div className="flex flex-col gap-0.5">
+          <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 font-mono">
+            {formatRupiah(price)}
+            <span className="text-[10px] font-sans font-normal text-slate-400">/bln</span>
+          </span>
+          {dailyPrice != null && (
+            <span className="text-[11px] text-slate-500 dark:text-slate-400 font-mono">
+              {formatRupiah(dailyPrice)}
+              <span className="text-[10px] font-sans">/hr</span>
+            </span>
+          )}
+          {weeklyPrice != null && (
+            <span className="text-[11px] text-slate-500 dark:text-slate-400 font-mono">
+              {formatRupiah(weeklyPrice)}
+              <span className="text-[10px] font-sans">/mgg</span>
+            </span>
+          )}
+        </div>
       );
     },
   },

@@ -72,7 +72,7 @@ export const getModulColumns = (
     accessorKey: "profiles",
     header: () => (
       <span className="text-[11.5px] font-semibold uppercase tracking-wide text-slate-400">
-        Pengajat
+        Pengajar
       </span>
     ),
     cell: ({ row }) => {

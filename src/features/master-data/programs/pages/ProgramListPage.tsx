@@ -25,12 +25,14 @@ export default function ProgramListPage() {
   const [pageIndex, setPageIndex] = useState(0);
   const [pageSize, setPageSize] = useState(10);
   const [search, setSearch] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState("");
   const debouncedSearch = useDebounce(search, 500);
 
   const { data: apiResponse, isLoading } = usePrograms({
     page: pageIndex + 1,
     per_page: pageSize,
     search: debouncedSearch || undefined,
+    learning_category_ids: categoryFilter || undefined,
   });
 
   const deleteMutation = useDeleteProgram();
@@ -103,6 +105,11 @@ export default function ProgramListPage() {
           search={search}
           onSearchChange={(val) => {
             setSearch(val);
+            setPageIndex(0);
+          }}
+          learningCategoryId={categoryFilter}
+          onLearningCategoryIdChange={(val) => {
+            setCategoryFilter(val);
             setPageIndex(0);
           }}
         />

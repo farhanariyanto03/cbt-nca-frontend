@@ -3,6 +3,15 @@ import { Plus, BookOpen } from "lucide-react";
 import { DataTable } from "@/components/ui/data-table";
 import { SearchInput } from "@/components/ui/search-input";
 import {
+  Combobox,
+  ComboboxCollection,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
+} from "@/components/ui/combobox";
+import {
   Card,
   CardContent,
   CardHeader,
@@ -13,6 +22,13 @@ import type { Modul } from "../../types/modul.type";
 import { getModulColumns } from "./columns";
 import type { PaginatedMeta } from "@/types/paginate.type";
 import { useHasPermission } from "@/hooks/useHasPermission";
+import { usePrograms } from "@/features/master-data/programs/hooks/usePrograms";
+import { formatProgramLabel } from "@/features/master-data/programs/utils/format-program";
+
+type ProgramFilterOption = {
+  value: string;
+  label: string;
+};
 
 type ModulTableProps = {
   data: Modul[];
@@ -26,6 +42,8 @@ type ModulTableProps = {
   meta?: PaginatedMeta;
   search: string;
   onSearchChange: (search: string) => void;
+  programId?: string;
+  onProgramIdChange?: (programId: string) => void;
 };
 
 export function ModulTable({
@@ -40,9 +58,27 @@ export function ModulTable({
   meta,
   search,
   onSearchChange,
+  programId = "",
+  onProgramIdChange,
 }: ModulTableProps) {
   const { hasPermission } = useHasPermission();
   const canCreate = hasPermission("moduls.create");
+
+  const { data: programsResponse, isLoading: isLoadingPrograms } = usePrograms({ all: true });
+  const programOptions: ProgramFilterOption[] = useMemo(() => {
+    const list = Array.isArray(programsResponse?.data) ? programsResponse.data : [];
+    return [
+      { value: "", label: "Semua Program" },
+      ...list.map((prog) => ({
+        value: prog.id,
+        label: formatProgramLabel(prog),
+      })),
+    ];
+  }, [programsResponse]);
+
+  const selectedProgramOption = useMemo(() => {
+    return programOptions.find((opt) => opt.value === programId) ?? programOptions[0];
+  }, [programOptions, programId]);
 
   const columns = useMemo(
     () => getModulColumns(onEdit, onDelete),
@@ -84,13 +120,49 @@ export function ModulTable({
               )}
             </div>
 
-            <div className="flex items-center gap-2">
-              <SearchInput
-                autoFocus
-                value={search}
-                onChange={onSearchChange}
-                placeholder="Cari berdasarkan nama..."
-              />
+            <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+              <div className="flex-1 min-w-0">
+                <SearchInput
+                  autoFocus
+                  value={search}
+                  onChange={onSearchChange}
+                  placeholder="Cari berdasarkan nama modul..."
+                />
+              </div>
+              {onProgramIdChange && (
+                <div className="w-full sm:w-60 shrink-0">
+                  <Combobox<ProgramFilterOption>
+                    items={programOptions}
+                    value={selectedProgramOption}
+                    onValueChange={(item) => onProgramIdChange(item?.value ?? "")}
+                    itemToStringLabel={(item) => item?.label ?? ""}
+                    itemToStringValue={(item) => String(item?.value ?? "")}
+                    filter={(item, query) => {
+                      const q = query.toLowerCase().trim();
+                      if (!q) return true;
+                      return item.label.toLowerCase().includes(q);
+                    }}
+                  >
+                    <ComboboxInput
+                      placeholder={isLoadingPrograms ? "Memuat program..." : "Filter program..."}
+                      showClear={Boolean(programId)}
+                      className="h-11"
+                    />
+                    <ComboboxContent>
+                      <ComboboxList>
+                        <ComboboxEmpty>Program tidak ditemukan</ComboboxEmpty>
+                        <ComboboxCollection>
+                          {(item: ProgramFilterOption) => (
+                            <ComboboxItem key={item.value || "all"} value={item} className="text-xs">
+                              {item.label}
+                            </ComboboxItem>
+                          )}
+                        </ComboboxCollection>
+                      </ComboboxList>
+                    </ComboboxContent>
+                  </Combobox>
+                </div>
+              )}
             </div>
           </div>
         </CardHeader>

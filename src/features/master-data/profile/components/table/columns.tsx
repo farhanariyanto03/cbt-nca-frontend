@@ -143,18 +143,39 @@ export const getProfileColumns = (
           );
         }
 
+        const enrollmentMap = new Map(
+          (profile.program_enrollments ?? []).map((pe) => [pe.program_id, pe])
+        );
+        const cycleLabelMap: Record<string, string> = {
+          daily: "Harian",
+          weekly: "Mingguan",
+          monthly: "Bulanan",
+          custom: "Custom",
+        };
+
         return (
-          <div className="flex flex-col gap-1 max-w-[220px]">
-            {programs.slice(0, 2).map((prog) => (
-              <span
-                key={prog.id}
-                className="inline-flex items-center gap-1 rounded-md bg-blue-50 px-2 py-0.5 text-[11px] font-medium text-blue-700 border border-blue-200/70 dark:bg-blue-950/60 dark:text-blue-300 dark:border-blue-900/60 truncate"
-                title={prog.name}
-              >
-                <BookOpen className="h-3 w-3 shrink-0 text-blue-500" />
-                <span className="truncate">{prog.name}</span>
-              </span>
-            ))}
+          <div className="flex flex-col gap-1 max-w-[240px]">
+            {programs.slice(0, 2).map((prog) => {
+              const enrollment = enrollmentMap.get(prog.id);
+              const cycle = enrollment?.billing_cycle;
+              return (
+                <span
+                  key={prog.id}
+                  className="inline-flex items-center justify-between gap-1.5 rounded-md bg-blue-50 px-2 py-0.5 text-[11px] font-medium text-blue-700 border border-blue-200/70 dark:bg-blue-950/60 dark:text-blue-300 dark:border-blue-900/60 truncate"
+                  title={prog.name}
+                >
+                  <span className="inline-flex items-center gap-1 min-w-0 truncate">
+                    <BookOpen className="h-3 w-3 shrink-0 text-blue-500" />
+                    <span className="truncate">{prog.name}</span>
+                  </span>
+                  {cycle && (
+                    <span className="shrink-0 rounded bg-white/80 dark:bg-slate-900/80 px-1 py-0.2 text-[9.5px] font-semibold text-blue-600 dark:text-blue-300">
+                      {cycleLabelMap[cycle] || cycle}
+                    </span>
+                  )}
+                </span>
+              );
+            })}
             {programs.length > 2 && (
               <span className="text-[10.5px] font-medium text-slate-500 dark:text-slate-400 pl-1">
                 +{programs.length - 2} program lainnya

@@ -3,6 +3,8 @@ import type {
   PaginatedResponse,
   PaginationParams,
 } from "@/types/paginate.type";
+import type { Profile } from "@/features/master-data/profile/types/profile.types";
+import type { Program } from "@/features/master-data/programs/types/program.type";
 
 export type InvoiceStatus = "unpaid" | "pending" | "partial" | "paid" | "overdue" | "cancelled";
 export type PaymentStatus = "pending" | "approved" | "rejected";
@@ -58,23 +60,12 @@ export interface Invoice {
   status: InvoiceStatus;
   paid_at?: string | null;
   notes?: string | null;
-  profile?: {
-    id: string;
-    name: string;
-    phone?: string | null;
-    user?: {
-      id: string;
-      email: string;
-    } | null;
-  } | null;
+  profile?: Profile | null;
   student?: {
     id: string;
     name: string;
   } | null;
-  program?: {
-    id: string;
-    name: string;
-  } | null;
+  program?: Program | null;
   payments?: Payment[];
   latest_payment?: Payment | null;
   created_at: string;

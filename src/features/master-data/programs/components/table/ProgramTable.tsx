@@ -3,6 +3,15 @@ import { Plus, FolderKanban } from "lucide-react";
 import { DataTable } from "@/components/ui/data-table";
 import { SearchInput } from "@/components/ui/search-input";
 import {
+  Combobox,
+  ComboboxCollection,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
+} from "@/components/ui/combobox";
+import {
   Card,
   CardContent,
   CardHeader,
@@ -13,6 +22,12 @@ import type { Program } from "../../types/program.type";
 import { getProgramColumns } from "./columns";
 import type { PaginatedMeta } from "@/types/paginate.type";
 import { useHasPermission } from "@/hooks/useHasPermission";
+import { useLearningCategories } from "@/features/master-data/learning-categorie/hooks/useLearningCategories";
+
+type CategoryFilterOption = {
+  value: string;
+  label: string;
+};
 
 type ProgramTableProps = {
   data: Program[];
@@ -26,6 +41,8 @@ type ProgramTableProps = {
   meta?: PaginatedMeta;
   search: string;
   onSearchChange: (search: string) => void;
+  learningCategoryId?: string;
+  onLearningCategoryIdChange?: (categoryId: string) => void;
 };
 
 export function ProgramTable({
@@ -40,9 +57,29 @@ export function ProgramTable({
   meta,
   search,
   onSearchChange,
+  learningCategoryId = "",
+  onLearningCategoryIdChange,
 }: ProgramTableProps) {
   const { hasPermission } = useHasPermission();
   const canCreate = hasPermission("programs.create");
+
+  const { data: categoriesResponse, isLoading: isLoadingCategories } = useLearningCategories({
+    all: true,
+  });
+  const categoryOptions: CategoryFilterOption[] = useMemo(() => {
+    const list = Array.isArray(categoriesResponse?.data) ? categoriesResponse.data : [];
+    return [
+      { value: "", label: "Semua Kategori Program" },
+      ...list.map((cat) => ({
+        value: cat.id,
+        label: cat.name,
+      })),
+    ];
+  }, [categoriesResponse]);
+
+  const selectedCategoryOption = useMemo(() => {
+    return categoryOptions.find((opt) => opt.value === learningCategoryId) ?? categoryOptions[0];
+  }, [categoryOptions, learningCategoryId]);
 
   const columns = useMemo(
     () => getProgramColumns(onEdit, onDelete),
@@ -84,13 +121,52 @@ export function ProgramTable({
               )}
             </div>
 
-            <div className="flex items-center gap-2">
-              <SearchInput
-                autoFocus
-                value={search}
-                onChange={onSearchChange}
-                placeholder="Cari berdasarkan nama..."
-              />
+            <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+              <div className="flex-1 min-w-0">
+                <SearchInput
+                  autoFocus
+                  value={search}
+                  onChange={onSearchChange}
+                  placeholder="Cari berdasarkan nama program..."
+                  className="h-11"
+                />
+              </div>
+              {onLearningCategoryIdChange && (
+                <div className="w-full sm:w-72 shrink-0">
+                  <Combobox<CategoryFilterOption>
+                    items={categoryOptions}
+                    value={selectedCategoryOption}
+                    onValueChange={(item) => onLearningCategoryIdChange(item?.value ?? "")}
+                    itemToStringLabel={(item) => item?.label ?? ""}
+                    itemToStringValue={(item) => String(item?.value ?? "")}
+                    filter={(item, query) => {
+                      const q = query.toLowerCase().trim();
+                      if (!q) return true;
+                      return item.label.toLowerCase().includes(q);
+                    }}
+                  >
+                    <ComboboxInput
+                      placeholder={
+                        isLoadingCategories ? "Memuat kategori..." : "Filter kategori program..."
+                      }
+                      showClear={Boolean(learningCategoryId)}
+                      className="h-11"
+                    />
+                    <ComboboxContent>
+                      <ComboboxList>
+                        <ComboboxEmpty>Kategori tidak ditemukan</ComboboxEmpty>
+                        <ComboboxCollection>
+                          {(item: CategoryFilterOption) => (
+                            <ComboboxItem key={item.value || "all"} value={item} className="text-xs">
+                              {item.label}
+                            </ComboboxItem>
+                          )}
+                        </ComboboxCollection>
+                      </ComboboxList>
+                    </ComboboxContent>
+                  </Combobox>
+                </div>
+              )}
             </div>
           </div>
         </CardHeader>

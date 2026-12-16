@@ -19,10 +19,8 @@ import type { BankAccount } from "@/features/administration/bank-account/types/b
 import { useSubmitPayment } from "../../hooks/useInvoices";
 import { useBankAccounts } from "@/features/administration/bank-account/hooks/useBankAccount";
 import { showConfirmation, showSuccessToast, showErrorAlert } from "@/components/ui/sweet-alert";
-import {
-  TransferInvoiceSummary,
-  getInvoiceInstallmentInfo,
-} from "./TransferInvoiceSummary";
+import { TransferInvoiceSummary } from "./TransferInvoiceSummary";
+import { getInvoiceInstallmentInfo } from "./transfer-modal.helpers";
 import { TransferBankSelector } from "./TransferBankSelector";
 import { TransferProofUpload } from "./TransferProofUpload";
 
@@ -257,7 +255,7 @@ function RecordTransferForm({
         <TransferInvoiceSummary
           invoices={invoices}
           isBatch={isBatch}
-          totalAmount={totalAmount}
+          totalAmount={isBatch ? batchTotalAmount : parseRupiah(paidAmountText) || 0}
           uniqueStudentNames={uniqueStudentNames}
           itemAmounts={itemAmounts}
           onUpdateBatchItemAmount={updateBatchItemAmount}

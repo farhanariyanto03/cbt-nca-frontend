@@ -25,12 +25,14 @@ export default function ModulListPage() {
   const [pageIndex, setPageIndex] = useState(0);
   const [pageSize, setPageSize] = useState(10);
   const [search, setSearch] = useState("");
+  const [programFilter, setProgramFilter] = useState("");
   const debouncedSearch = useDebounce(search, 500);
 
   const { data: apiResponse, isLoading } = useModuls({
     page: pageIndex + 1,
     per_page: pageSize,
     search: debouncedSearch || undefined,
+    program_id: programFilter || undefined,
   });
 
   const deleteMutation = useDeleteModul();
@@ -103,6 +105,11 @@ export default function ModulListPage() {
           search={search}
           onSearchChange={(val) => {
             setSearch(val);
+            setPageIndex(0);
+          }}
+          programId={programFilter}
+          onProgramIdChange={(val) => {
+            setProgramFilter(val);
             setPageIndex(0);
           }}
         />

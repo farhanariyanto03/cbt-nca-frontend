@@ -20,6 +20,11 @@ import { VerifyPaymentModal } from "../components/modal/VerifyPaymentModal";
 import { RecordCashModal } from "../components/modal/RecordCashModal";
 import { RecordTransferModal } from "../components/modal/RecordTransferModal";
 import { openPaymentProof } from "../services/invoice.service";
+import {
+  getCycleMeta,
+  resolveEnrolledPrograms,
+  resolveProgramBreakdown,
+} from "../components/form/invoice-form.helpers";
 import type { Payment } from "../types/invoice.types";
 import { useHasPermission } from "@/hooks/useHasPermission";
 import { usePageTitle } from "@/hooks/usePageTitle";
@@ -72,6 +77,12 @@ export default function InvoiceDetailPage() {
   const studentName = invoice.profile?.name || invoice.student?.name || "Siswa";
   const studentEmail = invoice.profile?.user?.email || "-";
   const studentPhone = invoice.profile?.phone || "-";
+  const enrolledPrograms = resolveEnrolledPrograms(invoice.profile ?? null);
+  const programBreakdown = resolveProgramBreakdown(
+    enrolledPrograms,
+    Number(invoice.amount || 0),
+    Number(invoice.period_months ?? 1)
+  );
   const programName = invoice.program?.name || "Tidak Terikat Program";
   const payments: Payment[] = invoice.payments || [];
 
@@ -180,7 +191,46 @@ export default function InvoiceDetailPage() {
           <CardContent className="p-5 space-y-3 text-xs">
             <div>
               <span className="text-slate-400 block text-[11px]">Program Belajar</span>
-              <p className="font-bold text-sm text-slate-900 dark:text-slate-100">{programName}</p>
+              {invoice.program ? (
+                <p className="font-bold text-sm text-slate-900 dark:text-slate-100">{programName}</p>
+              ) : programBreakdown.length > 0 ? (
+                <div className="mt-1 flex flex-col gap-1.5">
+                  {programBreakdown.map((prog) => {
+                    const meta = getCycleMeta(prog.billing_cycle);
+                    return (
+                      <div
+                        key={prog.id}
+                        className="flex flex-wrap items-center justify-between gap-1.5 rounded-lg border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 px-2.5 py-1.5"
+                      >
+                        <div className="flex items-center gap-1.5 min-w-0">
+                          <span className="font-semibold text-slate-800 dark:text-slate-100 truncate">
+                            {prog.name}
+                          </span>
+                          <span className="shrink-0 rounded bg-blue-50 dark:bg-blue-950/60 px-1.5 py-0.2 text-[10px] font-semibold text-blue-600 dark:text-blue-300">
+                            {meta.label}
+                          </span>
+                        </div>
+                        <div className="shrink-0 text-[11px] text-right">
+                          <span className="text-slate-500 dark:text-slate-400">
+                            {formatRupiah(prog.unit_price)}
+                            {meta.unit}
+                            {prog.inferredQty !== null
+                              ? ` × ${prog.inferredQty} ${meta.qtyUnit}`
+                              : ""}
+                          </span>
+                          {prog.subtotal !== null && (
+                            <span className="ml-1.5 font-bold text-slate-800 dark:text-slate-100">
+                              = {formatRupiah(prog.subtotal)}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                <p className="font-bold text-sm text-slate-900 dark:text-slate-100">{programName}</p>
+              )}
             </div>
             <div>
               <span className="text-slate-400 block text-[11px]">Periode Tagihan</span>

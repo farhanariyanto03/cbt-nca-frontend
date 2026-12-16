@@ -26,6 +26,15 @@ export const profileSchema = z
       message: "Status wajib dipilih",
     }),
     program_ids: z.array(z.string()).optional(),
+    program_enrollments: z
+      .array(
+        z.object({
+          program_id: z.string(),
+          billing_cycle: z.enum(["daily", "weekly", "monthly", "custom"]),
+          custom_price: z.number().min(0).nullable().optional(),
+        })
+      )
+      .optional(),
     student_ids: z.array(z.string()).optional(),
     email: z
       .string()

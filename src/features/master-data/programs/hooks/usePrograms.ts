@@ -1,4 +1,4 @@
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   getAllPrograms,
   getProgramById,
@@ -18,6 +18,25 @@ export function usePrograms(params?: ProgramQueryParams) {
   return useQuery({
     queryKey: [...PROGRAM_QUERY_KEY, params],
     queryFn: () => getAllPrograms(params),
+    staleTime: 5 * 60 * 1000,
+  });
+}
+
+export function useInfinitePrograms(params?: Omit<ProgramQueryParams, "page" | "all">) {
+  return useInfiniteQuery({
+    queryKey: [...PROGRAM_QUERY_KEY, "infinite", params],
+    initialPageParam: 1,
+    queryFn: ({ pageParam }) =>
+      getAllPrograms({
+        per_page: 10,
+        ...params,
+        page: pageParam,
+      }),
+    getNextPageParam: (lastPage) => {
+      const meta = lastPage.meta;
+      if (!meta) return undefined;
+      return meta.current_page < meta.last_page ? meta.current_page + 1 : undefined;
+    },
     staleTime: 5 * 60 * 1000,
   });
 }

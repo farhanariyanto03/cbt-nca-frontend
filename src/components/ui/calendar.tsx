@@ -36,6 +36,7 @@ function Calendar({
       )}
       captionLayout={captionLayout}
       locale={locale}
+      defaultMonth={props.month ? undefined : (props.defaultMonth ?? new Date())}
       startMonth={
         props.startMonth ??
         (captionLayout?.includes("dropdown") ? new Date(1920, 0) : undefined)

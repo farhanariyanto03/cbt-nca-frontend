@@ -52,8 +52,8 @@ export function DatePickerInput({
 
   const handleOpenChange = (nextOpen: boolean) => {
     setOpen(nextOpen);
-    if (nextOpen && selectedDate) {
-      setMonth(selectedDate);
+    if (nextOpen) {
+      setMonth(selectedDate || new Date());
     }
   };
 
