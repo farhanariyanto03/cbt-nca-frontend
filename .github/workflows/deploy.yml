@@ -11,8 +11,8 @@ jobs:
   build-and-deploy:
     # Menjalankan proses build di server virtual Ubuntu milik GitHub
     runs-on: ubuntu-latest
-    # Batas waktu maksimal workflow berjalan (10 menit) agar tidak menggantung jika koneksi bermasalah
-    timeout-minutes: 10
+    # Batas waktu maksimal workflow berjalan (20 menit) agar tidak menggantung jika koneksi bermasalah
+    timeout-minutes: 20
 
     steps:
       # 1. Mengunduh source code terbaru dari repository GitHub ke runner
