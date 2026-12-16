@@ -12,6 +12,8 @@ import {
   ArrowLeftRight,
   Calendar,
   Banknote,
+  Trophy,
+  MessageSquareQuote,
 } from "lucide-react";
 
 export type SubMenuItem = {
@@ -63,6 +65,18 @@ export const menuSections: MenuSection[] = [
         icon: BookOpen,
         href: "/master-data/modul",
         permission: "moduls.menu",
+      },
+      {
+        title: "Prestasi",
+        icon: Trophy,
+        href: "/master-data/achievements",
+        permission: "achievements.menu",
+      },
+      {
+        title: "Testimoni",
+        icon: MessageSquareQuote,
+        href: "/master-data/testimonials",
+        permission: "testimonials.menu",
       },
       {
         title: "Settings",

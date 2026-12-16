@@ -6,11 +6,15 @@ import { userRoutes } from "./user.routes";
 import learningProgramRoutes from "./learning-categorie.routes";
 import programRoutes from "./programs.routes";
 import modulRoutes from "./modul.routes";
+import achievementRoutes from "./achievement.routes";
+import testimonialRoutes from "./testimonial.routes";
 
 export const masterDataRoutes: RouteObject[] = [
   ...learningProgramRoutes,
   ...programRoutes,
   ...modulRoutes,
+  ...achievementRoutes,
+  ...testimonialRoutes,
   ...profileRoutes,
   ...roleRoutes,
   ...userRoutes,
