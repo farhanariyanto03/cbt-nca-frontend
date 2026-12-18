@@ -21,7 +21,7 @@ export default function RekapExamListPage() {
   const navigate = useNavigate();
 
   const [currentPage, setCurrentPage] = useState(1);
-  const pageSize = 10;
+  const pageSize = 9;
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebounce(search, 500);
 

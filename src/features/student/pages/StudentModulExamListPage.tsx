@@ -33,7 +33,7 @@ export function StudentModulExamListPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedStatus, setSelectedStatus] = useState<string>("all");
   const [page, setPage] = useState<number>(1);
-  const pageSize = 10;
+  const pageSize = 9;
 
   const debouncedSearch = useDebounce(searchQuery, 500);
 

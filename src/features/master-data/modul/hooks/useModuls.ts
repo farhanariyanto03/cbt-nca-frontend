@@ -1,4 +1,4 @@
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   getAllModuls,
   getModulById,
@@ -18,6 +18,25 @@ export function useModuls(params?: ModulQueryParams) {
   return useQuery({
     queryKey: [...MODUL_QUERY_KEY, params],
     queryFn: () => getAllModuls(params),
+  });
+}
+
+export function useInfiniteModuls(params?: Omit<ModulQueryParams, "page" | "all">) {
+  return useInfiniteQuery({
+    queryKey: [...MODUL_QUERY_KEY, "infinite", params],
+    initialPageParam: 1,
+    queryFn: ({ pageParam }) =>
+      getAllModuls({
+        per_page: 10,
+        ...params,
+        page: pageParam,
+      }),
+    getNextPageParam: (lastPage) => {
+      const meta = lastPage.meta;
+      if (!meta) return undefined;
+      return meta.current_page < meta.last_page ? meta.current_page + 1 : undefined;
+    },
+    staleTime: 5 * 60 * 1000,
   });
 }
 

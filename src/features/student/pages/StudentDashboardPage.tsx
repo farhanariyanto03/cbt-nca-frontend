@@ -11,8 +11,11 @@ import {
   BadgeCheck,
   CalendarClock,
   ArrowRight,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 import { useAuthStore } from "@/store/auth.store";
+import { useDebounce } from "@/hooks/useDebounce";
 import { useModuls } from "@/features/master-data/modul/hooks/useModuls";
 import { useExams } from "@/features/operasional/exam/hooks/useExams";
 import { useInvoices } from "@/features/administration/invoice/hooks/useInvoices";
@@ -29,6 +32,9 @@ import type { StudentExam } from "../types/student.types";
 export function StudentDashboardPage() {
   const { user } = useAuthStore();
   const [searchQuery, setSearchQuery] = useState("");
+  const debouncedSearch = useDebounce(searchQuery, 400);
+  const [modulPage, setModulPage] = useState(1);
+  const MODULS_PER_PAGE = 4;
 
   const displayName = (
     user?.profile?.name ||
@@ -36,53 +42,22 @@ export function StudentDashboardPage() {
   ).toUpperCase();
   const email = user?.email || "-";
   const phone = user?.profile?.phone || "-";
-  const userPrograms = user?.profile?.programs;
   const roleLabel =
     typeof user?.role === "string"
       ? user.role
       : user?.role?.name || "Student";
 
-  // Fetch moduls from master-data API
+  // Fetch moduls from master-data API with server-side pagination
   const { data: modulsResponse, isLoading: isLoadingModuls } = useModuls({
-    all: true,
+    page: modulPage,
+    per_page: MODULS_PER_PAGE,
+    search: debouncedSearch || undefined,
   });
-  const moduls = modulsResponse?.data ?? [];
-
-  // Filter moduls based on student's enrolled programs in auth storage
-  const studentProgramIds = useMemo(() => {
-    return new Set(userPrograms?.map((p: any) => p.id) ?? []);
-  }, [userPrograms]);
-
-  const baseModuls = useMemo(() => {
-    if (studentProgramIds.size === 0) return moduls as Modul[];
-    const enrolled = (moduls as Modul[]).filter((m: Modul) => studentProgramIds.has(m.program_id));
-    return enrolled.length > 0 ? enrolled : (moduls as Modul[]);
-  }, [moduls, studentProgramIds]);
-
-  // Filtered moduls by search query
-  const filteredModuls = useMemo(() => {
-    return (baseModuls as Modul[]).filter((m: Modul) => {
-      const q = searchQuery.toLowerCase();
-      const matchName = m.name?.toLowerCase().includes(q) ?? false;
-      const matchDesc = m.description?.toLowerCase().includes(q) ?? false;
-      const matchProgram = m.program?.name?.toLowerCase().includes(q) ?? false;
-      const matchCategory =
-        m.program?.learning_category?.name?.toLowerCase().includes(q) ?? false;
-      const matchTentors =
-        (m.tentors || m.teachers)?.some((t: any) => t.name.toLowerCase().includes(q)) ?? false;
-      const matchProfiles =
-        m.profiles?.some((p: any) => p.name.toLowerCase().includes(q)) ?? false;
-
-      return (
-        matchName ||
-        matchDesc ||
-        matchProgram ||
-        matchCategory ||
-        matchTentors ||
-        matchProfiles
-      );
-    });
-  }, [baseModuls, searchQuery]);
+  const moduls = (modulsResponse?.data ?? []) as Modul[];
+  const modulMeta = modulsResponse?.meta;
+  const totalModulPages = Math.max(1, modulMeta?.last_page ?? 1);
+  const totalModuls = modulMeta?.total ?? moduls.length;
+  const safeModulPage = Math.min(modulPage, totalModulPages);
 
   // Fetch real exams from API
   const { data: examsResponse } = useExams({
@@ -237,7 +212,7 @@ export function StudentDashboardPage() {
               <div className="flex flex-col py-1 sm:flex-row sm:items-center sm:justify-between gap-3">
                 <div>
                   <h2 className="flex items-center gap-2 text-lg font-bold text-slate-900 dark:text-slate-100">
-                    <Layers className="h-5 w-5 text-blue-600 dark:text-blue-400" />
+                    {/* <Layers className="h-5 w-5 text-blue-600 dark:text-blue-400" /> */}
                     Modul Mata Pelajaran
                   </h2>
                   <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -252,7 +227,10 @@ export function StudentDashboardPage() {
                     type="text"
                     placeholder="Cari modul atau pengampu..."
                     value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
+                    onChange={(e) => {
+                      setSearchQuery(e.target.value);
+                      setModulPage(1);
+                    }}
                     className="w-full rounded-2xl border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-xs text-slate-800 placeholder-slate-400 outline-none transition-all focus:border-blue-500 focus:ring-2 focus:ring-blue-100 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100 dark:focus:ring-blue-900/30"
                   />
                 </div>
@@ -281,11 +259,67 @@ export function StudentDashboardPage() {
                     </div>
                   ))}
                 </div>
-              ) : filteredModuls.length > 0 ? (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {filteredModuls.map((modul: Modul) => (
-                    <StudentModulCard key={modul.id} modul={modul} />
-                  ))}
+              ) : moduls.length > 0 ? (
+                <div className="space-y-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    {moduls.map((modul: Modul) => (
+                      <StudentModulCard key={modul.id} modul={modul} />
+                    ))}
+                  </div>
+
+                  {totalModulPages > 1 && (
+                    <div className="flex flex-col sm:flex-row items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white px-4 py-3 dark:border-slate-800 dark:bg-slate-900">
+                      <p className="text-xs text-slate-500 dark:text-slate-400">
+                        Menampilkan{" "}
+                        <span className="font-semibold text-slate-700 dark:text-slate-200">
+                          {(safeModulPage - 1) * MODULS_PER_PAGE + 1}–
+                          {Math.min(safeModulPage * MODULS_PER_PAGE, totalModuls)}
+                        </span>{" "}
+                        dari{" "}
+                        <span className="font-semibold text-slate-700 dark:text-slate-200">
+                          {totalModuls}
+                        </span>{" "}
+                        modul
+                      </p>
+
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => setModulPage((p) => Math.max(1, p - 1))}
+                          disabled={safeModulPage <= 1}
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 cursor-pointer"
+                          aria-label="Halaman sebelumnya"
+                        >
+                          <ChevronLeft className="h-4 w-4" />
+                        </button>
+
+                        {Array.from({ length: totalModulPages }, (_, i) => i + 1).map((page) => (
+                          <button
+                            key={page}
+                            type="button"
+                            onClick={() => setModulPage(page)}
+                            className={`inline-flex h-8 min-w-8 items-center justify-center rounded-xl px-2.5 text-xs font-semibold transition cursor-pointer ${
+                              page === safeModulPage
+                                ? "bg-blue-600 text-white shadow-xs"
+                                : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
+                            }`}
+                          >
+                            {page}
+                          </button>
+                        ))}
+
+                        <button
+                          type="button"
+                          onClick={() => setModulPage((p) => Math.min(totalModulPages, p + 1))}
+                          disabled={safeModulPage >= totalModulPages}
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 cursor-pointer"
+                          aria-label="Halaman berikutnya"
+                        >
+                          <ChevronRight className="h-4 w-4" />
+                        </button>
+                      </div>
+                    </div>
+                  )}
                 </div>
               ) : (
                 <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-slate-300 bg-white py-16 text-center dark:border-slate-800 dark:bg-slate-900">
