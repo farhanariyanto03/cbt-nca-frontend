@@ -16,6 +16,14 @@ export const myProfileSchema = z.object({
   birthdate: z.string().min(1, "Tanggal lahir wajib diisi"),
   address: z.string().min(3, "Alamat minimal 3 karakter"),
   education: z.string().optional().or(z.literal("")),
+  password: z
+    .string()
+    .optional()
+    .or(z.literal(""))
+    .refine(
+      (val) => !val || val.length >= 8,
+      "Password minimal 8 karakter"
+    ),
 });
 
 export type MyProfileFormValues = z.infer<typeof myProfileSchema>;

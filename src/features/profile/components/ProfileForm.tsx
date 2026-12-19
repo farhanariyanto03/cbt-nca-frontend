@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
@@ -6,10 +6,14 @@ import {
   Phone,
   MapPin,
   GraduationCap,
+  Lock,
+  Eye,
+  EyeOff,
   Save,
-  RotateCcw,
   Loader2,
   X,
+  AlertCircle,
+  CheckCircle2,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -67,6 +71,7 @@ export function ProfileForm({
   user,
 }: ProfileFormProps) {
   const { mutate: updateProfile, isPending } = useUpdateMyProfile();
+  const [showPassword, setShowPassword] = useState(false);
 
   const {
     register,
@@ -84,6 +89,7 @@ export function ProfileForm({
       birthdate: profile?.birthdate || "",
       address: profile?.address || "",
       education: profile?.education || "",
+      password: "",
     },
   });
 
@@ -96,6 +102,7 @@ export function ProfileForm({
       birthdate: profile?.birthdate || "",
       address: profile?.address || "",
       education: profile?.education || "",
+      password: "",
     });
   }, [
     profile?.id,
@@ -114,6 +121,9 @@ export function ProfileForm({
 
   const selectedGender = watch("gender");
   const birthdateValue = watch("birthdate");
+  const passwordValue = watch("password") || "";
+  const isPasswordTooShort = passwordValue.length > 0 && passwordValue.length < 8;
+  const isPasswordValid = passwordValue.length >= 8;
 
   const onSubmit = (values: MyProfileFormValues) => {
     const profileId = profile?.id || user?.profile_id;
@@ -122,35 +132,39 @@ export function ProfileForm({
       return;
     }
 
+    const resolvedRoleId =
+      profile?.role_id ||
+      profile?.role?.id ||
+      user?.role_id ||
+      (typeof user?.role === "object" && user?.role !== null ? user.role.id : undefined);
+
+    const resolvedUserType =
+      profile?.user_type ||
+      profile?.role?.name ||
+      (typeof user?.role === "string" ? user.role : user?.role?.name);
+
     updateProfile(
       {
         profileId,
         payload: {
+          ...(resolvedRoleId ? { role_id: resolvedRoleId } : {}),
+          ...(resolvedUserType ? { user_type: resolvedUserType.toLowerCase() } : {}),
           name: values.name.trim(),
           phone: values.phone.trim(),
           gender: values.gender,
           birthdate: values.birthdate,
           address: values.address.trim(),
           education: values.education?.trim() || null,
+          ...(values.password ? { password: values.password } : {}),
         },
       },
       {
         onSuccess: () => {
-          reset(values);
+          reset({ ...values, password: "" });
+          setShowPassword(false);
         },
       }
     );
-  };
-
-  const handleReset = () => {
-    reset({
-      name: profile?.name || fallbackName || user?.name || "",
-      phone: profile?.phone || fallbackPhone || "",
-      gender: (profile?.gender as "male" | "female") || "male",
-      birthdate: profile?.birthdate || "",
-      address: profile?.address || "",
-      education: profile?.education || "",
-    });
   };
 
   return (
@@ -285,25 +299,65 @@ export function ProfileForm({
               </div>
             </FormField>
           </div>
+
+          {/* Ubah Password (Opsional) */}
+          <div className="sm:col-span-2">
+            <FormField label="Kata Sandi (Password)" error={errors.password?.message}>
+              <div className="relative">
+                <Input
+                  type={showPassword ? "text" : "password"}
+                  {...register("password")}
+                  autoComplete="new-password"
+                  placeholder="Kosongkan jika tidak ingin mengubah password"
+                  className={`h-10 pl-10 pr-10 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 text-[13px] placeholder:text-slate-400 focus-visible:border-blue-400 focus-visible:ring-1 focus-visible:ring-blue-100 ${
+                    errors.password || isPasswordTooShort
+                      ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-100"
+                      : isPasswordValid
+                      ? "border-emerald-500 focus-visible:border-emerald-500 focus-visible:ring-emerald-100"
+                      : ""
+                  }`}
+                />
+                <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 cursor-pointer"
+                  aria-label={showPassword ? "Sembunyikan password" : "Lihat password"}
+                >
+                  {showPassword ? (
+                    <EyeOff className="h-4 w-4" />
+                  ) : (
+                    <Eye className="h-4 w-4" />
+                  )}
+                </button>
+              </div>
+              {!errors.password && isPasswordTooShort && (
+                <p className="flex items-center gap-1.5 text-[11.5px] font-medium text-red-500 mt-1">
+                  <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+                  Password minimal 8 karakter ({passwordValue.length}/8)
+                </p>
+              )}
+              {!errors.password && isPasswordValid && (
+                <p className="flex items-center gap-1.5 text-[11.5px] font-medium text-emerald-600 dark:text-emerald-400 mt-1">
+                  <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
+                  Password minimal 8 karakter terpenuhi
+                </p>
+              )}
+              {!passwordValue && (
+                <p className="text-[11.5px] text-slate-400 dark:text-slate-500 mt-1">
+                  Minimal 8 karakter. Kosongkan jika tidak ingin mengubah kata sandi akun Anda.
+                </p>
+              )}
+            </FormField>
+          </div>
         </div>
 
         {/* Action Buttons */}
-        <div className="flex flex-col-reverse items-center justify-end gap-3 border-t border-slate-100 pt-5 dark:border-slate-800 sm:flex-row">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={handleReset}
-            disabled={!isDirty || isPending}
-            className="w-full sm:w-auto rounded-xl cursor-pointer"
-          >
-            <RotateCcw className="mr-2 h-4 w-4" />
-            Batal
-          </Button>
-
+        <div className="flex items-center justify-end border-t border-slate-100 pt-5 dark:border-slate-800">
           <Button
             type="submit"
             disabled={isPending || !isDirty}
-            className="w-full sm:w-auto rounded-xl bg-blue-600 px-6 text-white hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600 cursor-pointer shadow-md shadow-blue-500/20"
+            className="w-full sm:w-auto rounded-xl bg-blue-600 px-3 py-5 text-white hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600 cursor-pointer shadow-md shadow-blue-500/20"
           >
             {isPending ? (
               <>
