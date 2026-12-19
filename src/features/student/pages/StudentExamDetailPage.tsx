@@ -10,6 +10,8 @@ import {
   FileText,
   GraduationCap,
   Radio,
+  Award,
+  ArrowRight,
 } from "lucide-react";
 import { useExam, useStartExam } from "@/features/operasional/exam/hooks/useExams";
 import { useModul } from "@/features/master-data/modul/hooks/useModuls";
@@ -142,6 +144,12 @@ export function StudentExamDetailPage() {
   const isLocked = exam.status === "locked" && !isWaitingRoom;
 
   const canViewLeaderboard = Boolean(exam.showLeaderboard ?? rawExam?.show_leaderboard ?? exam.showResult);
+  const canViewResult = Boolean(exam.showResult ?? rawExam?.show_result);
+  const canViewDiscussion = Boolean(exam.showDiscussion ?? rawExam?.show_discussion);
+
+  const discussionUrl = modulId
+    ? `/student/modul/${modulId}/exam/${exam.id}/discussion`
+    : `/student/exam/${exam.id}/discussion`;
 
   const isTokenFilled = !exam.tokenRequired || tokenInput.trim().length > 0;
   const isAgreementChecked = agreed || isOngoing;
@@ -335,6 +343,57 @@ export function StudentExamDetailPage() {
             />
           )}
 
+          {/* Hasil & Pembahasan Ujian Card (If completed and enabled) */}
+          {isCompleted && (canViewResult || canViewDiscussion) && (
+            <div className="rounded-3xl border border-emerald-200/80 bg-gradient-to-br from-emerald-50/80 via-white to-blue-50/60 p-6 shadow-xs dark:border-emerald-500/20 dark:from-emerald-950/20 dark:via-slate-900 dark:to-blue-950/20">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div className="flex items-start gap-3.5">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-600 dark:bg-emerald-500/20 dark:text-emerald-400">
+                    {canViewResult ? <Award className="h-5 w-5" /> : <BookOpen className="h-5 w-5" />}
+                  </div>
+                  <div>
+                    <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                      {canViewResult && canViewDiscussion
+                        ? "Hasil & Pembahasan Ujian"
+                        : canViewResult
+                        ? "Hasil Ujian Anda"
+                        : "Pembahasan Ujian Tersedia"}
+                    </h3>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                      {canViewResult && exam.score !== undefined
+                        ? `Nilai akhir yang Anda peroleh pada ujian ini adalah ${exam.score} / 100.`
+                        : "Anda dapat meninjau kembali soal, jawaban Anda, dan pembahasan lengkap."}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-3 shrink-0">
+                  {canViewResult && exam.score !== undefined && (
+                    <div className="rounded-2xl border border-emerald-200 bg-white px-4 py-2 text-center dark:border-emerald-500/30 dark:bg-slate-900">
+                      <span className="block text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                        Nilai
+                      </span>
+                      <span className="text-lg font-black text-emerald-600 dark:text-emerald-400">
+                        {exam.score}
+                      </span>
+                    </div>
+                  )}
+                  {canViewDiscussion && (
+                    <button
+                      type="button"
+                      onClick={() => navigate(discussionUrl)}
+                      className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-xs font-bold text-white shadow-sm shadow-blue-500/20 hover:bg-blue-700 transition-all cursor-pointer"
+                    >
+                      <BookOpen className="h-3.5 w-3.5" />
+                      <span>Lihat Pembahasan</span>
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+
           {/* 3 Metric Cards */}
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
             <div className="flex flex-col items-center justify-center rounded-2xl border border-slate-200/80 bg-white p-4 text-center shadow-xs dark:border-slate-800 dark:bg-slate-900">
@@ -416,7 +475,11 @@ export function StudentExamDetailPage() {
           errorMsg={errorMsg}
           canStart={canStart}
           isStarting={isStarting}
+          showResult={canViewResult}
+          showDiscussion={canViewDiscussion}
+          score={exam.score}
           onStartExam={handleStartExam}
+          onViewDiscussion={() => navigate(discussionUrl)}
           onBackToList={() =>
             navigate(modulId ? `/student/modul/${modulId}` : "/student/dashboard")
           }

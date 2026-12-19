@@ -1,6 +1,8 @@
 import {
   AlertCircle,
   ArrowLeft,
+  Award,
+  BookOpen,
   Clock,
   Info,
   KeyRound,
@@ -23,7 +25,11 @@ interface ExamActionSidebarCardProps {
   errorMsg: string | null;
   canStart: boolean;
   isStarting: boolean;
+  showResult?: boolean;
+  showDiscussion?: boolean;
+  score?: number;
   onStartExam: () => void;
+  onViewDiscussion?: () => void;
   onBackToList: () => void;
 }
 
@@ -41,7 +47,11 @@ export function ExamActionSidebarCard({
   errorMsg,
   canStart,
   isStarting,
+  showResult = false,
+  showDiscussion = false,
+  score,
   onStartExam,
+  onViewDiscussion,
   onBackToList,
 }: ExamActionSidebarCardProps) {
   return (
@@ -119,13 +129,36 @@ export function ExamActionSidebarCard({
           </div>
         )}
 
+        {/* Completed Score Summary */}
+        {isCompleted && showResult && score !== undefined && (
+          <div className="flex items-center justify-between rounded-2xl border border-emerald-200/80 bg-emerald-50/80 p-4 dark:border-emerald-500/20 dark:bg-emerald-500/10">
+            <div>
+              <span className="block text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
+                Nilai Ujian Anda
+              </span>
+              <span className="text-[11px] text-emerald-600/80 dark:text-emerald-400/80">
+                Hasil pengerjaan sesi ini
+              </span>
+            </div>
+            <div className="flex items-center gap-1.5 font-black text-emerald-600 dark:text-emerald-400">
+              <Award className="h-5 w-5" />
+              <span className="text-xl">{score}</span>
+              <span className="text-xs font-semibold text-emerald-600/70 dark:text-emerald-400/70">
+                / 100
+              </span>
+            </div>
+          </div>
+        )}
+
         {/* Security Notice */}
-        <div className="flex items-start gap-2 text-[11px] text-slate-400 dark:text-slate-500">
-          <Info className="h-4 w-4 shrink-0 mt-0.5 text-slate-400" />
-          <span>
-            Sistem CBT dilengkapi deteksi aktivitas tab browser dan batas waktu pengerjaan otomatis.
-          </span>
-        </div>
+        {!isCompleted && !isExpired && (
+          <div className="flex items-start gap-2 text-[11px] text-slate-400 dark:text-slate-500">
+            <Info className="h-4 w-4 shrink-0 mt-0.5 text-slate-400" />
+            <span>
+              Sistem CBT dilengkapi deteksi aktivitas tab browser dan batas waktu pengerjaan otomatis.
+            </span>
+          </div>
+        )}
 
         {/* Error Message */}
         {errorMsg && (
@@ -136,8 +169,29 @@ export function ExamActionSidebarCard({
         )}
 
         {/* CTA Button */}
-        <div>
-          {isExpired ? (
+        <div className="space-y-2.5">
+          {isCompleted ? (
+            <>
+              {showDiscussion && onViewDiscussion && (
+                <button
+                  type="button"
+                  onClick={onViewDiscussion}
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 py-3 text-xs font-bold text-white shadow-sm shadow-blue-500/20 hover:bg-blue-700 transition-all cursor-pointer"
+                >
+                  <BookOpen className="h-3.5 w-3.5" />
+                  Lihat Pembahasan
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={onBackToList}
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-slate-100 py-3 text-xs font-bold text-slate-700 hover:bg-slate-200 transition-all cursor-pointer dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" />
+                Kembali ke Daftar Ujian
+              </button>
+            </>
+          ) : isExpired ? (
             <button
               type="button"
               onClick={onBackToList}
